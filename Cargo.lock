@@ -2390,7 +2390,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-aac"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "thiserror 2.0.21",
@@ -2399,7 +2399,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-ac3"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2407,7 +2407,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-apv"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2417,7 +2417,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-av1"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2427,17 +2427,17 @@ dependencies = [
 [[package]]
 name = "filmcraft-avi"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 
 [[package]]
 name = "filmcraft-bitstream"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 
 [[package]]
 name = "filmcraft-codecs"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-aac",
  "filmcraft-ac3",
@@ -2474,7 +2474,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-color"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "serde",
 ]
@@ -2482,7 +2482,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-dng"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -2491,7 +2491,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-dnx"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2501,7 +2501,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-frame"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-color",
  "filmcraft-time",
@@ -2512,7 +2512,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-h264"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2522,7 +2522,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-hevc"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2532,7 +2532,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-isobmff"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "thiserror 2.0.21",
@@ -2541,12 +2541,12 @@ dependencies = [
 [[package]]
 name = "filmcraft-matroska"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 
 [[package]]
 name = "filmcraft-media"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-color",
  "filmcraft-dng",
@@ -2561,7 +2561,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpa"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "thiserror 2.0.21",
@@ -2570,7 +2570,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpeg2v"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",
@@ -2579,7 +2579,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-mpegts"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2587,22 +2587,22 @@ dependencies = [
 [[package]]
 name = "filmcraft-mxf"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 
 [[package]]
 name = "filmcraft-ogg"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 
 [[package]]
 name = "filmcraft-opus"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 
 [[package]]
 name = "filmcraft-prores"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",
@@ -2612,7 +2612,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-time"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "serde",
 ]
@@ -2620,7 +2620,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-vp8"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2628,7 +2628,7 @@ dependencies = [
 [[package]]
 name = "filmcraft-vp9"
 version = "0.8.0"
-source = "git+https://github.com/storytold/filmcraft?rev=c2f65871e998cca4700a74dbcf9348cab51fb06b#c2f65871e998cca4700a74dbcf9348cab51fb06b"
+source = "git+https://github.com/ledokter/filmcraft?rev=74f8bc5534355d120102fede2d53311ba1f80073#74f8bc5534355d120102fede2d53311ba1f80073"
 dependencies = [
  "filmcraft-bitstream",
  "rayon",

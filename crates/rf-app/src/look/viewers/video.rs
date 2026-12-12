@@ -41,9 +41,16 @@ const WAVE_BARS: usize = 150;
 
 /// How loud the track is along its length: `n` values 0..1 (the loudest 1), from short reads spread over the file at a low sample
 /// rate. `None` for a file that cannot be read (a stream, no audio). Blocking: off the UI thread.
-fn waveform(path: &std::path::Path, n: usize) -> Option<Vec<f32>> {
+///
+/// `media` is the file the player already opened, read again here instead of opening the file a second time. WHY: FilmCraft decodes
+/// an Ogg Vorbis file whole when it opens it; a 28-minute cassette rip (48 kHz stereo) took 630 MB and seconds per opening, and the
+/// music view opened it twice (to play, then for this waveform), so a long .ogg seemed not to play at all.
+fn waveform(media: Option<rf_player::Media>, path: &std::path::Path, n: usize) -> Option<Vec<f32>> {
     const RATE: u32 = 4000;
-    let media = rf_player::open(path).ok()?;
+    let media = match media {
+        Some(m) => m,
+        None => rf_player::open(path).ok()?,
+    };
     let dur = media.duration();
     if !(dur > 0.5) {
         return None;
@@ -406,9 +413,11 @@ impl MediaView {
             _hide: None,
             _tasks: Vec::new(),
         };
+        // (the music view's waveform reads the file the player opens, not a second opening: see `waveform`)
+        let audio = if let Kind::Audio(m) = &kind { Some(m.clone()) } else { None };
         v.start_kind(kind, cx);
         if !v.video && v.failed.is_none() {
-            v.load_audio_info(cx);
+            v.load_audio_info(audio, cx);
         }
         // pencere kapanınca: ses durur, GPU dokuları bırakılır
         cx.on_release(|v: &mut Self, cx| {
@@ -578,7 +587,7 @@ impl MediaView {
         }));
     }
 
-    fn load_audio_info(&mut self, cx: &mut Context<Self>) {
+    fn load_audio_info(&mut self, audio: Option<rf_player::Media>, cx: &mut Context<Self>) {
         let p = self.path.clone();
         let work = cx.background_spawn(async move {
             let meta = rf_win::props::media_props(&p);
@@ -601,7 +610,7 @@ impl MediaView {
         let p = self.path.clone();
         let art = cx.background_spawn(async move {
             let cover = rf_win::thumbs::picture_only(&p, 400);
-            let wave = waveform(&p, WAVE_BARS);
+            let wave = waveform(audio, &p, WAVE_BARS);
             (cover, wave)
         });
         self._tasks.push(cx.spawn(async move |this, cx| {
