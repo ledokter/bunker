@@ -239,6 +239,29 @@ pub fn disable(classes_root: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Uninstalling: every override of ours goes, each one looked at by itself, whatever the others say.
+///
+/// WHY: the uninstall ran [`disable`] only when [`is_enabled`], which reads `Folder\shell\open` alone. With another file manager
+/// (Arke) holding that key at the time, nothing was cleaned: the taskbar's File Explorer button (`opennewwindow` of
+/// [`WIN_E_CLSID`]) still named the deleted exe and Windows answered "This file does not have an app associated with it"; and when
+/// that other program was uninstalled later, it put back the folder verbs it had saved from us, naming the deleted exe too. Here
+/// a key is removed when its command names rustyfiles, and another program's key is left as it is.
+pub fn clean_for_uninstall(classes_root: &str) {
+    let Ok(base) = CURRENT_USER.create(classes_root) else { return };
+    for verb in [r"Folder\shell\open", r"Folder\shell\explore", r"Directory\shell\open"] {
+        if ours(classes_root, verb) {
+            let _ = base.remove_tree(verb);
+        }
+    }
+    // (the whole CLSID key under the user's classes is ours: Windows' own lives in HKLM)
+    if ours(classes_root, &format!(r"{WIN_E_CLSID}\shell\opennewwindow")) {
+        let _ = base.remove_tree(WIN_E_CLSID);
+    }
+    give_back_folders(classes_root);
+    remove_archive_verbs(classes_root);
+    unregister_app(classes_root);
+}
+
 pub fn is_enabled(classes_root: &str) -> bool {
     CURRENT_USER
         .open(format!(r"{classes_root}\Folder\shell\open\command"))
@@ -342,6 +365,22 @@ mod tests {
     }
 
     use super::*;
+
+    /// Uninstalled while another file manager held `Folder\shell\open`: our File Explorer button key and our explore verb go, the
+    /// other program's open verb stays.
+    #[test]
+    fn uninstall_cleans_each_key_of_ours_even_when_another_app_holds_folders() {
+        let root = format!(r"Software\rustyfiles-test-uninstall-{}\Classes", std::process::id());
+        enable(r"C:\x\rustyfiles.exe", &root).unwrap();
+        let base = CURRENT_USER.create(&root).unwrap();
+        base.create(r"Folder\shell\open\command").unwrap().set_string("", r#""C:\Program Files\Arke\arke.exe" "%1""#).unwrap();
+        assert!(!is_enabled(&root), "the case the old uninstall skipped");
+        clean_for_uninstall(&root);
+        assert!(CURRENT_USER.open(format!(r"{root}\{WIN_E_CLSID}")).is_err(), "the File Explorer button is Windows' again");
+        assert!(verb_command(&root, r"Folder\shell\explore").is_none(), "our explore verb is gone");
+        assert_eq!(verb_command(&root, r"Folder\shell\open").as_deref(), Some(r#""C:\Program Files\Arke\arke.exe" "%1""#), "the other app's verb stays");
+        let _ = CURRENT_USER.remove_tree(root.trim_end_matches(r"\Classes"));
+    }
 
     #[test]
     fn enable_disable_in_scratch_key() {

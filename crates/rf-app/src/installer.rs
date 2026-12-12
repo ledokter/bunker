@@ -93,10 +93,9 @@ fn dialogs_on_by_default() {
 
 /// Everything rustyfiles changed in Windows goes back (settings in %APPDATA% stay).
 fn before_uninstall() {
-    let classes = rf_win::default_fm::CLASSES;
-    if rf_win::default_fm::is_enabled(classes) {
-        let _ = rf_win::default_fm::disable(classes);
-    }
+    // each key of ours, whether or not rustyfiles is the default file manager right now (another one may hold the folders: then the
+    // File Explorer button stayed ours and named the deleted exe, see `clean_for_uninstall`)
+    rf_win::default_fm::clean_for_uninstall(rf_win::default_fm::CLASSES);
     let _ = rf_win::dialog_reg::disable(rf_win::dialog_reg::CLASSES);
     // "rustyfiles as the Windows shell": the next sign-in starts Explorer again, and so does this session when we were its shell
     // (issue 1086: the value stayed and named a file the uninstall had deleted)
