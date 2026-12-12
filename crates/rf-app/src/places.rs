@@ -381,8 +381,9 @@ fn load_cloud_and_wsl() -> Vec<Pinned> {
             }
         }
     }
-    for letter in ['G', 'H'] {
-        add("Google Drive".into(), PathBuf::from(format!("{letter}:\\My Drive")), L::Cloud);
+    // Google Drive for desktop: found by its volume's name, any letter, its main folder in any language (`rf_win::drives`)
+    for p in rf_win::drives::google_drive_folders() {
+        add("Google Drive".into(), p, L::Cloud);
     }
     // every other sync root Windows knows (issue 141: Proton Drive, pCloud, Nextcloud, Box, MEGA ...), as Explorer lists them; one
     // that is already in the list above (OneDrive) stays as it is

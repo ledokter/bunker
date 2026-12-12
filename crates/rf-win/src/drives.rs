@@ -166,6 +166,49 @@ fn list_drives_except(skip: u32) -> Vec<Drive> {
     drives
 }
 
+/// The folders Google Drive for desktop shows, one per drive it has mounted: the main folder ("My Drive", named in the account's
+/// language), or the drive's root when none of the known names is there. Only fixed drives are asked for their name (no network
+/// drive, no optical tray, nothing that could stall). Off the UI thread.
+///
+/// WHY: the sidebar looked only for `G:\My Drive` and `H:\My Drive`. Google Drive names that folder in the account's language
+/// ("Mon Drive" in French, "Meine Ablage" in German...) and takes whatever letter is free, so for most users outside English with
+/// another letter it never appeared. What does not change is the volume's name, "Google Drive".
+pub fn google_drive_folders() -> Vec<PathBuf> {
+    // "My Drive" as Google Drive writes it in its languages (the root is the fallback for any other)
+    const MAIN: &[&str] = &[
+        "My Drive", "Mon Drive", "Meine Ablage", "Mi unidad", "Il mio Drive", "Meu Drive", "O meu disco", "Mijn Drive", "Mój dysk", "Мой диск",
+        "Drive'ım", "Min enhet", "Mit drev", "Oma Drive", "Můj disk", "Saját meghajtó", "マイドライブ", "我的云端硬盘", "我的雲端硬碟", "내 드라이브",
+    ];
+    let mask = unsafe { GetLogicalDrives() };
+    let mut out = Vec::new();
+    for i in 2..26u32 {
+        if mask & (1 << i) == 0 {
+            continue;
+        }
+        let letter = (b'A' + i as u8) as char;
+        if kind_of(letter) != DriveKind::Fixed {
+            continue;
+        }
+        let root = format!("{letter}:\\");
+        let w = wide(&root);
+        let mut label = [0u16; 261];
+        if unsafe { GetVolumeInformationW(PCWSTR(w.as_ptr()), Some(&mut label), None, None, None, None) }.is_err() {
+            continue;
+        }
+        if !is_google_drive_label(&from_wide(&label)) {
+            continue;
+        }
+        let root = PathBuf::from(root);
+        out.push(MAIN.iter().map(|m| root.join(m)).find(|p| p.is_dir()).unwrap_or(root));
+    }
+    out
+}
+
+/// Whether a volume's name is the one Google Drive for desktop gives its drive ("Google Drive", whatever the case). Pure.
+fn is_google_drive_label(label: &str) -> bool {
+    label.trim().eq_ignore_ascii_case("Google Drive")
+}
+
 /// Explorer's name for a mapped share: `\\nas\media` → `media (\\nas)`; `None` for what is not `\\server\share`.
 pub fn share_label(share: &str) -> Option<String> {
     let rest = share.strip_prefix(r"\\")?;
@@ -279,7 +322,16 @@ pub fn external_bus(letter: char) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{letter_bit, letters_of_mask, list_drives_except, mask_of_letters, policy_hidden};
+    use super::{is_google_drive_label, letter_bit, letters_of_mask, list_drives_except, mask_of_letters, policy_hidden};
+
+    /// Google Drive's volume is told by its name, whatever the case; another disk is not taken for it.
+    #[test]
+    fn google_drive_is_told_by_its_volume_name() {
+        assert!(is_google_drive_label("Google Drive"));
+        assert!(is_google_drive_label("GOOGLE DRIVE "));
+        assert!(!is_google_drive_label("Data"));
+        assert!(!is_google_drive_label("Google Drive backup"));
+    }
 
     /// Network paths are slow without touching the network; a file on the system disk is not.
     #[test]
