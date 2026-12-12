@@ -15,6 +15,8 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::addons::{self, AddonInfo, Manifest};
+use crate::i18n::tx;
+use crate::jdownloader::{self, Build, UpdateEntry};
 use crate::settings_view::{button, card, section};
 use crate::t;
 use crate::theme::Palette;
@@ -240,6 +242,215 @@ fn open_url(url: String) {
     });
 }
 
+// ---------------------------------------------------------------- JDownloader (the download manager)
+
+/// JDownloader's part of the page's state. The disk and its local API are never read while the page is drawn: [`jd_look`] reads them
+/// in the background and tells what it found here, and the cards tell only this.
+#[derive(Default)]
+struct JdState {
+    /// What the buttons are doing, as the text drawn in their place (None: nothing is running).
+    busy: Option<&'static str>,
+    /// What the last search for updates found (None: not searched yet).
+    update_available: Option<bool>,
+    /// The line under the card: the outcome of the last action (an error, or what happened).
+    message: Option<String>,
+    /// Whether the first background look has come back (until then the card has no buttons).
+    looked: bool,
+    /// Whether a look is under way (the page is drawn again while it runs; only one runs at a time).
+    looking: bool,
+    /// Where JDownloader is installed (None: not installed), its `build.json`, and whether it answered the local API.
+    dir: Option<std::path::PathBuf>,
+    build: Option<Build>,
+    running: bool,
+    /// The updates that have been installed, the newest first.
+    history: Vec<UpdateEntry>,
+}
+
+impl Global for JdState {}
+
+fn jd_state(cx: &mut App) -> &mut JdState {
+    if !cx.has_global::<JdState>() {
+        cx.set_global(JdState::default());
+    }
+    cx.global_mut::<JdState>()
+}
+
+/// Reads where JDownloader is installed, its build, whether it is running and the past updates, off the interface thread; the page
+/// is drawn again with what it finds. Called when the page is first shown and after every action.
+fn jd_look(cx: &mut App) {
+    let st = jd_state(cx);
+    if st.looking {
+        return;
+    }
+    st.looking = true;
+    cx.spawn(async move |cx| {
+        let got = cx
+            .background_spawn(async {
+                let dir = jdownloader::install_dir();
+                let build = dir.as_deref().and_then(jdownloader::read_build);
+                (dir, build, jdownloader::running(), jdownloader::history())
+            })
+            .await;
+        cx.update(|cx| {
+            let st = jd_state(cx);
+            st.looking = false;
+            st.looked = true;
+            st.dir = got.0;
+            st.build = got.1;
+            st.running = got.2;
+            st.history = got.3;
+            cx.refresh_windows();
+        });
+    })
+    .detach();
+}
+
+/// Runs one of JDownloader's slow actions (install, look for updates, update) off the interface thread. `busy` is drawn in place of
+/// the buttons while it runs; when it ends, `apply` puts the outcome in the state and the page is read again (where JDownloader is
+/// now, its build, whether it answers).
+fn jd_run<T: Send + 'static>(
+    busy: &'static str,
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+    apply: impl FnOnce(Result<T, String>, &mut App) + 'static,
+    cx: &mut App,
+) {
+    jd_state(cx).busy = Some(busy);
+    cx.spawn(async move |cx| {
+        let got = cx.background_spawn(async move { work() }).await;
+        let _ = cx.update(|cx| {
+            jd_state(cx).busy = None;
+            apply(got, cx);
+            jd_look(cx);
+            cx.refresh_windows();
+        });
+    })
+    .detach();
+}
+
+/// One update's changes as "JDownloader 50639 → 50702, AppWorkUtils 4055 → 4060".
+fn jd_changes(changes: &[(String, i64, i64)]) -> String {
+    changes.iter().map(|(n, a, b)| format!("{n} {a} → {b}")).collect::<Vec<_>>().join(", ")
+}
+
+/// The JDownloader cards: a card that installs it, opens it, looks for updates and installs them, and below it what its past
+/// updates changed. It is drawn before the add-on list is read: it stands on its own, and a list that cannot be loaded must not
+/// hide it.
+fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+    if !jd_state(cx).looked {
+        jd_look(cx);
+    }
+    let st = jd_state(cx);
+    let mut out = vec![section(p, "JDownloader")];
+    let mut desc = if !st.looked {
+        None
+    } else if st.dir.is_none() {
+        Some(tx(
+            "İndirme yöneticisi. Son resmî sürümü kurar (winget indirir, parmak izi denetlenir).",
+            "Download manager. Installs the latest official version (downloaded by winget, its fingerprint verified).",
+        ).to_string())
+    } else {
+        let mut d = match &st.build {
+            Some(b) => {
+                let rev = jdownloader::core_revision(b).map(|r| r.to_string()).unwrap_or_else(|| "?".to_string());
+                let mut d = format!("{} {rev}", tx("Derleme", "Revision"));
+                if !b.date.is_empty() {
+                    d.push_str(&format!(", {} {}", tx("derlenme tarihi", "built on"), b.date));
+                }
+                d
+            }
+            None => tx("Kurulu", "Installed").to_string(),
+        };
+        d.push_str(&format!(" · {}", if st.running { tx("çalışıyor", "running") } else { tx("kapalı", "not running") }));
+        Some(d)
+    };
+    if let Some(d) = &mut desc
+        && let Some(m) = &st.message
+    {
+        d.push('\n');
+        d.push_str(m);
+    }
+    let control: AnyElement = if !st.looked {
+        div().into_any_element()
+    } else if let Some(busy) = st.busy {
+        div().text_sm().text_color(p.text_secondary).child(busy).into_any_element()
+    } else if st.dir.is_none() {
+        button("jd-install", p, tx("Kur", "Install"), |_, cx| {
+            jd_run(tx("Kuruluyor…", "Installing…"), jdownloader::install_blocking, |got, cx| {
+                match got {
+                    Ok(()) => {
+                        let st = jd_state(cx);
+                        st.update_available = None;
+                        st.message = Some(tx("JDownloader kuruldu.", "JDownloader is installed.").to_string());
+                    }
+                    Err(e) => jd_state(cx).message = Some(e),
+                }
+            }, cx);
+        })
+        .into_any_element()
+    } else {
+        let dir = st.dir.clone().unwrap();
+        let mut row = h_flex().gap_2();
+        row = row.child(button("jd-open", p, tx("Aç", "Open"), move |_, cx| {
+            let dir = dir.clone();
+            cx.spawn(async move |cx| {
+                let _ = cx.background_spawn(async move { jdownloader::start(&dir) }).await;
+                let _ = cx.update(|cx| jd_look(cx));
+            })
+            .detach();
+        }));
+        row = row.child(button("jd-check", p, tx("Güncellemeleri denetle", "Check for updates"), |_, cx| {
+            jd_run(tx("Güncellemeler denetleniyor…", "Checking for updates…"), jdownloader::check_blocking, |got, cx| {
+                let (msg, found) = match got {
+                    Ok(true) => (tx("Bir güncelleme var", "An update is available").to_string(), Some(true)),
+                    Ok(false) => (tx("JDownloader güncel", "JDownloader is up to date").to_string(), Some(false)),
+                    Err(e) => (e, None),
+                };
+                let st = jd_state(cx);
+                if found.is_some() {
+                    st.update_available = found;
+                }
+                st.message = Some(msg);
+            }, cx);
+        }));
+        if st.update_available == Some(true) {
+            row = row.child(button("jd-update", p, tx("Güncelle", "Update"), |_, cx| {
+                jd_run(tx("Güncelleniyor…", "Updating…"), jdownloader::update_blocking, |got, cx| {
+                    let st = jd_state(cx);
+                    match got {
+                        Ok(e) => {
+                            st.update_available = Some(false);
+                            let what = jd_changes(&e.changes);
+                            st.message = Some(if what.is_empty() {
+                                tx("JDownloader güncellendi.", "JDownloader updated.").to_string()
+                            } else {
+                                format!("{} {what}", tx("Güncellendi:", "Updated:"))
+                            });
+                        }
+                        Err(e) => st.message = Some(e),
+                    }
+                }, cx);
+            }));
+        }
+        row.into_any_element()
+    };
+    out.push(card(p, L::Download, "JDownloader", desc.as_deref(), control));
+    if !st.history.is_empty() {
+        out.push(section(p, tx("JDownloader güncellemeleri", "JDownloader updates")));
+        for e in st.history.iter().take(10) {
+            out.push(
+                div()
+                    .pl_4()
+                    .pt_1()
+                    .text_xs()
+                    .text_color(p.text_secondary)
+                    .child(format!("{} : {}", e.when, jd_changes(&e.changes)))
+                    .into_any_element(),
+            );
+        }
+    }
+    out
+}
+
 pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     if state(cx).manifest.is_none() {
         load(cx);
@@ -251,6 +462,9 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             .child(t!("Eklentiler rustyfiles'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, rustyfiles'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır."))
             .into_any_element(),
     ];
+    // (JDownloader is drawn before the add-on list is read: it is installed on its own, and a list that cannot be loaded must not
+    // hide its card)
+    out.extend(jdownloader_cards(p, cx));
     let st = state(cx);
     let manifest = match &st.manifest {
         None => {
