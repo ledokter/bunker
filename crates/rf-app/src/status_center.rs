@@ -44,8 +44,6 @@ pub struct OpState {
     started: Instant,
     /// A button on the finished operation (the folder organizer's "Geri al"), see [`set_result`].
     action: Option<ResultAction>,
-    /// The button is there while the operation runs too ("İzle" on a video being downloaded), see [`set_live_action`].
-    live: bool,
     /// When it ended (for how long its card stays).
     ended: Option<Instant>,
     /// Speed, time left and the pace chart, fed from the progress reports.
@@ -99,7 +97,6 @@ impl OpState {
             paused,
             started: Instant::now(),
             action: None,
-            live: false,
             ended: None,
             stats: OpStats::default(),
             bytes,
@@ -847,18 +844,6 @@ pub fn set_result(cx: &mut App, id: u64, title: Option<String>, action: Option<R
                 op.title = t;
             }
             op.action = action;
-        }
-        cx.notify();
-    });
-}
-
-/// A button on a running operation that stays when it ends ("İzle": play a video while it downloads).
-pub fn set_live_action(cx: &mut App, id: u64, action: ResultAction) {
-    let Some(entity) = cx.try_global::<OpsGlobal>().map(|g| g.0.clone()) else { return };
-    entity.update(cx, |ops, cx| {
-        if let Some(op) = ops.ops.iter_mut().find(|o| o.id == id) {
-            op.action = Some(action);
-            op.live = true;
         }
         cx.notify();
     });
@@ -2166,8 +2151,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                 .when(ops.read(cx).is_expanded(op.id), |d| {
                     d.child(render_names(&op.names, &p))
                 })
-                .when_some(running.then(|| crate::downloads_view::card_bar(op.id, &p)).flatten(), |d, bar| d.child(bar))
-                .when(running && crate::downloads_view::card_bar(op.id, &p).is_none(), |d| {
+                .when(running, |d| {
                     d.child(
                         div()
                             .h(px(3.))
@@ -2187,7 +2171,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                         .children(op.current.clone().filter(|_| running).map(|c| {
                             div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(c)
                         }))
-                        .children(op.action.as_ref().filter(|_| !running || op.live).map(|(label, run)| {
+                        .children(op.action.as_ref().filter(|_| !running).map(|(label, run)| {
                             let run = run.clone();
                             div()
                                 .id(("op-act", op.id as usize))

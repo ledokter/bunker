@@ -595,7 +595,8 @@ fn card(ops: &Entity<Ops>, p: &Palette, v: &OpView) -> Stateful<Div> {
         Stage::Result(Outcome::Done) => {
             let open = v.open_dest.clone().map(|dir| {
                 text_button(("card-open", id), p, t!("Hedefi aç"), false, move |_, cx| {
-                    // (after this window's own update: see `workspace::show_in_folder_from`)
+                    // (after this window's own update: the window being updated cannot be the one that takes the tab, and a
+                    // second one was made instead)
                     let dir = dir.clone();
                     cx.defer(move |cx| crate::workspace::route_ipc(dir.to_string_lossy().into_owned(), cx));
                 })

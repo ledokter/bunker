@@ -63,7 +63,6 @@ gpui_kit::actions!(
         RenameItem,
         NewFolder,
         NewTextFile,
-        DownloadFromLink,
         ShowContextMenu,
         CopyPath,
         OpenWith,
@@ -555,7 +554,7 @@ mod tests {
 
     #[test]
     fn parent_backspace_excludes_settings_and_other_non_list_pages() {
-        for page in [Location::Settings, Location::Home, Location::Downloads, Location::RecycleBin, Location::DiskUsage("C:\\test".into())] {
+        for page in [Location::Settings, Location::Home, Location::RecycleBin, Location::DiskUsage("C:\\test".into())] {
             for filter in [None, Some(true)] {
                 assert!(!parent_backspace_target(&page, false, filter, true, false, true));
             }

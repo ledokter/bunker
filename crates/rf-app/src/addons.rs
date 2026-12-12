@@ -37,7 +37,7 @@ pub struct AddonInfo {
     #[serde(default)]
     pub files: std::collections::HashMap<String, FileRef>,
     /// The add-on's browser extension for this version: a zip with the extension's files at its top (HyperDownload). It is loaded
-    /// by hand in the browser until it is in the stores; Settings puts the folder ready ([`install_extension`]).
+    /// by hand in the browser until it is in the stores; an update brings it to the program's version ([`install_extension`]).
     #[serde(default)]
     pub extension: Option<FileRef>,
 }
@@ -90,21 +90,10 @@ pub fn installed(id: &str) -> Option<Installed> {
 /// The folder name of an add-on's browser extension, beside its version folders.
 const EXTENSION_DIR: &str = "extension";
 
-/// Where the browser extension of `id` is unpacked. ONE place for every version: a browser remembers an extension loaded by hand
-/// by its folder, so the folder must not move when the add-on is updated.
-pub fn extension_dir(id: &str) -> Option<PathBuf> {
-    dir_of(id).map(|d| d.join(EXTENSION_DIR))
-}
-
 /// The version of the extension unpacked in `dir` (its manifest's "version"), when there is one.
 fn extension_version_in(dir: &Path) -> Option<String> {
     let manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.join(EXTENSION_DIR).join("manifest.json")).ok()?).ok()?;
     manifest.get("version")?.as_str().map(str::to_string)
-}
-
-/// The version of `id`'s extension that is unpacked, when one is.
-pub fn extension_version(id: &str) -> Option<String> {
-    extension_version_in(&dir_of(id)?)
 }
 
 /// Brings `file` (the extension's zip), checks its SHA-256 and unpacks it into `dir`'s extension folder, in place of what was
@@ -143,7 +132,7 @@ fn unpack_extension(dir: &Path, file: &FileRef, cancelled: &dyn Fn() -> bool) ->
     Ok(target)
 }
 
-/// Puts the browser extension of `info` ready in its folder ([`extension_dir`]): downloaded, checked, unpacked. Blocking.
+/// Puts the browser extension of `info` ready in its folder: downloaded, checked, unpacked. Blocking.
 pub fn install_extension(info: &AddonInfo, cancelled: &dyn Fn() -> bool) -> Result<PathBuf, String> {
     let file = info.extension.as_ref().ok_or_else(|| format!("{} has no browser extension in the list", info.name))?;
     let dir = dir_of(&info.id).ok_or("no folder for add-ons")?;
@@ -441,7 +430,7 @@ pub fn remove(id: &str) -> Result<(), String> {
     r
 }
 
-/// Bumped when an add-on was installed, updated or removed: what shows an add-on's place (the sidebar's HyperDownload row) looks again.
+/// Bumped when an add-on was installed, updated or removed: whatever shows an add-on's place looks again.
 pub static CHANGES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 #[cfg(test)]

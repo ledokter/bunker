@@ -2885,7 +2885,6 @@
  "1864b635": "Mise à jour du complément :",
  "86c584d4": "Recherche de pairs…",
  "595daa0f": "Mettre à jour les compléments automatiquement",
- "e83df133": "Une nouvelle version s'installe d'elle-même ; pendant qu'HyperDownload télécharge quelque chose, elle attend la fin du téléchargement. Désactivé, la barre d'état indique qu'une nouvelle version est disponible.",
  "4554d7a9": "Installer la nouvelle version du complément",
  "b6e9b0bd": "Sous les étiquettes, en défilant avec la liste, plutôt qu'en bas au-dessus des Paramètres",
  "13857536": "Adresse",
@@ -3033,7 +3032,6 @@
  "a8cbd42f": "Ouvrir HyperTask au lieu du Gestionnaire des tâches de Windows",
  "901e0f4e": "Le Gestionnaire des tâches dans le menu contextuel du Dock et dans Démarrer ouvre HyperTask lorsqu'il est installé (Paramètres › Modules complémentaires). Sans lui, le Gestionnaire des tâches de Windows s'ouvre comme avant.",
  "ee48aeb0": "Emplacement de la Corbeille",
- "b7ebbd3f": "En bas, au-dessus de Paramètres, dans la liste sous Étiquettes (avec HyperDownload), ou parmi les dossiers épinglés",
  "dd7b5666": "En bas",
  "8d0d9a67": "Dans la liste",
  "43fd2ac4": "Dans Épinglés",
@@ -3126,5 +3124,7 @@
  "a7025240": "Application de partage",
  "5043f552": "Applications du menu Partager",
  "bc12870f": "Vos propres programmes, affichés dans le menu Partager à côté de l'e-mail, de Ferry et de la copie ; {selection} transmet les fichiers partagés.",
- "caac83f8": "Ajouter une application"
+ "caac83f8": "Ajouter une application",
+ "5c9415f3": "Une nouvelle version s'installe d'elle-même. Désactivé, la barre d'état signale qu'une nouvelle version est disponible.",
+ "15e67c72": "En bas au-dessus des Paramètres, dans la liste sous les Étiquettes, ou parmi les dossiers épinglés"
 }
