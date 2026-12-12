@@ -3116,5 +3116,15 @@
  "e2174356": "Aucune clé SSH n'a été trouvée dans l'agent SSH ni dans .ssh. Le mot de passe sert uniquement à cette connexion et n'est pas enregistré.",
  "e6088c7e": "Connexion annulée. Actualisez pour réessayer.",
  "6a05fd10": "Connexion SFTP",
- "968b3e91": "adresse SFTP non valide"
+ "968b3e91": "adresse SFTP non valide",
+ "31444d34": "Envoyer par e-mail",
+ "8a659e39": "Copier les fichiers",
+ "bc68894a": "Copier les chemins",
+ "d2dac7bd": "Copier le chemin",
+ "72115441": "Modifier le menu Partager…",
+ "969b13a9": "Impossible d'ouvrir la messagerie. Choisissez une application de messagerie par défaut dans les paramètres de Windows.",
+ "a7025240": "Application de partage",
+ "5043f552": "Applications du menu Partager",
+ "bc12870f": "Vos propres programmes, affichés dans le menu Partager à côté de l'e-mail, de Ferry et de la copie ; {selection} transmet les fichiers partagés.",
+ "caac83f8": "Ajouter une application"
 }

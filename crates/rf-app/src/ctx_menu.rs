@@ -879,9 +879,9 @@ impl FolderView {
         }
     }
 
-    /// Windows' share sheet for the selection, over this window (`rf_win::share`: the context menu's verb failed, issue 48).
-    pub(crate) fn share(&self, window: &Window, cx: &mut App) {
-        crate::share::open(crate::look::window::hwnd_of(window), self.selection_paths(), cx);
+    /// The Share menu for the selection (`crate::share`).
+    pub(crate) fn share(&self, window: &mut Window, cx: &mut App) {
+        crate::share::open(self.selection_paths(), window, cx);
     }
 
     /// Properties of the current folder (background menu).

@@ -3267,6 +3267,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     )));
     let (bar_hidden, bar_extra) = (s.toolbar_hidden.clone(), s.toolbar_extra.clone());
     let commands = s.toolbar_commands.clone();
+    let share_targets = s.share_targets.clone();
     let explorer = s.windows_file_explorer_theme;
     let bar_order = crate::toolbar_layout::order(&s.toolbar_order, explorer);
     let bar_looks = s.toolbar_look.clone();
@@ -3464,14 +3465,27 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     .into_any_element(),
             ));
             rows.extend(commands.into_iter().enumerate().map(|(i, command)| {
-                sub(&pp, command.name(), Some(&command.program), crate::quick_commands::controls(i, command.clone(), &pp).into_any_element())
+                sub(&pp, command.name(), Some(&command.program), crate::quick_commands::controls(crate::quick_commands::CommandList::Toolbar, i, command.clone(), &pp).into_any_element())
             }));
             let add = crate::i18n::tx("Komut ekle", "Add command");
             rows.push(sub(
                 &pp,
                 crate::i18n::tx("Özel komutlar", "Custom commands"),
                 None,
-                button("add-quick-command", &pp, add, |window, cx| crate::quick_commands::edit(None, window, cx)),
+                button("add-quick-command", &pp, add, |window, cx| crate::quick_commands::edit(crate::quick_commands::CommandList::Toolbar, None, window, cx)),
+            ));
+            // the programs of the Share menu (`crate::share`): the same dialog as the commands above, their files passed by {selection}
+            rows.extend(share_targets.into_iter().enumerate().map(|(i, command)| {
+                sub(&pp, command.name(), Some(&command.program), crate::quick_commands::controls(crate::quick_commands::CommandList::Share, i, command.clone(), &pp).into_any_element())
+            }));
+            rows.push(sub(
+                &pp,
+                crate::i18n::tx("Paylaş menüsündeki uygulamalar", "Apps in the Share menu"),
+                Some(crate::i18n::tx(
+                    "Paylaş menüsünde e-posta, Ferry ve kopyalamanın yanında görünen kendi programlarınız; {selection} paylaşılan dosyaları ekler.",
+                    "Your own programs, shown in the Share menu beside e-mail, Ferry and copying; {selection} passes the shared files.",
+                )),
+                button("add-share-target", &pp, crate::i18n::tx("Uygulama ekle", "Add app"), |window, cx| crate::quick_commands::edit(crate::quick_commands::CommandList::Share, None, window, cx)),
             ));
             rows
         },

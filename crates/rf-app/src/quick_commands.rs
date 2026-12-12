@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{WindowExt as _, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use serde::{Deserialize, Serialize};
 
@@ -72,6 +73,36 @@ impl QuickCommand {
     }
 }
 
+/// Which list of commands a dialog edits: the toolbar's, or the programs of the Share menu (`crate::share`), which use the same
+/// fields and the same `{selection}`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CommandList {
+    Toolbar,
+    Share,
+}
+
+impl CommandList {
+    fn of(self, s: &Settings) -> &Vec<QuickCommand> {
+        match self {
+            CommandList::Toolbar => &s.toolbar_commands,
+            CommandList::Share => &s.share_targets,
+        }
+    }
+    fn of_mut(self, s: &mut Settings) -> &mut Vec<QuickCommand> {
+        match self {
+            CommandList::Toolbar => &mut s.toolbar_commands,
+            CommandList::Share => &mut s.share_targets,
+        }
+    }
+    /// (element ids of the two lists' buttons, which can sit on one page)
+    fn ids(self) -> (&'static str, &'static str) {
+        match self {
+            CommandList::Toolbar => ("edit-quick-command", "remove-quick-command"),
+            CommandList::Share => ("edit-share-target", "remove-share-target"),
+        }
+    }
+}
+
 fn expand_path(text: &str) -> String {
     rf_core::addrcmd::expand_vars(text.trim().trim_matches('"'), &|key| std::env::var(key).ok())
 }
@@ -114,10 +145,12 @@ pub(crate) fn run(command: QuickCommand, folder: Option<PathBuf>, selection: Vec
     }).detach();
 }
 
-pub(crate) fn edit(index: Option<usize>, window: &mut Window, cx: &mut App) {
-    let current = index.and_then(|i| cx.global::<Settings>().toolbar_commands.get(i)).cloned();
+pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window, cx: &mut App) {
+    let current = index.and_then(|i| list.of(cx.global::<Settings>()).get(i)).cloned();
+    // (a new program of the Share menu gets the files it shares)
+    let arguments = if list == CommandList::Share { "{selection}".to_string() } else { String::new() };
     let initial = current.clone().unwrap_or(QuickCommand {
-        label: String::new(), program: String::new(), arguments: String::new(), icon: None, tooltip: String::new(), in_menu: false,
+        label: String::new(), program: String::new(), arguments, icon: None, tooltip: String::new(), in_menu: false,
     });
     let label = cx.new(|cx| InputState::new(window, cx).default_value(initial.label).placeholder(tx("Düğme adı", "Button label")));
     let tooltip = cx.new(|cx| InputState::new(window, cx).default_value(initial.tooltip)
@@ -142,8 +175,12 @@ pub(crate) fn edit(index: Option<usize>, window: &mut Window, cx: &mut App) {
             let icon = icon.clone();
             crate::settings_view::button("browse-command-icon", &palette, tx("Gözat…", "Browse…"), move |window, cx| pick_icon(icon.clone(), window, cx))
         };
+        let title = match list {
+            CommandList::Toolbar => tx("Araç çubuğu komutu", "Toolbar command"),
+            CommandList::Share => tx("Paylaşım uygulaması", "Share app"),
+        };
         dialog
-            .title(tx("Araç çubuğu komutu", "Toolbar command"))
+            .title(title)
             .bg(palette.card_bg)
             .width(px(500.))
             .show_cancel(true)
@@ -165,7 +202,7 @@ pub(crate) fn edit(index: Option<usize>, window: &mut Window, cx: &mut App) {
                 )))
                 .child(tx("Simge (isteğe bağlı)", "Icon (optional)"))
                 .child(h_flex().items_center().gap_2().child(div().flex_1().min_w_0().child(crate::text_menu::input(&icon))).child(browse))
-                .child(h_flex()
+                .when(list == CommandList::Toolbar, |d| d.child(h_flex()
                     .w_full()
                     .pt_1()
                     .items_center()
@@ -178,7 +215,7 @@ pub(crate) fn edit(index: Option<usize>, window: &mut Window, cx: &mut App) {
                             cx.notify();
                         });
                         cx.refresh_windows();
-                    })))
+                    }))))
                 .children(error.read(cx).clone().map(|msg| div().text_color(rgb(0xd84949)).child(msg))))
             .on_ok(move |_, _, cx| {
                 let label = label_in.read(cx).value().trim().to_owned();
@@ -204,10 +241,13 @@ pub(crate) fn edit(index: Option<usize>, window: &mut Window, cx: &mut App) {
                     icon: (!icon.is_empty()).then_some(icon), tooltip: tooltip_in.read(cx).value().trim().to_owned(),
                     in_menu: *menu_in.read(cx),
                 };
-                settings::update(cx, |s| match index {
-                    Some(i) if s.toolbar_commands.get(i) == current.as_ref() => s.toolbar_commands[i] = command,
-                    Some(_) => {}
-                    None => s.toolbar_commands.push(command),
+                settings::update(cx, |s| {
+                    let v = list.of_mut(s);
+                    match index {
+                        Some(i) if v.get(i) == current.as_ref() => v[i] = command,
+                        Some(_) => {}
+                        None => v.push(command),
+                    }
                 });
                 true
             })
@@ -231,14 +271,15 @@ fn pick_icon(input: Entity<InputState>, window: &Window, cx: &mut App) {
     }).detach();
 }
 
-pub(crate) fn controls(index: usize, command: QuickCommand, p: &crate::theme::Palette) -> impl IntoElement {
+pub(crate) fn controls(list: CommandList, index: usize, command: QuickCommand, p: &crate::theme::Palette) -> impl IntoElement {
     use crate::settings_view::button;
     h_flex().gap_2()
-        .child(button(("edit-quick-command", index), p, tx("Düzenle", "Edit"), move |window, cx| edit(Some(index), window, cx)))
-        .child(button(("remove-quick-command", index), p, tx("Kaldır", "Remove"), move |_, cx| {
+        .child(button((list.ids().0, index), p, tx("Düzenle", "Edit"), move |window, cx| edit(list, Some(index), window, cx)))
+        .child(button((list.ids().1, index), p, tx("Kaldır", "Remove"), move |_, cx| {
             settings::update(cx, |s| {
-                if s.toolbar_commands.get(index) == Some(&command) {
-                    s.toolbar_commands.remove(index);
+                let v = list.of_mut(s);
+                if v.get(index) == Some(&command) {
+                    v.remove(index);
                 }
             });
         }))

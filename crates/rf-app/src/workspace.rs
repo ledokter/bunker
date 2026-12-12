@@ -4278,7 +4278,7 @@ impl Workspace {
                     t!("Paylaş"),
                     true,
                     with(|_, p, w, cx| {
-                        crate::share::open(crate::look::window::hwnd_of(w), vec![p], cx);
+                        crate::share::open(vec![p], w, cx);
                     }),
                 ),
                 Quick::new(L::Trash, t!("Sil  (Del)"), !root, with(|ws, p, w, cx| {
