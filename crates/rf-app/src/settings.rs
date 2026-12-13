@@ -1403,6 +1403,16 @@ pub struct Settings {
 
     // ---- Advanced
     pub show_flatten: bool,
+    /// The idle free-space wipe (`free_space_wipe`): a scheduled task cleans the free space of the disks while the PC is idle —
+    /// TRIM on an SSD, a pass of random data over the free space of a spinning disk. Off by default.
+    #[serde(default)]
+    pub wipe_free_space: bool,
+    /// How many minutes without activity before the task runs (its idle duration).
+    #[serde(default)]
+    pub wipe_idle_minutes: u32,
+    /// The drive letters the task cleans ("C"); empty: every fixed local disk.
+    #[serde(default)]
+    pub wipe_letters: Vec<String>,
 
     // ---- DirectLook (Hızlı Bakış, ayrı program): ayarları kendi dosyasında (`look::config`)
     /// DirectLook kullanılsın mı (kapalıyken rustyfiles onu başlatmaz, Boşluk bir şey yapmaz).
@@ -1971,6 +1981,9 @@ impl Default for Settings {
             git_path: String::new(),
             git_integration: true,
             show_flatten: false,
+            wipe_free_space: false,
+            wipe_idle_minutes: 5,
+            wipe_letters: Vec::new(),
             space_quicklook: false,
             look_pictures_open: false,
             directlook_enabled: true,

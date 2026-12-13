@@ -10225,6 +10225,11 @@ impl Render for FolderView {
                     this.delete_selected(true, w, cx)
                 }
             }))
+            .on_action(cx.listener(|this, _: &ShredPermanently, w, cx| {
+                if !this.bin_delete(w, cx) {
+                    this.shred_selected(w, cx)
+                }
+            }))
             .on_action(cx.listener(|this, _: &RenameItem, window, cx| {
                 if this.selected.len() > 1 {
                     // in place, when the setting says so and it can be (issue 435); the bulk rename window otherwise

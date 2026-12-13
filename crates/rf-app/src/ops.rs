@@ -810,6 +810,65 @@ impl FolderView {
         );
     }
 
+    /// The menu's "Kalıcı olarak yok et…", one step past Shift+Delete: the selection is overwritten with random data and then
+    /// removed, so that nothing of it can be read back afterwards (`rf_win::shred`). Always asked first — this is the one
+    /// operation nothing can undo. Local items only: an archive's members have no bytes of their own here, and FTP, SFTP and
+    /// network items are on another machine's disks. The question names the SSD case when the disk is one (a device question,
+    /// asked off the interface's thread; the question follows).
+    pub fn shred_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let paths = self.selection_paths();
+        if paths.is_empty()
+            || crate::archive_view::split_inside(&paths[0]).is_some()
+            || paths[0].to_string_lossy().starts_with("::")
+            || rf_win::ftp::is_remote(&paths[0])
+            || rf_win::localized::is_network(&paths[0])
+        {
+            return;
+        }
+        let (first, n) = (paths[0].clone(), paths.len());
+        cx.spawn_in(window, async move |_, cx| {
+            // what the disk is (the SSD note in the question depends on it) is a device question: never on the interface's thread
+            let ssd = cx.background_spawn(async move { rf_win::shred::is_ssd(&first) }).await;
+            let _ = cx.update(|window, cx| {
+                let what = if n == 1 {
+                    format!("\"{}\"", rf_core::history::display_name(&paths[0]))
+                } else {
+                    crate::i18n::items(n)
+                };
+                let mut msg = format!(
+                    "{what} {}",
+                    crate::i18n::tx(
+                        "rastgele veriyle üzerine yazılıp silinecek. Geri getirilemez.",
+                        "will be overwritten with random data and deleted. It cannot be brought back."
+                    )
+                );
+                if ssd == Some(true) {
+                    msg.push(' ');
+                    msg.push_str(crate::i18n::tx(
+                        "Bu disk bir SSD: üzerine yazmak garanti değil; Windows boşalan hücreleri kendisi siler (TRIM).",
+                        "This disk is an SSD: overwriting is not guaranteed; Windows itself erases the freed cells (TRIM)."
+                    ));
+                }
+                let to_shred = paths.clone();
+                crate::prompt::show(
+                    crate::i18n::tx("Kalıcı olarak yok edilsin mi?", "Destroy permanently?"),
+                    Some(msg),
+                    None,
+                    vec![
+                        crate::prompt::Button::new(crate::i18n::tx("Yok et", "Destroy"), crate::prompt::Kind::Danger, move |_, _, cx| {
+                            crate::status_center::shred(cx, to_shred.clone());
+                            Ok(())
+                        }),
+                        crate::prompt::Button::cancel(),
+                    ],
+                    window,
+                    cx,
+                );
+            });
+        })
+        .detach();
+    }
+
     pub fn create_new(&mut self, folder: bool, window: &mut Window, cx: &mut Context<Self>) {
         // A phone (an MTP device): a folder can be made there by the shell's engine (issue 1615), named first, since items on a
         // device cannot be renamed here yet. A text file still cannot be made there.

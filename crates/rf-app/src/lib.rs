@@ -53,6 +53,7 @@ mod i18n;
 mod i18n_en;
 mod folder_history;
 mod folder_view;
+mod free_space_wipe;
 mod icons;
 mod icon_theme;
 mod keymap_editor;
@@ -773,6 +774,15 @@ pub fn main() {
     // count it as a crash; with `--log` the new one logs with that filter (kept in log-filter.txt until `--log=off`)
     if std::env::args().nth(1).as_deref() == Some("--shell-restart") {
         std::process::exit(shell_restart_cli(std::env::args().skip(2).collect()));
+    }
+    // `--wipe-free-space=X`: the idle free-space wipe's scheduled task (see `free_space_wipe`), which runs it with administrator
+    // rights. Answered before anything else is made — no window, and no single-instance handshake either: a second, elevated
+    // copy must never disturb the running one.
+    if let Some(letter) = std::env::args().nth(1).as_deref().and_then(|a| a.strip_prefix("--wipe-free-space=")) {
+        let letter = letter.trim_end_matches([':', '\\']).chars().next().unwrap_or_default();
+        if letter.is_ascii_alphabetic() {
+            std::process::exit(free_space_wipe::run_standalone(letter));
+        }
     }
     // a copy of this exe showing the update window while the installed one is replaced
     if std::env::args().nth(1).as_deref() == Some(update_splash::ARG) {

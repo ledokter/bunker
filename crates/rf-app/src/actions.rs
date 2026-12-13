@@ -57,6 +57,8 @@ gpui_kit::actions!(
         PasteShortcut,
         DeleteItems,
         DeletePermanently,
+        /// The selection overwritten with random data and then removed, beyond recovery (rf_win::shred).
+        ShredPermanently,
         DuplicateItems,
         CopyToOtherPane,
         MoveToOtherPane,

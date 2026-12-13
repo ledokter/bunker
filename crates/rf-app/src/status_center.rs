@@ -1878,6 +1878,118 @@ fn retitle_if_refused(paths: &[std::path::PathBuf], t: &Arc<Tracker>, title: Str
     });
 }
 
+/// The selection destroyed beyond recovery (`rf_win::shred`): each file — a folder's whole tree, the largest first — overwritten
+/// with random data, then its size, dates and name erased, then removed; the emptied folders after that. A file that fails (open
+/// in another program…) is noted and the rest go on; the finished card says how many went, and the failed ones end in its error.
+/// Progress is in bytes; the strip names the file being written.
+pub fn shred(cx: &mut App, paths: Vec<std::path::PathBuf>) {
+    cx.defer(move |cx| {
+        // nothing of ours may hold a folder under these (issue 1236, as a delete) and the preview pane must let go of their files
+        crate::workspace::release_paths(&paths, cx);
+        for p in &paths {
+            crate::places::pins_follow(cx, p, None);
+        }
+        let title = format!("{} {}", crate::i18n::tx("Kalıcı olarak yok ediliyor:", "Destroying permanently:"), named(&paths));
+        let (reread, noted) = reread_after();
+        let gone = paths.clone();
+        let on_done: OnDone = Box::new(move |_, cx| {
+            reread(cx);
+            crate::tags::forget_deleted(cx, gone);
+        });
+        let listed = paths.clone();
+        let id = start_with_id(cx, title, move |t| {
+            noted.note_delete(&paths);
+            rf_win::preview_host::release_paths(&paths, std::time::Duration::from_secs(2));
+            shred_work(&paths, &t)
+        }, Some(on_done));
+        set_names(cx, id, &listed);
+    });
+}
+
+/// The destroy work of [`shred`] (on the worker thread): the files one by one, then the folders. Returns like a delete: `Ok(false)`
+/// when it was cancelled.
+fn shred_work(paths: &[std::path::PathBuf], t: &Arc<Tracker>) -> anyhow::Result<bool> {
+    use std::os::windows::fs::MetadataExt;
+    // FILE_ATTRIBUTE_REPARSE_POINT (0x400) and FILE_ATTRIBUTE_DIRECTORY (0x10), as std's metadata reports them: a folder link is
+    // destroyed as a link, its target never entered
+    const REPARSE: u32 = 0x400;
+    const DIR: u32 = 0x10;
+    // the selection opened out: every file (a folder's whole tree), and the folders to erase once the files are gone
+    let mut files: Vec<(std::path::PathBuf, u64)> = Vec::new();
+    let mut dirs: Vec<std::path::PathBuf> = Vec::new();
+    for p in paths {
+        let Ok(m) = std::fs::symlink_metadata(p) else {
+            log::info!("shred: {} not there any more", p.display());
+            continue;
+        };
+        let attrs = m.file_attributes();
+        if attrs & REPARSE == 0 && attrs & DIR != 0 {
+            for f in rf_win::shred::shred_dir_tree(p) {
+                let size = std::fs::symlink_metadata(&f).map(|m| m.len()).unwrap_or(0);
+                files.push((f, size));
+            }
+            dirs.push(p.clone());
+        } else {
+            files.push((p.clone(), m.len()));
+        }
+    }
+    // the largest first across the whole work: they hold most of what must not come back, and a cancel ends with them done
+    files.sort_by(|a, b| b.1.cmp(&a.1));
+    let total: u64 = files.iter().map(|(_, s)| s).sum();
+    t.bytes.set(0, total);
+    let mut done = 0u64;
+    let mut destroyed = 0usize;
+    let mut failed: Vec<(String, anyhow::Error)> = Vec::new();
+    let count = files.len().max(1);
+    for (i, (f, size)) in files.iter().enumerate() {
+        if t.cancel.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        let name = f.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        (t.on_progress)(1000, (i * 1000 / count) as u32, Some(name.clone()));
+        let (base, bytes) = (done, &t.bytes);
+        // a whole file in one step: its data first, then what its entry says about it — never one without the other
+        let one = rf_win::shred::overwrite_file(f, &t.cancel, &|n| bytes.set(base + n, total)).and_then(|()| rf_win::shred::erase_name_and_delete(f));
+        match one {
+            Ok(()) => destroyed += 1,
+            // the cancel says why better than the half-written file's error does
+            Err(_) if t.cancel.load(Ordering::Relaxed) => return Ok(false),
+            Err(e) => {
+                log::info!("shred: {} not destroyed ({e:#})", f.display());
+                failed.push((name, e));
+            }
+        }
+        done += size;
+        t.bytes.set(done, total);
+    }
+    // the emptied folders, deepest first; a folder something arrived in keeps what is in it (remove_dir refuses it)
+    for d in &dirs {
+        if let Err(e) = rf_win::shred::erase_dirs(d) {
+            log::info!("shred: {} not emptied ({e:#})", d.display());
+        }
+    }
+    (t.on_progress)(1000, 1000, None);
+    if failed.is_empty() {
+        // the finished card tells how many went (its title; the strip still names the work)
+        if let Some(say) = &t.retitle {
+            say(format!("{} {}", crate::i18n::items(destroyed), crate::i18n::tx("yok edildi", "destroyed")));
+        }
+        Ok(true)
+    } else {
+        anyhow::bail!(
+            "{}",
+            crate::i18n::tx(
+                "{n} dosya yok edildi, {m} tanesi yok edilemedi. İlki: {name}: {why}",
+                "{n} files destroyed, {m} could not be. First: {name}: {why}"
+            )
+            .replace("{n}", &destroyed.to_string())
+            .replace("{m}", &failed.len().to_string())
+            .replace("{name}", &failed[0].0)
+            .replace("{why}", &format!("{:#}", failed[0].1))
+        );
+    }
+}
+
 /// Title-bar button (top right, like Files): idle icon, a progress bar under it while work
 /// runs, red when a failure has not been looked at. Click toggles the flyout.
 /// Puts the operations' progress on every main window's taskbar button (when it changed by a

@@ -120,6 +120,8 @@ fn commands() -> Vec<Cmd> {
         cmd!("Kısayol olarak yapıştır", "", L::Link, PasteShortcut),
         cmd!("Geri dönüşüm kutusuna taşı", "Del", L::Trash, DeleteItems),
         cmd!("Kalıcı olarak sil", "Shift+Del", L::TrashOff, DeletePermanently),
+        // the same row as the menu's (a tx text, like the menu's own); no keys of its own
+        Cmd { label: crate::i18n::tx("Kalıcı olarak yok et…", "Shred permanently…"), keys: "", icon: L::Flame, action: || Box::new(ShredPermanently) },
         cmd!("Yeniden adlandır", "F2", L::Pencil, RenameItem),
         cmd!("Çoğalt", "Ctrl+Alt+D", L::CopyPlus, DuplicateItems),
         cmd!("Diğer panele kopyala", "Shift+F5", L::CopyPlus, CopyToOtherPane),

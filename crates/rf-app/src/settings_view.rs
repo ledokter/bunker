@@ -5213,6 +5213,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("NTFS sürücülerde silinen öğeler Geri Dönüşüm Kutusu'na tek adımda taşınır (20.000 dosya bir saniyeden kısa). Kapalıyken Windows'un motoru kullanılır.")),
             sw("fast-recycle", p, s.fast_recycle, |s, v| s.fast_recycle = v),
         ),
+        // the idle free-space wipe (its own module): the switch makes and removes the scheduled task
+        crate::free_space_wipe::card(p, s, cx),
     ]);
     part_at(out.len(), Sub::FilesCopy);
     out.extend(vec![

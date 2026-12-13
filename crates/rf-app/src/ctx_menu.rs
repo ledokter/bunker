@@ -469,6 +469,13 @@ impl FolderView {
             v.push(Item::action(t!("Kullanan programlar"), icon(L::Lock), act(me, move |v, w, cx| v.show_lockers(held.clone(), w, cx))));
             // past the Recycle Bin, as Shift+Delete (issue 458: it was only the shortcut)
             v.push(Item::action(t!("Kalıcı olarak sil"), icon(L::TrashOff), act(me, |v, w, cx| v.delete_selected(true, w, cx))).hint(crate::keymap_editor::menu_keys("Shift+Del", cx)));
+            // one row further: the data overwritten with random bytes first, so nothing of it comes back (rf_win::shred). Local
+            // items only — an archive's members have no bytes of their own, and a phone's, an FTP server's and a network
+            // share's items are another machine's
+            let plain = |p: &PathBuf| !p.to_string_lossy().starts_with("::") && !rf_win::ftp::is_remote(p) && !rf_win::localized::is_network(p);
+            if !items.is_empty() && items.iter().all(|p| plain(p)) {
+                v.push(Item::action(crate::i18n::tx("Kalıcı olarak yok et…", "Shred permanently…"), icon(L::Flame), act(me, |v, w, cx| v.shred_selected(w, cx))));
+            }
         }
         if full && mp.create_shortcut && !in_archive {
             let link_items = items.to_vec();
