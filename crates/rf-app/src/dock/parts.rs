@@ -168,23 +168,23 @@ pub fn held_off_line(s: &Settings) -> Option<String> {
 // ---------------------------------------------------------------- the texts of the one switch
 
 pub fn switch_title() -> &'static str {
-    t!("Use the rustyfiles Dock")
+    t!("Use the Oxyplore Dock")
 }
 
 /// What the one switch does, one short line each (the Settings search reads it, so the old names are in it: masaüstü, görev çubuğu,
 /// tepsi, Windows tuşu, Alt+Tab).
 pub fn switch_description() -> &'static str {
-    t!("Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open rustyfiles' Start and switcher, not Windows'.")
+    t!("Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open Oxyplore's Start and switcher, not Windows'.")
 }
 
 /// The warning about the keyboard hook, under the switch.
 pub fn keyboard_warning() -> &'static str {
-    t!("For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a rustyfiles window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If rustyfiles stops or hangs, Windows goes back to its old behaviour.")
+    t!("For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If Oxyplore stops or hangs, Windows goes back to its old behaviour.")
 }
 
 /// The warning about the taskbar, under the switch.
 pub fn taskbar_warning() -> &'static str {
-    t!("No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (rustyfiles-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all.")
+    t!("No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (oxyplore-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all.")
 }
 
 /// The line on the Masaüstü page: the desktop has no switch of its own.
@@ -202,7 +202,7 @@ pub fn clear_button() -> &'static str {
 /// hide") is not one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Why {
-    /// `rustyfiles-shellguard.exe` is not next to the program.
+    /// `oxyplore-shellguard.exe` is not next to the program.
     GuardMissing,
     /// The guard did not confirm in time.
     GuardNotConfirmed,
@@ -235,9 +235,9 @@ impl Why {
     /// The one honest line for a part that could not start. It always says the rest keep running.
     pub fn line(self, part: Part) -> String {
         let what = match (self, part) {
-            (Why::GuardMissing, _) => t!("The taskbar could not be hidden: rustyfiles-shellguard.exe was not found next to the program."),
-            (Why::GuardNotConfirmed, _) => t!("The taskbar could not be hidden: the helper program (rustyfiles-shellguard.exe) did not confirm that it is running."),
-            (Why::GuardLost, _) => t!("The taskbar was brought back: the helper program (rustyfiles-shellguard.exe) stopped."),
+            (Why::GuardMissing, _) => t!("The taskbar could not be hidden: oxyplore-shellguard.exe was not found next to the program."),
+            (Why::GuardNotConfirmed, _) => t!("The taskbar could not be hidden: the helper program (oxyplore-shellguard.exe) did not confirm that it is running."),
+            (Why::GuardLost, _) => t!("The taskbar was brought back: the helper program (oxyplore-shellguard.exe) stopped."),
             (Why::RecordNotSaved, _) => t!("The taskbar could not be hidden: the restore record could not be written, so nothing is hidden."),
             (Why::HookRefused, _) => t!("The Windows key and Alt+Tab are not working: Windows refused the keyboard hook."),
             (Why::NotStarted, Part::Desktop) => t!("The desktop could not be started."),
@@ -514,9 +514,9 @@ mod tests {
     fn the_warnings_of_the_risky_parts_are_kept() {
         crate::i18n::in_turkish(|| {
             assert!(keyboard_warning().contains("başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez"));
-            assert!(keyboard_warning().contains("rustyfiles durursa ya da takılırsa Windows eski davranışına döner"));
+            assert!(keyboard_warning().contains("Oxyplore durursa ya da takılırsa Windows eski davranışına döner"));
             assert!(taskbar_warning().contains("Dock durunca geri gelir"));
-            assert!(taskbar_warning().contains("rustyfiles-shellguard.exe"));
+            assert!(taskbar_warning().contains("oxyplore-shellguard.exe"));
             assert!(taskbar_warning().contains("yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez"));
         });
     }
@@ -548,7 +548,7 @@ mod tests {
     fn a_failure_line_names_the_fault_and_says_the_rest_keep_running() {
         crate::i18n::in_turkish(|| {
             let line = Why::GuardMissing.line(Part::Taskbar);
-            assert!(line.contains("rustyfiles-shellguard.exe") && line.ends_with("Diğer parçalar çalışmaya devam ediyor."), "{line}");
+            assert!(line.contains("oxyplore-shellguard.exe") && line.ends_with("Diğer parçalar çalışmaya devam ediyor."), "{line}");
             assert!(Why::HookRefused.line(Part::WinKey).contains("klavye kancasını"));
             // the Windows key and Alt+Tab share one hook: one fault, said once
             let lines = failure_lines(&[(Part::WinKey, Why::HookRefused), (Part::Switcher, Why::HookRefused), (Part::Taskbar, Why::GuardMissing)]);

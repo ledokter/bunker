@@ -93,7 +93,7 @@ impl Needs {
     }
 }
 
-/// "rustyfiles as the Windows shell" was turned on: the Dock is the shell from the next sign-in, so its switch goes on too (issue 1085:
+/// "oxyplore as the Windows shell" was turned on: the Dock is the shell from the next sign-in, so its switch goes on too (issue 1085:
 /// the shell's host ran with the switch off, its parts off). The shell's own dock holds it on whatever the file says
 /// (`dock::parts::hold_on_as_shell`); this keeps the page saying the same.
 pub fn switch_on_for_shell(cx: &mut App) {
@@ -528,8 +528,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Left,
             dock,
             L::Search,
-            t!("Use the rustyfiles Start menu"),
-            Some(t!("The dock's logo and search field open the rustyfiles Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.")),
+            t!("Use the Oxyplore Start menu"),
+            Some(t!("The dock's logo and search field open the Oxyplore Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.")),
             Control::Switch(|s| s.dock_own_start, |s, v| s.dock_own_start = v),
         ),
         e(
@@ -601,7 +601,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             dock,
             L::Pin,
             t!("Right-click menu on icons"),
-            Some(t!("A right click on an app's icon in the dock opens rustyfiles' own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.")),
+            Some(t!("A right click on an app's icon in the dock opens Oxyplore's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.")),
             Control::Switch(|s| s.dock_app_menu, |s, v| s.dock_app_menu = v),
         ),
         e(
@@ -693,8 +693,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Right,
             dock,
             L::Volume2,
-            t!("Use the rustyfiles control centre"),
-            Some(t!("The dock's network and volume symbols open the rustyfiles panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.")),
+            t!("Use the Oxyplore control centre"),
+            Some(t!("The dock's network and volume symbols open the Oxyplore panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.")),
             Control::Switch(|s| s.dock_own_control_centre, |s, v| s.dock_own_control_centre = v),
         ),
         e(
@@ -713,8 +713,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Right,
             dock,
             L::Calendar,
-            t!("Use rustyfiles' calendar"),
-            Some(t!("Clicking the clock in the dock opens rustyfiles' own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.")),
+            t!("Use Oxyplore's calendar"),
+            Some(t!("Clicking the clock in the dock opens Oxyplore's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.")),
             Control::Switch(|s| s.dock_own_calendar, |s, v| s.dock_own_calendar = v),
         ),
         e(
@@ -733,8 +733,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Right,
             dock,
             L::Bell,
-            t!("Use rustyfiles' notification panel"),
-            Some(t!("Clicking the bell in the dock opens rustyfiles' own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.")),
+            t!("Use Oxyplore's notification panel"),
+            Some(t!("Clicking the bell in the dock opens Oxyplore's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.")),
             Control::Switch(|s| s.dock_own_notifications, |s, v| s.dock_own_notifications = v),
         ),
         e(

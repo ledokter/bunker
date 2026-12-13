@@ -187,7 +187,7 @@ fn desc_short(text: &str, at: usize) -> String {
 /// The settings whose description is a warning that must stay whole (what the switch does to Windows' sign-in or asks the
 /// administrator for).
 fn never_cut(title: &str) -> bool {
-    [t!("Features that need administrator rights"), t!("rustyfiles as the Windows shell (experimental)")].contains(&title)
+    [t!("Features that need administrator rights"), t!("Oxyplore as the Windows shell (experimental)")].contains(&title)
 }
 
 /// A setting's description: whole when short, else cut (`desc_cut`) with an arrow; a click on it opens or closes the rest. A setting
@@ -453,7 +453,7 @@ fn build_page(page: Page, p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyEle
 }
 
 /// The message a second launch with `--settings=<page>` sends to the running copy: this, then the page's name.
-pub const OPEN_PAGE_PREFIX: &str = "rustyfiles-settings-page:";
+pub const OPEN_PAGE_PREFIX: &str = "oxyplore-settings-page:";
 
 /// The page `--settings=<name>` asks for (an unknown name: DirectLook's, what the argument was first made for).
 pub fn page_from_arg(name: &str) -> Page {
@@ -632,7 +632,7 @@ pub(crate) fn dropdown_with_disabled<T: Copy + PartialEq + 'static>(
     })
 }
 
-/// Picks a freedesktop pack from `%APPDATA%\rustyfiles\icon-themes`. Picking one switches the icon theme to it; "None" goes back
+/// Picks a freedesktop pack from `%APPDATA%\oxyplore\icon-themes`. Picking one switches the icon theme to it; "None" goes back
 /// to the system pictures. The pack list is read when the menu opens, so a newly installed pack shows without a restart.
 fn icon_pack_dropdown(p: &Palette) -> AnyElement {
     let current = settings::icon_theme_pack();
@@ -1587,7 +1587,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Wand,
         t!("Quick setup"),
-        Some(t!("At the top of Home, what we suggest to get the most out of rustyfiles")),
+        Some(t!("At the top of Home, what we suggest to get the most out of Oxyplore")),
         button("quick-setup", p, t!("Show on Home"), |_, cx| settings::update(cx, |s| s.quick_setup_closed = false)),
     ));
     v.push(card(
@@ -1883,7 +1883,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Menu,
         t!("Always the classic Windows menu"),
-        Some(t!("A right click opens Windows' classic menu instead of rustyfiles' menu")),
+        Some(t!("A right click opens Windows' classic menu instead of Oxyplore's menu")),
         sw("always-classic", p, s.menu.always_classic, |s, v| s.menu.always_classic = v),
     ));
     // (Shift+right-click opened the classic menu until issue 833; kept as a choice, off)
@@ -1891,14 +1891,14 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Menu,
         t!("Shift+right-click opens Windows' classic menu"),
-        Some(t!("Off, Shift+right-click opens rustyfiles' menu with every command.")),
+        Some(t!("Off, Shift+right-click opens Oxyplore's menu with every command.")),
         sw("shift-classic", p, s.menu.shift_classic, |s, v| s.menu.shift_classic = v),
     ));
     v.push(card(
         p,
         L::Clock,
-        t!("rustyfiles' menu on Recent items"),
-        Some(t!("A right click on Home's recent items opens rustyfiles' menu instead of Windows' own")),
+        t!("Oxyplore's menu on Recent items"),
+        Some(t!("A right click on Home's recent items opens Oxyplore's menu instead of Windows' own")),
         sw("home-recent-menu", p, s.menu.home_recent_own_menu, |s, v| s.menu.home_recent_own_menu = v),
     ));
     v.push(card(
@@ -2010,7 +2010,7 @@ fn hidden_drives_card(p: &Palette, s: &Settings) -> AnyElement {
     )
 }
 
-/// Programs' commands left out of the right-click menu one by one: a button per command seen in a menu since rustyfiles started (and
+/// Programs' commands left out of the right-click menu one by one: a button per command seen in a menu since oxyplore started (and
 /// per command hidden, seen or not), pressed in while it is hidden; a click hides or shows it.
 /// The More menu's commands, each a button that leaves it out of the menu or brings it back (issue 406: a command switched off on the
 /// bar falls into More, as it always did; this is for the ones not wanted anywhere). Exit has its own switch above.
@@ -2115,7 +2115,7 @@ fn hidden_commands_card(p: &Palette, s: &Settings) -> AnyElement {
         p,
         L::EyeOff,
         t!("Hidden commands"),
-        Some(t!("Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since rustyfiles started, and the hidden ones.")),
+        Some(t!("Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since Oxyplore started, and the hidden ones.")),
         row.into_any_element(),
     )
 }
@@ -2263,7 +2263,7 @@ fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
         // permission) they are not, and the line would be untrue. Before the engine has chosen (no window has glass yet) the mode is
         // Off and the line is left out; the page is drawn again once the glass is on the window.
         if rf_win::glass::capture_mode() == rf_win::glass::CaptureMode::Affinity {
-            notes.push(t!("On this version of Windows, or while the screenshot border permission is off, rustyfiles windows do not appear in screenshots, recordings or screen sharing.").to_string());
+            notes.push(t!("On this version of Windows, or while the screenshot border permission is off, Oxyplore windows do not appear in screenshots, recordings or screen sharing.").to_string());
         }
         if let Some(why) = crate::glass::failure() {
             notes.push(t!("Glass could not start: {reason}. Mica is used instead.").replace("{reason}", &why));
@@ -2946,7 +2946,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Image,
             t!("App icon"),
-            Some(t!("The icon of rustyfiles' shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates.")),
+            Some(t!("The icon of Oxyplore's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates.")),
             h_flex()
                 .gap_2()
                 .child(button("app-icon-pick", p, t!("Choose…"), |window, cx| crate::app_icon::pick(window, cx)))
@@ -3845,7 +3845,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Image,
         t!("Windows' icons while pictures load"),
-        Some(t!("Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own")),
+        Some(t!("Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of Oxyplore's own")),
         Some(dropdown("win-icons", p, s.windows_placeholder_icons, placeholder_choices(), |s, v| s.windows_placeholder_icons = v)),
         move || {
             vec![sub(
@@ -4817,7 +4817,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Eye,
         t!("Use DirectLook"),
-        Some(t!("Preview with Space. Runs as a separate program: it doesn't slow rustyfiles down, and if one closes the other is unaffected.")),
+        Some(t!("Preview with Space. Runs as a separate program: it doesn't slow Oxyplore down, and if one closes the other is unaffected.")),
         switch("dl-enabled", p, enabled, move |_, cx| {
             settings::update(cx, |s| s.directlook_enabled = !enabled);
             if enabled {
@@ -4859,7 +4859,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Monitor,
         t!("Preview with Space in Explorer and on the desktop too"),
-        Some(t!("DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while rustyfiles is closed")),
+        Some(t!("DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while Oxyplore is closed")),
         switch("look-wide", p, l.look_system_wide, {
             let on = l.look_system_wide;
             move |_, cx| {
@@ -4912,7 +4912,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::AppWindow,
             t!("DirectLook icon in the notification area"),
-            Some(t!("Not shown while rustyfiles runs in the background: then rustyfiles' icon is the only one")),
+            Some(t!("Not shown while Oxyplore runs in the background: then Oxyplore's icon is the only one")),
             lsw("look-tray", p, l.look_tray_icon, |s, v| s.look_tray_icon = v),
         ),
         card(p, L::MousePointerClick, t!("Focus the window when it opens"), Some(t!("When off, the keyboard stays in Explorer: arrow keys move between files")), lsw("look-focus", p, l.look_focus_on_open, |s, v| s.look_focus_on_open = v)),
@@ -5044,7 +5044,7 @@ mod ext_tests {
         assert_eq!(super::md_literal("one\ntwo"), "one\\\ntwo");
     }
 
-    /// The Dock's "Dock settings" opened DirectLook's page while rustyfiles ran: the page's name has to reach the running copy.
+    /// The Dock's "Dock settings" opened DirectLook's page while oxyplore ran: the page's name has to reach the running copy.
     #[test]
     fn a_settings_page_is_known_by_its_argument() {
         assert_eq!(super::page_from_arg("dock"), super::Page::Dock);
@@ -5080,15 +5080,15 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let dialogs_on = crate::FILE_DIALOGS.load(std::sync::atomic::Ordering::Relaxed);
     // (only looks: the copy is made when the switch is turned on)
     let has_dll = std::env::current_exe().is_ok_and(|e| e.with_file_name(rf_win::dialog_reg::DLL_NAME).exists());
-    // while rustyfiles is the default file manager: archives can be given to it too (only the
+    // while oxyplore is the default file manager: archives can be given to it too (only the
     // user can pick the default app, in Windows' own page)
     note_as(Sub::FilesArchives);
     let archives = dfm_on.then(|| {
         card(
             p,
             L::FileArchive,
-            t!("Open archives with rustyfiles"),
-            Some(t!("The default app for zip, 7z, rar and tar is chosen in Windows. Make rustyfiles the default on the page that opens.")),
+            t!("Open archives with Oxyplore"),
+            Some(t!("The default app for zip, 7z, rar and tar is chosen in Windows. Make Oxyplore the default on the page that opens.")),
             button("dfm-arch", p, t!("Default apps"), |_, _| {
                 let page = format!("ms-settings:defaultapps?registeredAppUser={}", rf_win::default_fm::APP_NAME);
                 if let Err(e) = rf_win::shell::open(std::path::Path::new(&page)) {
@@ -5114,7 +5114,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         card(
             p,
             L::Power,
-            t!("Open rustyfiles when Windows starts"),
+            t!("Open Oxyplore when Windows starts"),
             None,
             switch("start-win", p, start_on, move |window, _| {
                 if let Ok(exe) = std::env::current_exe().map(|e| rf_win::package::launch_path(&e)) {
@@ -5139,7 +5139,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Bell,
             t!("Notify when long operations finish"),
-            Some(t!("When copying, moving or compressing took over 10 seconds and rustyfiles isn't in front")),
+            Some(t!("When copying, moving or compressing took over 10 seconds and Oxyplore isn't in front")),
             sw("notify-ops", p, s.notify_long_ops, |s, v| s.notify_long_ops = v),
         ),
         card(
@@ -5276,7 +5276,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::AppWindow,
             t!("Set as default file manager"),
-            Some(t!("Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in rustyfiles. Applies to this user only and can be reverted at any time.")),
+            Some(t!("Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in Oxyplore. Applies to this user only and can be reverted at any time.")),
             switch("dfm", p, dfm_on, move |window, _| {
                 let exe = std::env::current_exe().map(|e| rf_win::package::launch_path(&e).display().to_string()).unwrap_or_default();
                 std::thread::spawn(move || {
@@ -5294,7 +5294,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ExternalLink,
             t!("Folder windows opened in File Explorer"),
-            Some(t!("A new File Explorer window that shows a folder on disk is closed and the same place opens in rustyfiles, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while rustyfiles is running.")),
+            Some(t!("A new File Explorer window that shows a folder on disk is closed and the same place opens in Oxyplore, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while Oxyplore is running.")),
             sw("catch-explorer", p, s.catch_explorer_windows, |s, v| s.catch_explorer_windows = v),
         ),
     ]);
@@ -5309,7 +5309,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ShieldCheck,
             t!("Features that need administrator rights"),
-            Some(t!("Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, rustyfiles never asks for administrator rights. Turning it off undoes everything it did.")),
+            Some(t!("Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, Oxyplore never asks for administrator rights. Turning it off undoes everything it did.")),
             switch("admin-helper", p, on, move |window, cx| {
                 if !crate::admin_helper::busy() {
                     crate::admin_helper::toggle(!on, cx);
@@ -5327,7 +5327,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         }
         out.push(row.into_any_element());
     }
-    // rustyfiles as the Windows shell from the next sign-in (experimental): the per-user Winlogon Shell value names the guard, which
+    // oxyplore as the Windows shell from the next sign-in (experimental): the per-user Winlogon Shell value names the guard, which
     // gives Explorer back on its own when the shell cannot run (rf_win::shell_switch). Only an installed copy has the guard.
     part_at(out.len(), Sub::Integration);
     // (not in the Store edition: Winlogon would have to start the guard from the package's folder, which changes with every Store
@@ -5337,8 +5337,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         out.push(card(
             p,
             L::Monitor,
-            t!("rustyfiles as the Windows shell (experimental)"),
-            Some(t!("From the next sign-in, rustyfiles' desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself.")),
+            t!("Oxyplore as the Windows shell (experimental)"),
+            Some(t!("From the next sign-in, Oxyplore's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself.")),
             switch("shell-switch", p, on, move |window, cx| {
                 let guard = guard.clone();
                 if on {
@@ -5354,8 +5354,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 }
                 // turning it on is asked once more: it changes what Windows starts at the next sign-in
                 let rx = crate::prompt::pick_rich(
-                    t!("Make rustyfiles the Windows shell?"),
-                    t!("At the next sign-in Explorer does not start; the desktop, taskbar and Start come from rustyfiles. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once.").to_string(),
+                    t!("Make Oxyplore the Windows shell?"),
+                    t!("At the next sign-in Explorer does not start; the desktop, taskbar and Start come from Oxyplore. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once.").to_string(),
                     None,
                     vec![(t!("Yes, turn it on").into(), crate::prompt::Kind::Primary), (t!("Cancel").into(), crate::prompt::Kind::Normal)],
                     window,
@@ -5381,12 +5381,12 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     // every folder answer "Application not found", and it also wins over the switch above): said, with a way to take its place
     if let Some(other) = rf_win::default_fm::other_folder_handler(rf_win::default_fm::CLASSES) {
         let who = other.program.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| other.command.clone());
-        let mut text = t!("{program} is registered as the program that opens folders: Windows opens them with it, and rustyfiles' default file manager setting has no effect.").replace("{program}", &who);
+        let mut text = t!("{program} is registered as the program that opens folders: Windows opens them with it, and Oxyplore's default file manager setting has no effect.").replace("{program}", &who);
         if !other.program_exists {
             text.push(' ');
             text.push_str(t!("That program can't be found anymore, so folders may not open at all (\"Application not found\")."));
         }
-        let take = button("dfm-take-over", p, t!("Use rustyfiles anyway"), |window, _| {
+        let take = button("dfm-take-over", p, t!("Use Oxyplore anyway"), |window, _| {
             let exe = std::env::current_exe().map(|e| rf_win::package::launch_path(&e).display().to_string()).unwrap_or_default();
             std::thread::spawn(move || {
                 let classes = rf_win::default_fm::CLASSES;
@@ -5404,15 +5404,15 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     part_at(out.len(), Sub::FilesArchives);
     out.extend(archives);
     part_at(out.len(), Sub::Integration);
-    // other apps' Open / Save / folder dialogs show rustyfiles (needs rustyfiles_dialog.dll)
+    // other apps' Open / Save / folder dialogs show oxyplore (needs oxyplore_dialog.dll)
     out.push(card(
         p,
         L::FolderOpen,
-        t!("rustyfiles in Open / Save dialogs"),
+        t!("Oxyplore in Open / Save dialogs"),
         Some(if has_dll {
-            t!("Apps' open, save and select-folder dialogs open in rustyfiles. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted.")
+            t!("Apps' open, save and select-folder dialogs open in Oxyplore. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted.")
         } else {
-            t!("rustyfiles_dialog.dll is missing: install rustyfiles with the install script.")
+            t!("oxyplore_dialog.dll is missing: install Oxyplore with the install script.")
         }),
         switch("dlg", p, dialogs_on, move |window, _| {
             if !has_dll && !dialogs_on {
@@ -5532,7 +5532,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::SquareTerminal,
             t!("Let scripts read the open folders"),
-            Some(t!("\"rustyfiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.")),
+            Some(t!("\"Oxyplore --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.")),
             sw("state-api", p, s.state_api, |s, v| s.state_api = v),
         ),
     ]);
@@ -5542,7 +5542,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ScrollText,
             t!("Log file"),
-            Some(t!("Warnings and errors are written to rustyfiles.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem.")),
+            Some(t!("Warnings and errors are written to oxyplore.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem.")),
             button("log-open", p, t!("Show in folder"), |_, cx| {
                 if let Some(path) = crate::logfile::path() {
                     // (after this window's own update: a window cannot be given a tab while it handles the click, and a second
@@ -5574,7 +5574,7 @@ fn update_card(p: &Palette, s: &Settings) -> AnyElement {
         State::StoreUpdate => t!("A new version is waiting in Microsoft Store.").to_string(),
         State::Idle => t!("Updates come from GitHub.").to_string(),
         State::Checking => t!("Checking…").to_string(),
-        State::UpToDate => t!("rustyfiles is up to date.").to_string(),
+        State::UpToDate => t!("Oxyplore is up to date.").to_string(),
         State::Available(v) => format!("{} {v}", t!("New version available:")),
         // (the percent sign where the language puts it: issue 1114, "%85" in a language that writes "85%")
         State::Downloading(v, pct) => format!("{} {v} · {}", t!("Downloading:"), crate::i18n::pct(*pct as f32)),
@@ -5714,11 +5714,11 @@ fn download_update_now(cx: &mut App) {
     .detach();
 }
 
-const REPO_URL: &str = "https://github.com/ledokter/rustyfiles";
+const REPO_URL: &str = "https://github.com/ledokter/oxyplore";
 const SITE_URL: &str = "https://rustyfiles.com";
 const DISCORD_URL: &str = "https://discord.gg/K2banZ36zJ";
-const ISSUES_URL: &str = "https://github.com/ledokter/rustyfiles/issues/new";
-const RELEASES_URL: &str = "https://github.com/ledokter/rustyfiles/releases";
+const ISSUES_URL: &str = "https://github.com/ledokter/oxyplore/issues/new";
+const RELEASES_URL: &str = "https://github.com/ledokter/oxyplore/releases";
 
 /// The About page's top: the logo beside the name (the brand wordmark, as on rustyfiles.com and the speed test card), drawn once per
 /// theme at twice its size so it stays sharp up to 200 % scaling.
@@ -5779,14 +5779,14 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         card(
             p,
             L::FolderOpen,
-            "rustyfiles",
+            "Oxyplore",
             Some(&version),
-            button("copy-ver", p, t!("Copy"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("rustyfiles {ver}")))),
+            button("copy-ver", p, t!("Copy"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("Oxyplore {ver}")))),
         ),
         update_card(p, &s),
         section(p, "GitHub"),
-        link_row(p, "gh-star", L::Star, t!("Star it on GitHub"), Some(t!("If rustyfiles is useful to you, it helps others find it.")), |_, _| open_url(REPO_URL)),
-        link_row(p, "coffee", L::Coffee, t!("Buy a coffee for the developer"), Some(t!("I build rustyfiles on my own; every bit of support helps me keep going.")), |_, _| open_url(crate::installer::DONATE)),
+        link_row(p, "gh-star", L::Star, t!("Star it on GitHub"), Some(t!("If Oxyplore is useful to you, it helps others find it.")), |_, _| open_url(REPO_URL)),
+        link_row(p, "coffee", L::Coffee, t!("Buy a coffee for the developer"), Some(t!("I build Oxyplore on my own; every bit of support helps me keep going.")), |_, _| open_url(crate::installer::DONATE)),
         link_row(p, "gh-issue", L::MessageSquare, t!("Report a bug or suggest something"), None, |_, _| open_url(ISSUES_URL)),
         link_row(p, "gh-notes", L::ScrollText, t!("Release notes"), None, |_, _| open_url(RELEASES_URL)),
         section(p, t!("Community")),
@@ -5799,7 +5799,7 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             .child(t!("A lightweight file manager written in Rust + GPUI that never freezes."))
             .into_any_element(),
         section(p, t!("Help and support")),
-        // in rustyfiles itself: it is a file manager, and the folder opened in File Explorer even with rustyfiles as the default
+        // in oxyplore itself: it is a file manager, and the folder opened in File Explorer even with oxyplore as the default
         // one (issue 1163)
         link_row(p, "open-log", L::FolderOpen, t!("Open log and settings folder"), settings::app_dir().map(|d| d.display().to_string()).as_deref(), |_, cx| {
             if let Some(d) = settings::app_dir() {
@@ -5900,7 +5900,7 @@ fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget
         let r = match kind {
             0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
             1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
-            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "rustyfiles-ayarlar.toml" }),
+            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "oxyplore-ayarlar.toml" }),
             _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
         };
         let _ = tx.send(r);
@@ -5936,7 +5936,7 @@ fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget
                     .ok()
                     .and_then(|t| crate::settings_transfer::import_text(t.trim_start_matches('\u{feff}'), &crate::settings_transfer::profile()).ok());
                 if let Some((text, dialogs)) = read {
-                    // Programs the file would have rustyfiles start, and the Open / Save dialog registration, are asked about first:
+                    // Programs the file would have oxyplore start, and the Open / Save dialog registration, are asked about first:
                     // a settings file may come from someone else (a private security report).
                     let classes = rf_win::dialog_reg::CLASSES;
                     let current = toml::Table::try_from(cx.global::<Settings>()).unwrap_or_default();
@@ -5950,9 +5950,9 @@ fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget
                     let Some(window) = cx.active_window() else { return };
                     let mut what: Vec<String> = programs.iter().map(|k| program_key_name(k).to_string()).collect();
                     if dialogs_on {
-                        what.push(t!("rustyfiles' Open / Save windows").to_string());
+                        what.push(t!("Oxyplore's Open / Save windows").to_string());
                     }
-                    let message = format!("{}\n\n• {}", t!("This file also changes programs rustyfiles starts. Take them only if you trust the file:"), what.join("\n• "));
+                    let message = format!("{}\n\n• {}", t!("This file also changes programs Oxyplore starts. Take them only if you trust the file:"), what.join("\n• "));
                     let asked = window.update(cx, |_, window, cx| {
                         crate::prompt::pick_rich(
                             t!("Import settings"),
@@ -6803,7 +6803,7 @@ mod placement_tests {
         assert_eq!(on("files", "Fast search index").as_deref(), Some("FileSearch"));
         assert_eq!(on("files", "Size format").as_deref(), Some("GeneralLanguage"));
         assert_eq!(on("files", "Confirm before deleting").as_deref(), Some("FilesDelete"));
-        assert_eq!(on("advanced", "rustyfiles as the Windows shell (experimental)").as_deref(), Some("Integration"));
+        assert_eq!(on("advanced", "Oxyplore as the Windows shell (experimental)").as_deref(), Some("Integration"));
         assert_eq!(on("advanced", "Verify copies").as_deref(), Some("FilesCopy"));
         assert_eq!(on("advanced", "Log file").as_deref(), Some("Diagnostics"));
         assert_eq!(on("advanced", "Export settings").as_deref(), Some("GeneralBackup"));

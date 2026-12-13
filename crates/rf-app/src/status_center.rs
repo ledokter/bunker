@@ -246,7 +246,7 @@ impl Ops {
     }
 
     /// Takes away the finished operations that ended longer ago than Settings › Advanced › "Clear finished operations" allows
-    /// (discussion 700: a rustyfiles that stays open for days kept every card).
+    /// (discussion 700: a oxyplore that stays open for days kept every card).
     fn drop_old(&mut self, cx: &mut Context<Self>) {
         let hours = cx.global::<crate::settings::Settings>().status_clear_hours;
         if hours > 0 {
@@ -2960,8 +2960,8 @@ fn update_row(p: &Palette) -> Option<AnyElement> {
     use crate::installer::State;
     let store = matches!(crate::installer::state(), State::StoreUpdate);
     let (title, detail, pct, ready) = match crate::installer::state() {
-        State::Downloading(v, pct) => (t!("Downloading rustyfiles {v}").replace("{v}", &v), crate::i18n::pct(pct as f32), Some(pct), false),
-        State::Ready(v) => (t!("rustyfiles {v} is ready").replace("{v}", &v), t!("Installs when you restart").to_string(), None, true),
+        State::Downloading(v, pct) => (t!("Downloading Oxyplore {v}").replace("{v}", &v), crate::i18n::pct(pct as f32), Some(pct), false),
+        State::Ready(v) => (t!("Oxyplore {v} is ready").replace("{v}", &v), t!("Installs when you restart").to_string(), None, true),
         // (the Store edition: told here too; its button opens the Store page instead of restarting)
         State::StoreUpdate => (t!("A new version is waiting in Microsoft Store.").to_string(), String::new(), None, true),
         _ => return None,
@@ -3036,9 +3036,9 @@ pub fn update_toast(p: &Palette, picker: bool) -> Option<AnyElement> {
     let important = crate::installer::is_important(&v);
     let (edge, sign) = if important { (p.danger, L::TriangleAlert) } else { (p.accent, L::RefreshCw) };
     let (title, line) = if important {
-        (t!("Important update: rustyfiles {v}").replace("{v}", &v), t!("It brings important fixes. Restart now.").to_string())
+        (t!("Important update: Oxyplore {v}").replace("{v}", &v), t!("It brings important fixes. Restart now.").to_string())
     } else {
-        (t!("rustyfiles {v} is ready").replace("{v}", &v), t!("Installs when you restart").to_string())
+        (t!("Oxyplore {v} is ready").replace("{v}", &v), t!("Installs when you restart").to_string())
     };
     Some(
         div()

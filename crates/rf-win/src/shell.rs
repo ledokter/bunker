@@ -130,7 +130,7 @@ fn is_run_dialog_path(path: &Path) -> bool {
 /// A file whose type no program opens gets Windows' "Pick an app" chooser straight away ([`open_with`]), as File Explorer does,
 /// instead of the shell's "open" on it. That "open" goes through the fallback verb of unknown types (`HKCR\Unknown\shell\openas`),
 /// which other programs rewrite: 360 Total Security points it at its own program and renames its `DelegateExecute`, after which the
-/// chooser never appeared from rustyfiles while it still did from Explorer (issue 1147, found by the reporter).
+/// chooser never appeared from oxyplore while it still did from Explorer (issue 1147, found by the reporter).
 pub fn open(path: &Path) -> anyhow::Result<()> {
     // Issue 1075: `shell:::{2559a1f3-...}` (Start button menu's Run row) and `Run.lnk` both hand off to Explorer's taskbar and
     // silently do nothing when Explorer is not the shell; open RunFileDlg directly instead.
@@ -155,7 +155,7 @@ pub fn open(path: &Path) -> anyhow::Result<()> {
     }
     match exec(path, None, None) {
         // The type has a command, but its program is gone (an uninstalled program left its entry behind): Windows answers "no
-        // application" and File Explorer shows the chooser, so does rustyfiles now (issue 1520: `.inp` still pointed at a removed
+        // application" and File Explorer shows the chooser, so does oxyplore now (issue 1520: `.inp` still pointed at a removed
         // MobaRTE.exe, and a double click did nothing at all).
         Err(e) if app_missing(&e) => {
             log::info!("open {}: its program is gone ({e:#}); showing Open with", path.display());

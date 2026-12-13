@@ -1,4 +1,4 @@
-//! Settings > Eklentiler: the add-ons rustyfiles can install (`addons.rs`), each with its version, licence and source, and Install,
+//! Settings > Eklentiler: the add-ons oxyplore can install (`addons.rs`), each with its version, licence and source, and Install,
 //! Update and Remove. The list is read when the page is first shown (and with "Yeniden dene" after a failure); an install runs on a
 //! thread of its own and says how far it is.
 //!
@@ -88,8 +88,8 @@ pub fn update_waiting() -> Option<String> {
     WAITING.lock().ok()?.first().map(|i| format!("{} {}", i.name, i.version))
 }
 
-/// Starts the background checks for add-on updates. (A test copy with its own `RUSTYFILES_CONFIG_DIR` has its own add-ons there,
-/// so it checks and updates only those; `RUSTYFILES_ADDONS_MANIFEST` gives it a list of its own.)
+/// Starts the background checks for add-on updates. (A test copy with its own `OXYPLORE_CONFIG_DIR` has its own add-ons there,
+/// so it checks and updates only those; `OXYPLORE_ADDONS_MANIFEST` gives it a list of its own.)
 pub fn start_checks(cx: &mut App) {
     cx.spawn(async move |cx| {
         cx.background_executor().timer(std::time::Duration::from_secs(30)).await;
@@ -455,7 +455,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         div()
             .text_sm()
             .text_color(p.text_secondary)
-            .child(t!("Add-ons join rustyfiles as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in rustyfiles' list, and can be removed at any time."))
+            .child(t!("Add-ons join Oxyplore as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in Oxyplore's list, and can be removed at any time."))
             .into_any_element(),
     ];
     // (JDownloader is drawn before the add-on list is read: it is installed on its own, and a list that cannot be loaded must not
@@ -539,7 +539,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                 if let Some(exe) = addons::program(&id)
                 {
                     row = row.child(button(SharedString::from(format!("addon-open-{id}")), p, t!("Open"), move |_, cx| {
-                        // (the add-on takes rustyfiles' theme and language for its first frame: HyperTask's README)
+                        // (the add-on takes oxyplore' theme and language for its first frame: HyperTask's README)
                         let s = cx.global::<crate::settings::Settings>();
                         let theme = match s.theme {
                             crate::settings::ThemePref::System => "system",

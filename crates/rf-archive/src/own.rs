@@ -28,7 +28,7 @@ pub(crate) fn describe(e: &rarchive::Error) -> String {
     match e {
         E::Io(x) => crate::tr::tr("Could not read the archive file: {error}").replace("{error}", &x.to_string()),
         E::NotArchive => crate::tr::tr("This file is not an archive, or its start is damaged.").into(),
-        E::OldFormat => crate::tr::tr("This is a very old archive in RAR 1.3/1.4 format (1990s); rustyfiles does not open this format. WinRAR or 7-Zip can.").into(),
+        E::OldFormat => crate::tr::tr("This is a very old archive in RAR 1.3/1.4 format (1990s); Oxyplore does not open this format. WinRAR or 7-Zip can.").into(),
         E::Unsupported(what) => unsupported(what),
         E::Corrupt(what) => crate::tr::tr("The archive is damaged or only partly downloaded; try downloading it again. (Detail: {what})").replace("{what}", what),
         E::BadChecksum(name) => crate::tr::tr("\"{name}\" came out damaged (the checksum does not match). The archive may be damaged; try downloading it again.").replace("{name}", name),
@@ -40,7 +40,7 @@ pub(crate) fn describe(e: &rarchive::Error) -> String {
 fn unsupported(what: &str) -> String {
     let feature = match what {
         "old RAR encryption" => {
-            return crate::tr::tr("This archive uses the old encryption of RAR 1.5/2.0; rustyfiles does not open it. WinRAR or 7-Zip can.").into();
+            return crate::tr::tr("This archive uses the old encryption of RAR 1.5/2.0; Oxyplore does not open it. WinRAR or 7-Zip can.").into();
         }
         "missing volume" => {
             return crate::tr::tr("A part of the multi-part archive is missing. Put all the parts (.part1.rar, .part2.rar… or .rar, .r00, .r01…) in the same folder and try again.").into();

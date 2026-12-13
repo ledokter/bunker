@@ -349,7 +349,7 @@ impl StartView {
         };
         match entry {
             Entry::StartMain => (
-                t!("Start rustyfiles in the background to search files").into(),
+                t!("Start Oxyplore in the background to search files").into(),
                 glyph(L::HardDrive),
                 Some(t!("The file index is kept by the main app; it closes by itself after 10 minutes without a search").to_string()),
             ),

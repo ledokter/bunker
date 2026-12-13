@@ -1209,14 +1209,14 @@
   "en": "Default file manager (experimental)"
  },
  {
-  "id": "f3cc6526",
-  "key": "Folders and Win+E open in rustyfiles. Install it first with scripts\\install.ps1 (currently running from the build folder).",
-  "en": "Folders and Win+E open in rustyfiles. Install it first with scripts\\install.ps1 (currently running from the build folder)."
+  "id": "8e3bbdc4",
+  "key": "Folders and Win+E open in Oxyplore. Install it first with scripts\\install.ps1 (currently running from the build folder).",
+  "en": "Folders and Win+E open in Oxyplore. Install it first with scripts\\install.ps1 (currently running from the build folder)."
  },
  {
-  "id": "187a6223",
-  "key": "Folders and Win+E open in rustyfiles. Applies to this user only and can be reverted at any time.",
-  "en": "Folders and Win+E open in rustyfiles. Applies to this user only and can be reverted at any time."
+  "id": "7eab98dd",
+  "key": "Folders and Win+E open in Oxyplore. Applies to this user only and can be reverted at any time.",
+  "en": "Folders and Win+E open in Oxyplore. Applies to this user only and can be reverted at any time."
  },
  {
   "id": "18fe739b",
@@ -1304,14 +1304,14 @@
   "en": "Copying from archive:"
  },
  {
-  "id": "77134e48",
-  "key": "Open archives with rustyfiles",
-  "en": "Open archives with rustyfiles"
+  "id": "e1cf23ca",
+  "key": "Open archives with Oxyplore",
+  "en": "Open archives with Oxyplore"
  },
  {
-  "id": "79d69833",
-  "key": "The default app for zip, 7z, rar and tar is chosen in Windows. Make rustyfiles the default on the page that opens.",
-  "en": "The default app for zip, 7z, rar and tar is chosen in Windows. Make rustyfiles the default on the page that opens."
+  "id": "3d7942f1",
+  "key": "The default app for zip, 7z, rar and tar is chosen in Windows. Make Oxyplore the default on the page that opens.",
+  "en": "The default app for zip, 7z, rar and tar is chosen in Windows. Make Oxyplore the default on the page that opens."
  },
  {
   "id": "9a3135ee",
@@ -2620,9 +2620,9 @@
   "note": "Settings card title: right-click menu commands that the user chose to hide."
  },
  {
-  "id": "af5a0966",
-  "key": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since rustyfiles started, and the hidden ones.",
-  "en": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since rustyfiles started, and the hidden ones."
+  "id": "9a0044d0",
+  "key": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since Oxyplore started, and the hidden ones.",
+  "en": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since Oxyplore started, and the hidden ones."
  },
  {
   "id": "9e7dc6e8",
@@ -2815,9 +2815,9 @@
   "en": "Add-ons"
  },
  {
-  "id": "e4491d5e",
-  "key": "Add-ons join rustyfiles as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in rustyfiles' list, and can be removed at any time.",
-  "en": "Add-ons join rustyfiles as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in rustyfiles' list, and can be removed at any time."
+  "id": "e1001c67",
+  "key": "Add-ons join Oxyplore as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in Oxyplore's list, and can be removed at any time.",
+  "en": "Add-ons join Oxyplore as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in Oxyplore's list, and can be removed at any time."
  },
  {
   "id": "00a7755b",
@@ -3325,14 +3325,14 @@
   "en": "Self-reported result · free and open source · Windows"
  },
  {
-  "id": "60c69a61",
-  "key": "Downloading rustyfiles {v}",
-  "en": "Downloading rustyfiles {v}"
+  "id": "7a3421af",
+  "key": "Downloading Oxyplore {v}",
+  "en": "Downloading Oxyplore {v}"
  },
  {
-  "id": "46b01d34",
-  "key": "rustyfiles {v} is ready",
-  "en": "rustyfiles {v} is ready"
+  "id": "be7c3c76",
+  "key": "Oxyplore {v} is ready",
+  "en": "Oxyplore {v} is ready"
  },
  {
   "id": "af2c94df",
@@ -3631,24 +3631,24 @@
   "en": "Couldn't copy to the clipboard"
  },
  {
-  "id": "c52b3dec",
-  "key": "rustyfiles opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}.",
-  "en": "rustyfiles opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}."
+  "id": "30bf4882",
+  "key": "Oxyplore opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}.",
+  "en": "Oxyplore opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}."
  },
  {
-  "id": "d5886c08",
-  "key": "On this PC, rustyfiles opened the big folder {x} faster than File Explorer.",
-  "en": "On this PC, rustyfiles opened the big folder {x} faster than File Explorer."
+  "id": "ce7b6cae",
+  "key": "On this PC, Oxyplore opened the big folder {x} faster than File Explorer.",
+  "en": "On this PC, Oxyplore opened the big folder {x} faster than File Explorer."
  },
  {
-  "id": "b14a8aa2",
-  "key": "rustyfiles' engines and Windows'",
-  "en": "rustyfiles' engines and Windows'"
+  "id": "3d079e8b",
+  "key": "Oxyplore's engines and Windows'",
+  "en": "Oxyplore's engines and Windows'"
  },
  {
-  "id": "88bf9e8e",
-  "key": "rustyfiles: a fast, free and open-source file manager for Windows.",
-  "en": "rustyfiles: a fast, free and open-source file manager for Windows."
+  "id": "f4b97d70",
+  "key": "Oxyplore: a fast, free and open-source file manager for Windows.",
+  "en": "Oxyplore: a fast, free and open-source file manager for Windows."
  },
  {
   "id": "020d5f14",
@@ -3741,9 +3741,9 @@
   "en": "Medians of 3 runs (a warm-up run isn't counted). Time: from starting the app until its window stops changing for 500 ms. * The app was already running: CPU counts from when the window appeared, memory is the whole process. Memory is the figure Task Manager shows."
  },
  {
-  "id": "cf5a71c8",
-  "key": "rustyfiles is free and made by one person. If you like it, star it on GitHub: it helps others find it.",
-  "en": "rustyfiles is free and made by one person. If you like it, star it on GitHub: it helps others find it."
+  "id": "174e5a3a",
+  "key": "Oxyplore is free and made by one person. If you like it, star it on GitHub: it helps others find it.",
+  "en": "Oxyplore is free and made by one person. If you like it, star it on GitHub: it helps others find it."
  },
  {
   "id": "2eb91597",
@@ -4368,9 +4368,9 @@
   "en": "Checking…"
  },
  {
-  "id": "9d7b582f",
-  "key": "rustyfiles is up to date.",
-  "en": "rustyfiles is up to date."
+  "id": "b7725b65",
+  "key": "Oxyplore is up to date.",
+  "en": "Oxyplore is up to date."
  },
  {
   "id": "7dce12c7",
@@ -4428,9 +4428,9 @@
   "en": "Star it on GitHub"
  },
  {
-  "id": "b9d18a7c",
-  "key": "If rustyfiles is useful to you, it helps others find it.",
-  "en": "If rustyfiles is useful to you, it helps others find it."
+  "id": "b123273e",
+  "key": "If Oxyplore is useful to you, it helps others find it.",
+  "en": "If Oxyplore is useful to you, it helps others find it."
  },
  {
   "id": "5007d995",
@@ -4448,9 +4448,9 @@
   "en": "Update ready"
  },
  {
-  "id": "9e0da6d1",
-  "key": "Enjoying rustyfiles? A star on GitHub helps others find it.",
-  "en": "Enjoying rustyfiles? A star on GitHub helps others find it."
+  "id": "6d2cebc3",
+  "key": "Enjoying Oxyplore? A star on GitHub helps others find it.",
+  "en": "Enjoying Oxyplore? A star on GitHub helps others find it."
  },
  {
   "id": "51677b91",
@@ -4464,19 +4464,19 @@
   "en": "Don't show again"
  },
  {
-  "id": "418324e3",
-  "key": "rustyfiles in Open / Save dialogs",
-  "en": "rustyfiles in Open / Save dialogs"
+  "id": "12bccbf1",
+  "key": "Oxyplore in Open / Save dialogs",
+  "en": "Oxyplore in Open / Save dialogs"
  },
  {
-  "id": "4fc6b2ed",
-  "key": "Apps' open, save and select-folder dialogs open in rustyfiles. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted.",
-  "en": "Apps' open, save and select-folder dialogs open in rustyfiles. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted."
+  "id": "b9b83b37",
+  "key": "Apps' open, save and select-folder dialogs open in Oxyplore. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted.",
+  "en": "Apps' open, save and select-folder dialogs open in Oxyplore. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted."
  },
  {
-  "id": "3fac1f16",
-  "key": "rustyfiles_dialog.dll is missing: install rustyfiles with the install script.",
-  "en": "rustyfiles_dialog.dll is missing: install rustyfiles with the install script."
+  "id": "702b7112",
+  "key": "oxyplore_dialog.dll is missing: install Oxyplore with the install script.",
+  "en": "oxyplore_dialog.dll is missing: install Oxyplore with the install script."
  },
  {
   "id": "da5ac4f8",
@@ -4639,9 +4639,9 @@
   "en": "DirectLook icon in the notification area"
  },
  {
-  "id": "ae78c586",
-  "key": "Not shown while rustyfiles runs in the background: then rustyfiles' icon is the only one",
-  "en": "Not shown while rustyfiles runs in the background: then rustyfiles' icon is the only one"
+  "id": "a89ac76d",
+  "key": "Not shown while Oxyplore runs in the background: then Oxyplore's icon is the only one",
+  "en": "Not shown while Oxyplore runs in the background: then Oxyplore's icon is the only one"
  },
  {
   "id": "b13c71bc",
@@ -4936,14 +4936,14 @@
   "en": "Solid"
  },
  {
-  "id": "04f60779",
-  "key": "rustyfiles' menu on Recent items",
-  "en": "rustyfiles' menu on Recent items"
+  "id": "acfd937c",
+  "key": "Oxyplore's menu on Recent items",
+  "en": "Oxyplore's menu on Recent items"
  },
  {
-  "id": "e117c349",
-  "key": "A right click on Home's recent items opens rustyfiles' menu instead of Windows' own",
-  "en": "A right click on Home's recent items opens rustyfiles' menu instead of Windows' own"
+  "id": "79c017b2",
+  "key": "A right click on Home's recent items opens Oxyplore's menu instead of Windows' own",
+  "en": "A right click on Home's recent items opens Oxyplore's menu instead of Windows' own"
  },
  {
   "id": "c63e3401",
@@ -4951,9 +4951,9 @@
   "en": "Windows' icons while pictures load"
  },
  {
-  "id": "6a072250",
-  "key": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own",
-  "en": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own"
+  "id": "8826db3b",
+  "key": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of Oxyplore's own",
+  "en": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of Oxyplore's own"
  },
  {
   "id": "c56fca85",
@@ -5779,9 +5779,9 @@
   "en": "Always show"
  },
  {
-  "id": "0a699e13",
-  "key": "rustyfiles is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open rustyfiles again.",
-  "en": "rustyfiles is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open rustyfiles again."
+  "id": "0fb3a08f",
+  "key": "Oxyplore is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open Oxyplore again.",
+  "en": "Oxyplore is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open Oxyplore again."
  },
  {
   "id": "7238c5ea",
@@ -5900,9 +5900,9 @@
   "en": "settings.toml opens in a text editor"
  },
  {
-  "id": "a6d1e1d1",
-  "key": "Open rustyfiles when Windows starts",
-  "en": "Open rustyfiles when Windows starts"
+  "id": "9c48a463",
+  "key": "Open Oxyplore when Windows starts",
+  "en": "Open Oxyplore when Windows starts"
  },
  {
   "id": "de49995f",
@@ -5915,9 +5915,9 @@
   "en": "Features that need administrator rights"
  },
  {
-  "id": "2c6bdf33",
-  "key": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, rustyfiles never asks for administrator rights. Turning it off undoes everything it did.",
-  "en": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, rustyfiles never asks for administrator rights. Turning it off undoes everything it did."
+  "id": "e83bc06d",
+  "key": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, Oxyplore never asks for administrator rights. Turning it off undoes everything it did.",
+  "en": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, Oxyplore never asks for administrator rights. Turning it off undoes everything it did."
  },
  {
   "id": "1adeb46b",
@@ -5980,9 +5980,9 @@
   "en": "Set as default file manager"
  },
  {
-  "id": "e28a5f37",
-  "key": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in rustyfiles. Applies to this user only and can be reverted at any time.",
-  "en": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in rustyfiles. Applies to this user only and can be reverted at any time."
+  "id": "c1f0d1a9",
+  "key": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in Oxyplore. Applies to this user only and can be reverted at any time.",
+  "en": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in Oxyplore. Applies to this user only and can be reverted at any time."
  },
  {
   "id": "2c662706",
@@ -6491,14 +6491,14 @@
   "en": "Notify when long operations finish"
  },
  {
-  "id": "bd962f78",
-  "key": "When copying, moving or compressing took over 10 seconds and rustyfiles isn't in front",
-  "en": "When copying, moving or compressing took over 10 seconds and rustyfiles isn't in front"
+  "id": "d8a63642",
+  "key": "When copying, moving or compressing took over 10 seconds and Oxyplore isn't in front",
+  "en": "When copying, moving or compressing took over 10 seconds and Oxyplore isn't in front"
  },
  {
-  "id": "31c406ab",
-  "key": "Open rustyfiles",
-  "en": "Open rustyfiles"
+  "id": "57efc7e5",
+  "key": "Open Oxyplore",
+  "en": "Open Oxyplore"
  },
  {
   "id": "34ce44a5",
@@ -6656,9 +6656,9 @@
   "en": "Folder windows opened in File Explorer"
  },
  {
-  "id": "16ca7973",
-  "key": "A new File Explorer window that shows a folder on disk is closed and the same place opens in rustyfiles, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while rustyfiles is running.",
-  "en": "A new File Explorer window that shows a folder on disk is closed and the same place opens in rustyfiles, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while rustyfiles is running."
+  "id": "0b234d7b",
+  "key": "A new File Explorer window that shows a folder on disk is closed and the same place opens in Oxyplore, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while Oxyplore is running.",
+  "en": "A new File Explorer window that shows a folder on disk is closed and the same place opens in Oxyplore, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while Oxyplore is running."
  },
  {
   "id": "e119bddb",
@@ -6791,9 +6791,9 @@
   "en": "Map network drive…"
  },
  {
-  "id": "68e6c34c",
-  "key": "Restart rustyfiles",
-  "en": "Restart rustyfiles"
+  "id": "3d156fc6",
+  "key": "Restart Oxyplore",
+  "en": "Restart Oxyplore"
  },
  {
   "id": "ff8d6ad8",
@@ -6949,9 +6949,9 @@
   "en": "File and folder result limit"
  },
  {
-  "id": "b2ab13e4",
-  "key": "Important update: rustyfiles {v}",
-  "en": "Important update: rustyfiles {v}"
+  "id": "2612697e",
+  "key": "Important update: Oxyplore {v}",
+  "en": "Important update: Oxyplore {v}"
  },
  {
   "id": "316b164d",
@@ -7114,9 +7114,9 @@
   "en": "This image could not be opened"
  },
  {
-  "id": "d3b92148",
-  "key": "Open in rustyfiles",
-  "en": "Open in rustyfiles"
+  "id": "a68dfeca",
+  "key": "Open in Oxyplore",
+  "en": "Open in Oxyplore"
  },
  {
   "id": "37430bc5",
@@ -7165,9 +7165,9 @@
   "en": "Preview with Space in Explorer and on the desktop too"
  },
  {
-  "id": "657d7917",
-  "key": "When on, rustyfiles keeps running in the background and opens when Windows starts (icon in the notification area)",
-  "en": "When on, rustyfiles keeps running in the background and opens when Windows starts (icon in the notification area)"
+  "id": "ba5e16fd",
+  "key": "When on, Oxyplore keeps running in the background and opens when Windows starts (icon in the notification area)",
+  "en": "When on, Oxyplore keeps running in the background and opens when Windows starts (icon in the notification area)"
  },
  {
   "id": "1f16c35e",
@@ -7295,14 +7295,14 @@
   "en": "Use DirectLook"
  },
  {
-  "id": "048b662c",
-  "key": "Preview with Space. Runs as a separate program: it doesn't slow rustyfiles down, and if one closes the other is unaffected.",
-  "en": "Preview with Space. Runs as a separate program: it doesn't slow rustyfiles down, and if one closes the other is unaffected."
+  "id": "74d5ecd2",
+  "key": "Preview with Space. Runs as a separate program: it doesn't slow Oxyplore down, and if one closes the other is unaffected.",
+  "en": "Preview with Space. Runs as a separate program: it doesn't slow Oxyplore down, and if one closes the other is unaffected."
  },
  {
-  "id": "dd767339",
-  "key": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while rustyfiles is closed",
-  "en": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while rustyfiles is closed"
+  "id": "42bad62f",
+  "key": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while Oxyplore is closed",
+  "en": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while Oxyplore is closed"
  },
  {
   "id": "dbf0cddf",
@@ -7939,19 +7939,19 @@
   "en": "the certificate is not valid for code signing"
  },
  {
-  "id": "582054cf",
-  "key": "Hi, I'm Özer. I build rustyfiles on my own, in my spare time. If it helps you, would you buy me a coffee?",
-  "en": "Hi, I'm Özer. I build rustyfiles on my own, in my spare time. If it helps you, would you buy me a coffee?"
+  "id": "b88ca899",
+  "key": "Hi, I'm Özer. I build Oxyplore on my own, in my spare time. If it helps you, would you buy me a coffee?",
+  "en": "Hi, I'm Özer. I build Oxyplore on my own, in my spare time. If it helps you, would you buy me a coffee?"
  },
  {
-  "id": "2c20fa67",
-  "key": "You've opened rustyfiles {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner.",
-  "en": "You've opened rustyfiles {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner."
+  "id": "bfd58c7d",
+  "key": "You've opened Oxyplore {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner.",
+  "en": "You've opened Oxyplore {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner."
  },
  {
-  "id": "84a67e7a",
-  "key": "rustyfiles is free, ad-free and open source, and it will stay that way. It lives on small support from people like you.",
-  "en": "rustyfiles is free, ad-free and open source, and it will stay that way. It lives on small support from people like you."
+  "id": "d95886cc",
+  "key": "Oxyplore is free, ad-free and open source, and it will stay that way. It lives on small support from people like you.",
+  "en": "Oxyplore is free, ad-free and open source, and it will stay that way. It lives on small support from people like you."
  },
  {
   "id": "520dc98b",
@@ -7974,9 +7974,9 @@
   "en": "Buy a coffee for the developer"
  },
  {
-  "id": "d1fdfed5",
-  "key": "I build rustyfiles on my own; every bit of support helps me keep going.",
-  "en": "I build rustyfiles on my own; every bit of support helps me keep going."
+  "id": "f9f8f3e7",
+  "key": "I build Oxyplore on my own; every bit of support helps me keep going.",
+  "en": "I build Oxyplore on my own; every bit of support helps me keep going."
  },
  {
   "id": "cf351535",
@@ -7984,29 +7984,29 @@
   "en": "Would you support me with a coffee so I can keep building it?"
  },
  {
-  "id": "3ba03416",
-  "key": "In the speed test on this PC, rustyfiles opened a folder of {files} files {x}× faster than File Explorer.",
-  "en": "In the speed test on this PC, rustyfiles opened a folder of {files} files {x}× faster than File Explorer."
+  "id": "981ee85c",
+  "key": "In the speed test on this PC, Oxyplore opened a folder of {files} files {x}× faster than File Explorer.",
+  "en": "In the speed test on this PC, Oxyplore opened a folder of {files} files {x}× faster than File Explorer."
  },
  {
-  "id": "46ed3caa",
-  "key": "In the speed test on this PC, showing the same folder, rustyfiles used {x}× less memory than File Explorer, as Task Manager counts it.",
-  "en": "In the speed test on this PC, showing the same folder, rustyfiles used {x}× less memory than File Explorer, as Task Manager counts it."
+  "id": "5a4bee6c",
+  "key": "In the speed test on this PC, showing the same folder, Oxyplore used {x}× less memory than File Explorer, as Task Manager counts it.",
+  "en": "In the speed test on this PC, showing the same folder, Oxyplore used {x}× less memory than File Explorer, as Task Manager counts it."
  },
  {
-  "id": "07672a4a",
-  "key": "In the speed test on this PC, rustyfiles copied files {x}× faster than Windows.",
-  "en": "In the speed test on this PC, rustyfiles copied files {x}× faster than Windows."
+  "id": "4c1609a4",
+  "key": "In the speed test on this PC, Oxyplore copied files {x}× faster than Windows.",
+  "en": "In the speed test on this PC, Oxyplore copied files {x}× faster than Windows."
  },
  {
-  "id": "368de281",
-  "key": "In the speed test on this PC, rustyfiles extracted a ZIP archive {x}× faster than Windows.",
-  "en": "In the speed test on this PC, rustyfiles extracted a ZIP archive {x}× faster than Windows."
+  "id": "2e93421f",
+  "key": "In the speed test on this PC, Oxyplore extracted a ZIP archive {x}× faster than Windows.",
+  "en": "In the speed test on this PC, Oxyplore extracted a ZIP archive {x}× faster than Windows."
  },
  {
-  "id": "6b61813e",
-  "key": "In the speed test on this PC, rustyfiles searched {entries} items by name in {ms} ms.",
-  "en": "In the speed test on this PC, rustyfiles searched {entries} items by name in {ms} ms."
+  "id": "7c2b8dbc",
+  "key": "In the speed test on this PC, Oxyplore searched {entries} items by name in {ms} ms.",
+  "en": "In the speed test on this PC, Oxyplore searched {entries} items by name in {ms} ms."
  },
  {
   "id": "e3014911",
@@ -8349,9 +8349,9 @@
   "en": "Log file"
  },
  {
-  "id": "b54d82e5",
-  "key": "Warnings and errors are written to rustyfiles.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem.",
-  "en": "Warnings and errors are written to rustyfiles.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem."
+  "id": "b66e824b",
+  "key": "Warnings and errors are written to oxyplore.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem.",
+  "en": "Warnings and errors are written to oxyplore.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem."
  },
  {
   "id": "c790b064",
@@ -8580,9 +8580,9 @@
   "en": "Show the dock (experimental)"
  },
  {
-  "id": "f500c64b",
-  "key": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when rustyfiles closes; the Windows taskbar is left as it is.",
-  "en": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when rustyfiles closes; the Windows taskbar is left as it is."
+  "id": "a4a40fb9",
+  "key": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when Oxyplore closes; the Windows taskbar is left as it is.",
+  "en": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when Oxyplore closes; the Windows taskbar is left as it is."
  },
  {
   "id": "a86b832b",
@@ -8734,9 +8734,9 @@
   "en": "Bends and frosts what is behind the window like real glass. It watches the screen live and redraws on every change, so it uses more GPU and battery than Mica."
  },
  {
-  "id": "59f489ac",
-  "key": "On this version of Windows, or while the screenshot border permission is off, rustyfiles windows do not appear in screenshots, recordings or screen sharing.",
-  "en": "On this version of Windows, or while the screenshot border permission is off, rustyfiles windows do not appear in screenshots, recordings or screen sharing."
+  "id": "1b3cdcc6",
+  "key": "On this version of Windows, or while the screenshot border permission is off, Oxyplore windows do not appear in screenshots, recordings or screen sharing.",
+  "en": "On this version of Windows, or while the screenshot border permission is off, Oxyplore windows do not appear in screenshots, recordings or screen sharing."
  },
  {
   "id": "31d8ec43",
@@ -8749,9 +8749,9 @@
   "en": "All apps"
  },
  {
-  "id": "ecdac85d",
-  "key": "Start rustyfiles in the background to search files",
-  "en": "Start rustyfiles in the background to search files"
+  "id": "c965c87b",
+  "key": "Start Oxyplore in the background to search files",
+  "en": "Start Oxyplore in the background to search files"
  },
  {
   "id": "d1ed3c08",
@@ -8884,24 +8884,24 @@
   "en": "Brightness"
  },
  {
-  "id": "49020140",
-  "key": "Use the rustyfiles Start menu",
-  "en": "Use the rustyfiles Start menu"
+  "id": "ca3e5056",
+  "key": "Use the Oxyplore Start menu",
+  "en": "Use the Oxyplore Start menu"
  },
  {
-  "id": "efaf2773",
-  "key": "The dock's logo and search field open the rustyfiles Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.",
-  "en": "The dock's logo and search field open the rustyfiles Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open."
+  "id": "3e17d91d",
+  "key": "The dock's logo and search field open the Oxyplore Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.",
+  "en": "The dock's logo and search field open the Oxyplore Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open."
  },
  {
-  "id": "39c53cd3",
-  "key": "Use the rustyfiles control centre",
-  "en": "Use the rustyfiles control centre"
+  "id": "8d003b8d",
+  "key": "Use the Oxyplore control centre",
+  "en": "Use the Oxyplore control centre"
  },
  {
-  "id": "db5ba682",
-  "key": "The dock's network and volume symbols open the rustyfiles panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.",
-  "en": "The dock's network and volume symbols open the rustyfiles panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open."
+  "id": "e1447900",
+  "key": "The dock's network and volume symbols open the Oxyplore panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.",
+  "en": "The dock's network and volume symbols open the Oxyplore panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open."
  },
  {
   "id": "653f5425",
@@ -9507,14 +9507,14 @@
   "en": "Rules start with an empty list."
  },
  {
-  "id": "f1b97127",
-  "key": "The rules file could not be read or set aside; rules will not be saved. Restart rustyfiles.",
-  "en": "The rules file could not be read or set aside; rules will not be saved. Restart rustyfiles."
+  "id": "8cbe06b9",
+  "key": "The rules file could not be read or set aside; rules will not be saved. Restart Oxyplore.",
+  "en": "The rules file could not be read or set aside; rules will not be saved. Restart Oxyplore."
  },
  {
-  "id": "9c3dc160",
-  "key": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart rustyfiles.",
-  "en": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart rustyfiles."
+  "id": "14acbb0e",
+  "key": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart Oxyplore.",
+  "en": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart Oxyplore."
  },
  {
   "id": "3cdb7ee4",
@@ -9692,9 +9692,9 @@
   "en": "The AppData folder cannot be organized: apps keep their settings there"
  },
  {
-  "id": "c0655399",
-  "key": "rustyfiles' own settings and data folder cannot be organized",
-  "en": "rustyfiles' own settings and data folder cannot be organized"
+  "id": "f33acdac",
+  "key": "Oxyplore's own settings and data folder cannot be organized",
+  "en": "Oxyplore's own settings and data folder cannot be organized"
  },
  {
   "id": "b35135fa",
@@ -10019,9 +10019,9 @@
   "en": "Use Windows' own desktop"
  },
  {
-  "id": "572863e8",
-  "key": "While the Dock runs, rustyfiles does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing.",
-  "en": "While the Dock runs, rustyfiles does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing."
+  "id": "bd15f502",
+  "key": "While the Dock runs, Oxyplore does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing.",
+  "en": "While the Dock runs, Oxyplore does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing."
  },
  {
   "id": "9dc3aa14",
@@ -10079,9 +10079,9 @@
   "en": "Programs by file type"
  },
  {
-  "id": "a9cea868",
-  "key": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only rustyfiles follows these lists; Windows' default programs do not change.",
-  "en": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only rustyfiles follows these lists; Windows' default programs do not change."
+  "id": "09c033e6",
+  "key": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only Oxyplore follows these lists; Windows' default programs do not change.",
+  "en": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only Oxyplore follows these lists; Windows' default programs do not change."
  },
  {
   "id": "0133067b",
@@ -10219,9 +10219,9 @@
   "en": "The program could not be started"
  },
  {
-  "id": "f5e13227",
-  "key": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart rustyfiles.",
-  "en": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart rustyfiles."
+  "id": "f7e59fb9",
+  "key": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart Oxyplore.",
+  "en": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart Oxyplore."
  },
  {
   "id": "3bb34f8c",
@@ -10514,14 +10514,14 @@
   "en": "Not available for these items"
  },
  {
-  "id": "da9d96bc",
-  "key": "rustyfiles desktop (preview, scratch folder)",
-  "en": "rustyfiles desktop (preview, scratch folder)"
+  "id": "b9ee26a6",
+  "key": "Oxyplore desktop (preview, scratch folder)",
+  "en": "Oxyplore desktop (preview, scratch folder)"
  },
  {
-  "id": "028ad6c2",
-  "key": "rustyfiles desktop (preview)",
-  "en": "rustyfiles desktop (preview)"
+  "id": "dc2c3a58",
+  "key": "Oxyplore desktop (preview)",
+  "en": "Oxyplore desktop (preview)"
  },
  {
   "id": "41e55a63",
@@ -10584,9 +10584,9 @@
   "en": "Medium"
  },
  {
-  "id": "512a48dc",
-  "key": "Let rustyfiles draw the desktop (experimental)",
-  "en": "Let rustyfiles draw the desktop (experimental)"
+  "id": "7d18534e",
+  "key": "Let Oxyplore draw the desktop (experimental)",
+  "en": "Let Oxyplore draw the desktop (experimental)"
  },
  {
   "id": "b667d590",
@@ -10594,9 +10594,9 @@
   "en": "Explorer's desktop stays underneath and is visible again when the dock stops."
  },
  {
-  "id": "a2d1b5d3",
-  "key": "The real Desktop is protected: this test copy was not given RUSTYFILES_DESKTOP_DIR",
-  "en": "The real Desktop is protected: this test copy was not given RUSTYFILES_DESKTOP_DIR"
+  "id": "0aba704d",
+  "key": "The real Desktop is protected: this test copy was not given OXYPLORE_DESKTOP_DIR",
+  "en": "The real Desktop is protected: this test copy was not given OXYPLORE_DESKTOP_DIR"
  },
  {
   "id": "381d190f",
@@ -10669,24 +10669,24 @@
   "en": "Notification access is off. Allow it in Windows."
  },
  {
-  "id": "26edc629",
-  "key": "Use rustyfiles' calendar",
-  "en": "Use rustyfiles' calendar"
+  "id": "5bd4512e",
+  "key": "Use Oxyplore's calendar",
+  "en": "Use Oxyplore's calendar"
  },
  {
-  "id": "8c598a1a",
-  "key": "Use rustyfiles' notification panel",
-  "en": "Use rustyfiles' notification panel"
+  "id": "6f8239c5",
+  "key": "Use Oxyplore's notification panel",
+  "en": "Use Oxyplore's notification panel"
  },
  {
-  "id": "4eb8b549",
-  "key": "Clicking the clock in the dock opens rustyfiles' own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.",
-  "en": "Clicking the clock in the dock opens rustyfiles' own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open."
+  "id": "02ffbc22",
+  "key": "Clicking the clock in the dock opens Oxyplore's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.",
+  "en": "Clicking the clock in the dock opens Oxyplore's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open."
  },
  {
-  "id": "a8dc7ebc",
-  "key": "Clicking the bell in the dock opens rustyfiles' own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.",
-  "en": "Clicking the bell in the dock opens rustyfiles' own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens."
+  "id": "d40c5c2f",
+  "key": "Clicking the bell in the dock opens Oxyplore's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.",
+  "en": "Clicking the bell in the dock opens Oxyplore's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens."
  },
  {
   "id": "ecbf35af",
@@ -10699,24 +10699,24 @@
   "en": "(untitled)"
  },
  {
-  "id": "02690aa2",
-  "key": "Windows key opens rustyfiles' Start (experimental)",
-  "en": "Windows key opens rustyfiles' Start (experimental)"
+  "id": "df74fc45",
+  "key": "Windows key opens Oxyplore's Start (experimental)",
+  "en": "Windows key opens Oxyplore's Start (experimental)"
  },
  {
-  "id": "05b7f05c",
-  "key": "While on, rustyfiles listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If rustyfiles stops or stalls, Windows goes back to its own behaviour.",
-  "en": "While on, rustyfiles listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If rustyfiles stops or stalls, Windows goes back to its own behaviour."
+  "id": "a0858948",
+  "key": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour.",
+  "en": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour."
  },
  {
-  "id": "6356c240",
-  "key": "Alt+Tab opens rustyfiles' window switcher (experimental)",
-  "en": "Alt+Tab opens rustyfiles' window switcher (experimental)"
+  "id": "910ef845",
+  "key": "Alt+Tab opens Oxyplore's window switcher (experimental)",
+  "en": "Alt+Tab opens Oxyplore's window switcher (experimental)"
  },
  {
-  "id": "2affb8f4",
-  "key": "While on, rustyfiles listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If rustyfiles stops or stalls, Windows' own Alt+Tab comes back.",
-  "en": "While on, rustyfiles listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If rustyfiles stops or stalls, Windows' own Alt+Tab comes back."
+  "id": "77e17a38",
+  "key": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If Oxyplore stops or stalls, Windows' own Alt+Tab comes back.",
+  "en": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If Oxyplore stops or stalls, Windows' own Alt+Tab comes back."
  },
  {
   "id": "5a5c7acf",
@@ -10780,9 +10780,9 @@
   "en": "Right-click menu on icons"
  },
  {
-  "id": "8d63405f",
-  "key": "A right click on an app's icon in the dock opens rustyfiles' own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.",
-  "en": "A right click on an app's icon in the dock opens rustyfiles' own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written."
+  "id": "c9c9c8a8",
+  "key": "A right click on an app's icon in the dock opens Oxyplore's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.",
+  "en": "A right click on an app's icon in the dock opens Oxyplore's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written."
  },
  {
   "id": "cb48a5f3",
@@ -11010,14 +11010,14 @@
   "en": "Not specified"
  },
  {
-  "id": "9fefa151",
-  "key": "Let rustyfiles collect tray icons too (experimental)",
-  "en": "Let rustyfiles collect tray icons too (experimental)"
+  "id": "7c31b127",
+  "key": "Let Oxyplore collect tray icons too (experimental)",
+  "en": "Let Oxyplore collect tray icons too (experimental)"
  },
  {
-  "id": "9f4c7fa0",
-  "key": "When on, rustyfiles receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when rustyfiles stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete.",
-  "en": "When on, rustyfiles receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when rustyfiles stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete."
+  "id": "b69fecb0",
+  "key": "When on, Oxyplore receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when Oxyplore stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete.",
+  "en": "When on, Oxyplore receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when Oxyplore stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete."
  },
  {
   "id": "407d9c72",
@@ -11025,9 +11025,9 @@
   "en": "Hide the Windows taskbar (experimental)"
  },
  {
-  "id": "087a88ef",
-  "key": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If rustyfiles stops unexpectedly, a small helper program (rustyfiles-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the rustyfiles Start panel, turn on the Windows key switch below as well.",
-  "en": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If rustyfiles stops unexpectedly, a small helper program (rustyfiles-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the rustyfiles Start panel, turn on the Windows key switch below as well."
+  "id": "2ca5fe7d",
+  "key": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If Oxyplore stops unexpectedly, a small helper program (oxyplore-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the Oxyplore Start panel, turn on the Windows key switch below as well.",
+  "en": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If Oxyplore stops unexpectedly, a small helper program (oxyplore-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the Oxyplore Start panel, turn on the Windows key switch below as well."
  },
  {
   "id": "09954a5e",
@@ -11110,9 +11110,9 @@
   "en": "Also keep thumbnails on disk"
  },
  {
-  "id": "afa9000f",
-  "key": "Thumbnails that are made are also written to rustyfiles' own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes.",
-  "en": "Thumbnails that are made are also written to rustyfiles' own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes."
+  "id": "1bcafe1c",
+  "key": "Thumbnails that are made are also written to Oxyplore's own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes.",
+  "en": "Thumbnails that are made are also written to Oxyplore's own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes."
  },
  {
   "id": "25e556b4",
@@ -11344,9 +11344,9 @@
   "en": "Shift+right-click opens Windows' classic menu"
  },
  {
-  "id": "651fe419",
-  "key": "Off, Shift+right-click opens rustyfiles' menu with every command.",
-  "en": "Off, Shift+right-click opens rustyfiles' menu with every command."
+  "id": "2455c420",
+  "key": "Off, Shift+right-click opens Oxyplore's menu with every command.",
+  "en": "Off, Shift+right-click opens Oxyplore's menu with every command."
  },
  {
   "id": "745f7bc4",
@@ -11354,9 +11354,9 @@
   "en": "Another program opens folders"
  },
  {
-  "id": "efd569d0",
-  "key": "{program} is registered as the program that opens folders: Windows opens them with it, and rustyfiles' default file manager setting has no effect.",
-  "en": "{program} is registered as the program that opens folders: Windows opens them with it, and rustyfiles' default file manager setting has no effect."
+  "id": "5691474f",
+  "key": "{program} is registered as the program that opens folders: Windows opens them with it, and Oxyplore's default file manager setting has no effect.",
+  "en": "{program} is registered as the program that opens folders: Windows opens them with it, and Oxyplore's default file manager setting has no effect."
  },
  {
   "id": "7cafee9a",
@@ -11364,9 +11364,9 @@
   "en": "That program can't be found anymore, so folders may not open at all (\"Application not found\")."
  },
  {
-  "id": "5e96129d",
-  "key": "Use rustyfiles anyway",
-  "en": "Use rustyfiles anyway"
+  "id": "2bf32e2b",
+  "key": "Use Oxyplore anyway",
+  "en": "Use Oxyplore anyway"
  },
  {
   "id": "a038e50d",
@@ -11466,34 +11466,34 @@
   "en": "Yes, turn it on"
  },
  {
-  "id": "69c40cac",
-  "key": "rustyfiles as the Windows shell (experimental)",
-  "en": "rustyfiles as the Windows shell (experimental)"
+  "id": "c924a016",
+  "key": "Oxyplore as the Windows shell (experimental)",
+  "en": "Oxyplore as the Windows shell (experimental)"
  },
  {
-  "id": "8c49ec2b",
-  "key": "From the next sign-in, rustyfiles' desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself.",
-  "en": "From the next sign-in, rustyfiles' desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself."
+  "id": "44cae68a",
+  "key": "From the next sign-in, Oxyplore's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself.",
+  "en": "From the next sign-in, Oxyplore's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself."
  },
  {
-  "id": "81ae91de",
-  "key": "Make rustyfiles the Windows shell?",
-  "en": "Make rustyfiles the Windows shell?"
+  "id": "bc16cba4",
+  "key": "Make Oxyplore the Windows shell?",
+  "en": "Make Oxyplore the Windows shell?"
  },
  {
-  "id": "07f324df",
-  "key": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from rustyfiles. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once.",
-  "en": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from rustyfiles. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once."
+  "id": "db63abf1",
+  "key": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from Oxyplore. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once.",
+  "en": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from Oxyplore. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once."
  },
  {
-  "id": "5bf6fd09",
-  "key": "rustyfiles' Open / Save windows",
-  "en": "rustyfiles' Open / Save windows"
+  "id": "e376806e",
+  "key": "Oxyplore's Open / Save windows",
+  "en": "Oxyplore's Open / Save windows"
  },
  {
-  "id": "3cb2e40b",
-  "key": "This file also changes programs rustyfiles starts. Take them only if you trust the file:",
-  "en": "This file also changes programs rustyfiles starts. Take them only if you trust the file:"
+  "id": "7486a815",
+  "key": "This file also changes programs Oxyplore starts. Take them only if you trust the file:",
+  "en": "This file also changes programs Oxyplore starts. Take them only if you trust the file:"
  },
  {
   "id": "07fdde4b",
@@ -11600,9 +11600,9 @@
   "en": "Let scripts read the open folders"
  },
  {
-  "id": "731f75e0",
-  "key": "\"rustyfiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.",
-  "en": "\"rustyfiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it."
+  "id": "372977ce",
+  "key": "\"Oxyplore --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.",
+  "en": "\"Oxyplore --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it."
  },
  {
   "id": "0434e324",
@@ -11752,9 +11752,9 @@
   "en": "A click on Extract in the right-click menu extracts the archive this way at once; the other ways open when you hover over it"
  },
  {
-  "id": "b19a6983",
-  "key": "A right click opens Windows' classic menu instead of rustyfiles' menu",
-  "en": "A right click opens Windows' classic menu instead of rustyfiles' menu"
+  "id": "30b84bb2",
+  "key": "A right click opens Windows' classic menu instead of Oxyplore's menu",
+  "en": "A right click opens Windows' classic menu instead of Oxyplore's menu"
  },
  {
   "id": "e118d1b3",
@@ -12094,14 +12094,14 @@
   "en": "Follow Windows' setting"
  },
  {
-  "id": "ae5f803e",
-  "key": "The desktop is the one rustyfiles draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.",
-  "en": "The desktop is the one rustyfiles draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default."
+  "id": "01e57acc",
+  "key": "The desktop is the one Oxyplore draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.",
+  "en": "The desktop is the one Oxyplore draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default."
  },
  {
-  "id": "c76d6ea3",
-  "key": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the rustyfiles desktop and leave Explorer's desktop alone.",
-  "en": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the rustyfiles desktop and leave Explorer's desktop alone."
+  "id": "cd82e449",
+  "key": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the Oxyplore desktop and leave Explorer's desktop alone.",
+  "en": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the Oxyplore desktop and leave Explorer's desktop alone."
  },
  {
   "id": "bc4a2045",
@@ -12109,9 +12109,9 @@
   "en": "Icon size, align to grid, auto arrange and sorting belong to the desktop's layout: change them from the menu that opens when you right-click the desktop."
  },
  {
-  "id": "39b2b57f",
-  "key": "The rustyfiles desktop is off: your choices are saved and applied when the desktop is turned on.",
-  "en": "The rustyfiles desktop is off: your choices are saved and applied when the desktop is turned on."
+  "id": "18cf8ec5",
+  "key": "The Oxyplore desktop is off: your choices are saved and applied when the desktop is turned on.",
+  "en": "The Oxyplore desktop is off: your choices are saved and applied when the desktop is turned on."
  },
  {
   "id": "ae5321ea",
@@ -12129,9 +12129,9 @@
   "en": "This PC"
  },
  {
-  "id": "9e0ff0be",
-  "key": "A double click opens it in rustyfiles; its right-click menu has Properties (System).",
-  "en": "A double click opens it in rustyfiles; its right-click menu has Properties (System)."
+  "id": "3e8c12e4",
+  "key": "A double click opens it in Oxyplore; its right-click menu has Properties (System).",
+  "en": "A double click opens it in Oxyplore; its right-click menu has Properties (System)."
  },
  {
   "id": "fa2398bb",
@@ -12384,9 +12384,9 @@
   "en": "The dock is off: this setting does nothing now and can only be turned off. To turn it on again, first turn on the dock switch on the Dock page."
  },
  {
-  "id": "946e9d86",
-  "key": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the rustyfiles Start panel (with Explorer running, rustyfiles' Start opens instead of Windows'). While on, rustyfiles listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a rustyfiles window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If rustyfiles stops or stalls, Windows goes back to its own behaviour.",
-  "en": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the rustyfiles Start panel (with Explorer running, rustyfiles' Start opens instead of Windows'). While on, rustyfiles listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a rustyfiles window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If rustyfiles stops or stalls, Windows goes back to its own behaviour."
+  "id": "407fbb5b",
+  "key": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the Oxyplore Start panel (with Explorer running, Oxyplore's Start opens instead of Windows'). While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour.",
+  "en": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the Oxyplore Start panel (with Explorer running, Oxyplore's Start opens instead of Windows'). While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour."
  },
  {
   "id": "35d49c8c",
@@ -12524,9 +12524,9 @@
   "en": "Save every snip to Pictures > Screenshots"
  },
  {
-  "id": "866a1891",
-  "key": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with rustyfiles.exe --snip.",
-  "en": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with rustyfiles.exe --snip."
+  "id": "f758c58b",
+  "key": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with oxyplore.exe --snip.",
+  "en": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with oxyplore.exe --snip."
  },
  {
   "id": "3d9e67f7",
@@ -12614,14 +12614,14 @@
   "en": "The settings file holds these off, so they are not running:"
  },
  {
-  "id": "c3cbb360",
-  "key": "Use the rustyfiles Dock",
-  "en": "Use the rustyfiles Dock"
+  "id": "fa93f25e",
+  "key": "Use the Oxyplore Dock",
+  "en": "Use the Oxyplore Dock"
  },
  {
-  "id": "0be1533a",
-  "key": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open rustyfiles' Start and switcher, not Windows'.",
-  "en": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open rustyfiles' Start and switcher, not Windows'."
+  "id": "52d47373",
+  "key": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open Oxyplore's Start and switcher, not Windows'.",
+  "en": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open Oxyplore's Start and switcher, not Windows'."
  },
  {
   "id": "c73bd1ad",
@@ -12634,19 +12634,19 @@
   "en": "Turn all on"
  },
  {
-  "id": "0b23ce20",
-  "key": "The taskbar could not be hidden: rustyfiles-shellguard.exe was not found next to the program.",
-  "en": "The taskbar could not be hidden: rustyfiles-shellguard.exe was not found next to the program."
+  "id": "6cb8fd42",
+  "key": "The taskbar could not be hidden: oxyplore-shellguard.exe was not found next to the program.",
+  "en": "The taskbar could not be hidden: oxyplore-shellguard.exe was not found next to the program."
  },
  {
-  "id": "aced5abe",
-  "key": "The taskbar could not be hidden: the helper program (rustyfiles-shellguard.exe) did not confirm that it is running.",
-  "en": "The taskbar could not be hidden: the helper program (rustyfiles-shellguard.exe) did not confirm that it is running."
+  "id": "4df95eac",
+  "key": "The taskbar could not be hidden: the helper program (oxyplore-shellguard.exe) did not confirm that it is running.",
+  "en": "The taskbar could not be hidden: the helper program (oxyplore-shellguard.exe) did not confirm that it is running."
  },
  {
-  "id": "aa1254b4",
-  "key": "The taskbar was brought back: the helper program (rustyfiles-shellguard.exe) stopped.",
-  "en": "The taskbar was brought back: the helper program (rustyfiles-shellguard.exe) stopped."
+  "id": "80584ad2",
+  "key": "The taskbar was brought back: the helper program (oxyplore-shellguard.exe) stopped.",
+  "en": "The taskbar was brought back: the helper program (oxyplore-shellguard.exe) stopped."
  },
  {
   "id": "f8ef61c8",
@@ -12689,14 +12689,14 @@
   "en": "The dock is three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. One switch turns it on and brings everything it needs. It is off by default."
  },
  {
-  "id": "56aa6297",
-  "key": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a rustyfiles window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If rustyfiles stops or hangs, Windows goes back to its old behaviour.",
-  "en": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a rustyfiles window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If rustyfiles stops or hangs, Windows goes back to its old behaviour."
+  "id": "1c8be323",
+  "key": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If Oxyplore stops or hangs, Windows goes back to its old behaviour.",
+  "en": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If Oxyplore stops or hangs, Windows goes back to its old behaviour."
  },
  {
-  "id": "4658d33f",
-  "key": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (rustyfiles-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all.",
-  "en": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (rustyfiles-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all."
+  "id": "2674c58d",
+  "key": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (oxyplore-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all.",
+  "en": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (oxyplore-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all."
  },
  {
   "id": "c67c8f52",
@@ -12799,9 +12799,9 @@
   "en": "Windows Settings"
  },
  {
-  "id": "d6d1065a",
-  "key": "rustyfiles settings",
-  "en": "rustyfiles settings"
+  "id": "449802cc",
+  "key": "Oxyplore settings",
+  "en": "Oxyplore settings"
  },
  {
   "id": "4bcdba78",
@@ -13056,9 +13056,9 @@
   "note": "a switch; 'Ferry' is the feature's name and stays as it is"
  },
  {
-  "id": "7f569a3d",
-  "key": "rustyfiles on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let rustyfiles use the network: allow it for private networks.",
-  "en": "rustyfiles on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let rustyfiles use the network: allow it for private networks."
+  "id": "9a028169",
+  "key": "Oxyplore on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let Oxyplore use the network: allow it for private networks.",
+  "en": "Oxyplore on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let Oxyplore use the network: allow it for private networks."
  },
  {
   "id": "fc66e5d6",
@@ -13221,9 +13221,9 @@
   "en": "No devices yet"
  },
  {
-  "id": "dfa32e01",
-  "key": "rustyfiles must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone.",
-  "en": "rustyfiles must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone."
+  "id": "2ed7befb",
+  "key": "Oxyplore must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone.",
+  "en": "Oxyplore must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone."
  },
  {
   "id": "102c70dc",
@@ -13285,9 +13285,9 @@
   "en": "Show to everyone for 10 minutes"
  },
  {
-  "id": "4411efde",
-  "key": "rustyfiles must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone.",
-  "en": "rustyfiles must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone."
+  "id": "2e4ffe54",
+  "key": "Oxyplore must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone.",
+  "en": "Oxyplore must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone."
  },
  {
   "id": "6657e654",
@@ -13406,9 +13406,9 @@
   "en": "App icon"
  },
  {
-  "id": "9e6ccf13",
-  "key": "The icon of rustyfiles' shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates.",
-  "en": "The icon of rustyfiles' shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates."
+  "id": "8cbd94a0",
+  "key": "The icon of Oxyplore's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates.",
+  "en": "The icon of Oxyplore's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates."
  },
  {
   "id": "59287ab0",
@@ -13637,9 +13637,9 @@
   "en": "Copy the Windows desktop layout"
  },
  {
-  "id": "28dbf17c",
-  "key": "The next time the rustyfiles desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the rustyfiles desktop has now.",
-  "en": "The next time the rustyfiles desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the rustyfiles desktop has now."
+  "id": "9e41e75c",
+  "key": "The next time the Oxyplore desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the Oxyplore desktop has now.",
+  "en": "The next time the Oxyplore desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the Oxyplore desktop has now."
  },
  {
   "id": "07082f2b",
@@ -13899,9 +13899,9 @@
   "en": "This file is not an archive, or its start is damaged."
  },
  {
-  "id": "c344ea94",
-  "key": "This is a very old archive in RAR 1.3/1.4 format (1990s); rustyfiles does not open this format. WinRAR or 7-Zip can.",
-  "en": "This is a very old archive in RAR 1.3/1.4 format (1990s); rustyfiles does not open this format. WinRAR or 7-Zip can."
+  "id": "deb507fe",
+  "key": "This is a very old archive in RAR 1.3/1.4 format (1990s); Oxyplore does not open this format. WinRAR or 7-Zip can.",
+  "en": "This is a very old archive in RAR 1.3/1.4 format (1990s); Oxyplore does not open this format. WinRAR or 7-Zip can."
  },
  {
   "id": "545cb1bc",
@@ -13919,9 +13919,9 @@
   "en": "Wrong password."
  },
  {
-  "id": "3a857240",
-  "key": "This archive uses the old encryption of RAR 1.5/2.0; rustyfiles does not open it. WinRAR or 7-Zip can.",
-  "en": "This archive uses the old encryption of RAR 1.5/2.0; rustyfiles does not open it. WinRAR or 7-Zip can."
+  "id": "cfe9be12",
+  "key": "This archive uses the old encryption of RAR 1.5/2.0; Oxyplore does not open it. WinRAR or 7-Zip can.",
+  "en": "This archive uses the old encryption of RAR 1.5/2.0; Oxyplore does not open it. WinRAR or 7-Zip can."
  },
  {
   "id": "60837bcc",
@@ -14590,9 +14590,9 @@
   "en": "Tray, clock, calendar, notifications"
  },
  {
-  "id": "d9f40a4d",
-  "key": "The rustyfiles desktop and its icons",
-  "en": "The rustyfiles desktop and its icons"
+  "id": "1b2255f3",
+  "key": "The Oxyplore desktop and its icons",
+  "en": "The Oxyplore desktop and its icons"
  },
  {
   "id": "3ea12d6c",
@@ -14668,9 +14668,9 @@
   "en": "Log file, cache, scripts"
  },
  {
-  "id": "62449866",
-  "key": "Measuring rustyfiles' speed on this PC",
-  "en": "Measuring rustyfiles' speed on this PC"
+  "id": "1249f17d",
+  "key": "Measuring Oxyplore's speed on this PC",
+  "en": "Measuring Oxyplore's speed on this PC"
  },
  {
   "id": "7f541d07",
@@ -14689,9 +14689,9 @@
   "en": "To make the whole Dock bigger, use Dock size."
  },
  {
-  "id": "cb456359",
-  "key": "Open folders in rustyfiles",
-  "en": "Open folders in rustyfiles"
+  "id": "b02e9d0f",
+  "key": "Open folders in Oxyplore",
+  "en": "Open folders in Oxyplore"
  },
  {
   "id": "9bc64533",
@@ -14704,9 +14704,9 @@
   "en": "Catch Explorer windows"
  },
  {
-  "id": "51451501",
-  "key": "A folder opened in File Explorer opens in rustyfiles, whoever opened it",
-  "en": "A folder opened in File Explorer opens in rustyfiles, whoever opened it"
+  "id": "f592742b",
+  "key": "A folder opened in File Explorer opens in Oxyplore, whoever opened it",
+  "en": "A folder opened in File Explorer opens in Oxyplore, whoever opened it"
  },
  {
   "id": "60d345c5",
@@ -14719,14 +14719,14 @@
   "en": "The windows' background looks like frosted glass"
  },
  {
-  "id": "244341b5",
-  "key": "Open archives in rustyfiles",
-  "en": "Open archives in rustyfiles"
+  "id": "c6423cd3",
+  "key": "Open archives in Oxyplore",
+  "en": "Open archives in Oxyplore"
  },
  {
-  "id": "1ab3a2d8",
-  "key": "Zip, 7z and rar open with a double-click; pick rustyfiles on Windows' page",
-  "en": "Zip, 7z and rar open with a double-click; pick rustyfiles on Windows' page"
+  "id": "bc7306fa",
+  "key": "Zip, 7z and rar open with a double-click; pick Oxyplore on Windows' page",
+  "en": "Zip, 7z and rar open with a double-click; pick Oxyplore on Windows' page"
  },
  {
   "id": "9dcc03c4",
@@ -14734,9 +14734,9 @@
   "en": "Open / Save dialogs"
  },
  {
-  "id": "e6d136d8",
-  "key": "Other programs' open and save dialogs open with rustyfiles",
-  "en": "Other programs' open and save dialogs open with rustyfiles"
+  "id": "f2b56e1a",
+  "key": "Other programs' open and save dialogs open with Oxyplore",
+  "en": "Other programs' open and save dialogs open with Oxyplore"
  },
  {
   "id": "e0114747",
@@ -14749,9 +14749,9 @@
   "en": "Stays ready after the window closes; folders open several times faster"
  },
  {
-  "id": "ab6fcd43",
-  "key": "rustyfiles, in the background",
-  "en": "rustyfiles, in the background"
+  "id": "1f890d65",
+  "key": "Oxyplore, in the background",
+  "en": "Oxyplore, in the background"
  },
  {
   "id": "04874b67",
@@ -14759,14 +14759,14 @@
   "en": "in the background"
  },
  {
-  "id": "d37245ee",
-  "key": "Running in the background is off for you, so your rustyfiles opens folders slower than the \"rustyfiles, in the background\" row of this test. Turn it on and it opens them at that speed.",
-  "en": "Running in the background is off for you, so your rustyfiles opens folders slower than the \"rustyfiles, in the background\" row of this test. Turn it on and it opens them at that speed."
+  "id": "051f04d2",
+  "key": "Running in the background is off for you, so your Oxyplore opens folders slower than the \"Oxyplore, in the background\" row of this test. Turn it on and it opens them at that speed.",
+  "en": "Running in the background is off for you, so your Oxyplore opens folders slower than the \"Oxyplore, in the background\" row of this test. Turn it on and it opens them at that speed."
  },
  {
-  "id": "20670666",
-  "key": "Running in the background is off, so rustyfiles starts from scratch for every window. Turn it on and folders open several times faster.",
-  "en": "Running in the background is off, so rustyfiles starts from scratch for every window. Turn it on and folders open several times faster."
+  "id": "47907478",
+  "key": "Running in the background is off, so Oxyplore starts from scratch for every window. Turn it on and folders open several times faster.",
+  "en": "Running in the background is off, so Oxyplore starts from scratch for every window. Turn it on and folders open several times faster."
  },
  {
   "id": "bf2098b8",
@@ -14795,24 +14795,24 @@
   "en": "Close; it can be shown again from Settings › General"
  },
  {
-  "id": "f33c5ebf",
-  "key": "What we suggest to get the most out of rustyfiles. Nothing turns on unless you turn it on; everything can be undone in Settings.",
-  "en": "What we suggest to get the most out of rustyfiles. Nothing turns on unless you turn it on; everything can be undone in Settings."
+  "id": "4afa1ed5",
+  "key": "What we suggest to get the most out of Oxyplore. Nothing turns on unless you turn it on; everything can be undone in Settings.",
+  "en": "What we suggest to get the most out of Oxyplore. Nothing turns on unless you turn it on; everything can be undone in Settings."
  },
  {
-  "id": "2a799ce7",
-  "key": "Win+E and the folders on the desktop still open Explorer. Open them in rustyfiles?",
-  "en": "Win+E and the folders on the desktop still open Explorer. Open them in rustyfiles?"
+  "id": "54713b5d",
+  "key": "Win+E and the folders on the desktop still open Explorer. Open them in Oxyplore?",
+  "en": "Win+E and the folders on the desktop still open Explorer. Open them in Oxyplore?"
  },
  {
-  "id": "2cb390cb",
-  "key": "Some programs open Explorer themselves. Open those windows in rustyfiles too?",
-  "en": "Some programs open Explorer themselves. Open those windows in rustyfiles too?"
+  "id": "001b10b5",
+  "key": "Some programs open Explorer themselves. Open those windows in Oxyplore too?",
+  "en": "Some programs open Explorer themselves. Open those windows in Oxyplore too?"
  },
  {
-  "id": "e2c3fe71",
-  "key": "Archives can open in rustyfiles with a double-click too: pick rustyfiles on Windows' page.",
-  "en": "Archives can open in rustyfiles with a double-click too: pick rustyfiles on Windows' page."
+  "id": "c41bb9a5",
+  "key": "Archives can open in Oxyplore with a double-click too: pick Oxyplore on Windows' page.",
+  "en": "Archives can open in Oxyplore with a double-click too: pick Oxyplore on Windows' page."
  },
  {
   "id": "79e99bac",
@@ -14820,9 +14820,9 @@
   "en": "Disk usage could be much faster on this hard disk. Turn on the features that need administrator rights and Windows asks once."
  },
  {
-  "id": "e8ee66d3",
-  "key": "Would you like to try the rustyfiles Dock? It takes the taskbar's place, and one switch turns it off.",
-  "en": "Would you like to try the rustyfiles Dock? It takes the taskbar's place, and one switch turns it off."
+  "id": "dbd1f235",
+  "key": "Would you like to try the Oxyplore Dock? It takes the taskbar's place, and one switch turns it off.",
+  "en": "Would you like to try the Oxyplore Dock? It takes the taskbar's place, and one switch turns it off."
  },
  {
   "id": "adc589d7",
@@ -14831,9 +14831,9 @@
   "note": "a button: try the Dock (a taskbar replacement)"
  },
  {
-  "id": "c302e552",
-  "key": "At the top of Home, what we suggest to get the most out of rustyfiles",
-  "en": "At the top of Home, what we suggest to get the most out of rustyfiles"
+  "id": "7587e1a0",
+  "key": "At the top of Home, what we suggest to get the most out of Oxyplore",
+  "en": "At the top of Home, what we suggest to get the most out of Oxyplore"
  },
  {
   "id": "50e48ccc",
@@ -15304,9 +15304,9 @@
   "en": "Opening, copying and changing files on an SFTP server come in a later version."
  },
  {
-  "id": "4ab5abe4",
-  "key": "rustyfiles has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:",
-  "en": "rustyfiles has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:"
+  "id": "edb79676",
+  "key": "Oxyplore has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:",
+  "en": "Oxyplore has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:"
  },
  {
   "id": "c6287eb4",

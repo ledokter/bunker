@@ -18,7 +18,7 @@ pub fn related(sub: Sub) -> &'static [(Sub, &'static str)] {
         Sub::FilesSizes => &[(Sub::FileSearch, "Fast search index")],
         Sub::AppearanceWindow => &[(Sub::DockGeneral, "Solid background")],
         Sub::DockGeneral => &[(Sub::Desktop, "Show desktop icons")],
-        Sub::Integration => &[(Sub::GeneralStartup, "Open rustyfiles when Windows starts")],
+        Sub::Integration => &[(Sub::GeneralStartup, "Open Oxyplore when Windows starts")],
         Sub::Tabs => &[(Sub::TwinPane, "Open new tabs in dual pane")],
         Sub::TwinPane => &[(Sub::Tabs, "A new tab opens")],
         _ => &[],

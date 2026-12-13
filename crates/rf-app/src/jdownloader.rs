@@ -1,8 +1,8 @@
-//! JDownloader 2, the download manager rustyfiles installs and keeps up to date — it takes HyperDownload's place (our own program
+//! JDownloader 2, the download manager oxyplore installs and keeps up to date — it takes HyperDownload's place (our own program
 //! that did the same thing, removed from the add-ons: one download manager, the one that is already maintained). Like the add-ons it
-//! is a separate program of its own, never code loaded into rustyfiles.
+//! is a separate program of its own, never code loaded into oxyplore.
 //!
-//! Everything rustyfiles does with it goes through JDownloader's own local HTTP API, `http://127.0.0.1:3128` — its "deprecated" web
+//! Everything oxyplore does with it goes through JDownloader's own local HTTP API, `http://127.0.0.1:3128` — its "deprecated" web
 //! interface, switched on in its settings so that it listens on this PC only: whether an update is available, and the order to
 //! install one (JDownloader closes, updates and restarts itself; installing it in the first place is winget's work). The API does
 //! not say what an update contains, so what changed is read out of JDownloader's `build.json` — every component's `Revision` —
