@@ -1,14 +1,14 @@
-# For AI coding agents working on rustyfiles
+# For AI coding agents working on BUNKER
 
 Short rules for a tool that writes code here (and for the person driving it). The human version is
 [CONTRIBUTING.md](CONTRIBUTING.md); where the two differ, this file is the stricter one.
 
 ## Before you write anything
 
-1. **Work from today's `main` of `gelenmedya/rustyfiles`.** Fixes land every day. In a fork, `origin`
-   is the fork, and its `main` is usually behind, so name the real repository:
-   `git fetch https://github.com/gelenmedya/rustyfiles main && git rebase FETCH_HEAD`.
-   Read the code as it is there, not the released version the issue was written against.
+1. **Work from today's `main` of `ledokter/bunker`.** In a fork, `origin` is the fork, and its `main`
+   is usually behind, so name the real repository:
+   `git fetch https://github.com/ledokter/bunker main && git rebase FETCH_HEAD`.
+   BUNKER comes from `gelenmedya/rustyfiles` but goes its own way: do not rebase on rustyfiles.
 2. **Check that the work is still open.** Read the whole issue, its last comments included, and search
    the open and recently merged pull requests for the same fix (`gh pr list --state all --search "<issue number or words>"`).
    Several pull requests have repeated a fix that was already on `main`.
@@ -29,28 +29,29 @@ Short rules for a tool that writes code here (and for the person driving it). Th
 ## The code
 
 - **Layout.** `crates/rf-app` is the interface (GPUI), `rf-win` everything that talks to Windows,
-  `rf-core`, `rf-archive` and `rf-nearby` are shared with the macOS app, `rf-dialog` is the DLL that
+  `rf-core` and `rf-archive` hold what does not depend on Windows, `rf-dialog` is the DLL that
   runs inside other programs for Open/Save, `rf-shellguard` watches the Explorer replacement,
-  `rf-convert` is the converter's core (pure Rust: what turns into what, and the writing). The
-  macOS app (`macos/`, `crates/rf-mac`) is outside the Windows workspace and builds on a Mac only:
-  if you change a public type in a shared crate, search `crates/rf-mac` for its uses.
+  `rf-convert` is the converter's core (pure Rust: what turns into what, and the writing). BUNKER
+  is for Windows only; `macos/`, `crates/rf-mac` and `crates/rf-linux` are left from rustyfiles and
+  are not built.
 - **Nothing waits on the interface thread.** Disk, shell and network calls run on a background
   executor; a slow or failing part must not freeze or take down another one.
 - **Comments say why**, in plain English, with the issue number, the way the code around them does.
-- **Interface texts** are written in Turkish inside `t!("...")`, with the English in
-  `crates/rf-app/src/i18n_en.rs`. If you do not know Turkish, put the English in both places and say
-  so in the pull request. Do not edit `crates/rf-app/locales/*.json`: the maintainer runs the
+- **Interface texts** are written in English inside `t!("...")` and listed in
+  `crates/rf-app/src/i18n_en.rs`; run `python scripts/i18n_source.py` afterwards. Do not edit
+  `crates/rf-app/locales/*.json` beyond the texts of your change: the maintainer runs the
   translations.
+- **No emoji in the interface.** Icons come from Lucide or Tabler.
 
 ## Building and trying
 
 ```
 cargo test -p rf-app -p rf-win -p rf-core
-cargo run -p rf-app --bin rustyfiles -- C:\some\folder
+cargo run -p rf-app --bin bunker -- C:\some\folder
 ```
 
 - **Try it in a copy with its own settings**, never on the user's real ones:
-  `RUSTYFILES_CONFIG_DIR=<empty folder>` and `RUSTYFILES_MULTI_INSTANCE=1`.
+  `BUNKER_CONFIG_DIR=<empty folder>` and `BUNKER_MULTI_INSTANCE=1`.
 - Do not end `explorer.exe`, change the shell in the registry, or do anything that asks for
   administrator rights as part of a test.
 - Add a test for logic that can break (parsing, sorting, file operations). Tests that measure speed

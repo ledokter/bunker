@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest release gets security fixes. rustyfiles updates itself (Settings › About), so the
-latest version is one click or one restart away; WinGet and Scoop follow within a day.
+Only the latest release gets security fixes. BUNKER updates itself (Settings › About), so the
+latest version is one click or one restart away.
 
 | Version | Supported |
 |---|---|
@@ -14,13 +14,12 @@ latest version is one click or one restart away; WinGet and Scoop follow within 
 
 Please report security problems **privately**, not in a public issue:
 
-- **GitHub:** [Report a vulnerability](https://github.com/gelenmedya/rustyfiles/security/advisories/new)
+- **GitHub:** [Report a vulnerability](https://github.com/ledokter/bunker/security/advisories/new)
   (the repository's private security advisories). This is the preferred way.
 
 Tell us what an attacker can do, on which version, and how to reproduce it (a proof of concept
 helps). A file manager touches many things that come from elsewhere: archives, folders from other
-users or the network, Git repositories, settings imports, other apps' Open / Save dialogs, Ferry
-connections on the local network. Reports about any of them are welcome.
+users or the network, Git repositories, settings imports, other apps' Open / Save dialogs. Reports about any of them are welcome.
 
 ## What happens next
 
@@ -32,9 +31,9 @@ connections on the local network. Reports about any of them are welcome.
 
 ## Scope
 
-In scope: the rustyfiles app for Windows and macOS, its Open / Save dialog component, the Dock and
-desktop, DirectLook, Ferry, the archive and copy engines, the updater, and the HyperDownload
-add-on. Out of scope: problems that need an attacker who already runs code as your user or as an
-administrator, and bugs in Windows or macOS themselves (report those to Microsoft or Apple).
+In scope: the BUNKER app for Windows, its Open / Save dialog component, the Dock and desktop,
+DirectLook, the archive and copy engines, shredding and the free space wipe, the random generator,
+the metadata cleaner, and the updater. A problem that is also in rustyfiles is best reported to
+[gelenmedya/rustyfiles](https://github.com/gelenmedya/rustyfiles/security) as well. Out of scope: problems that need an attacker who already runs code as your user or as an
+administrator, and bugs in Windows itself (report those to Microsoft).
 
-Thanks to everyone who has reported problems privately so far, among them Ruchir317.
