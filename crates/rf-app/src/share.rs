@@ -63,10 +63,27 @@ fn items(paths: &[PathBuf], cx: &App) -> Vec<Item> {
     }
     v.push(Item::Separator);
     v.push(Item::action(tx("Paylaş menüsünü düzenle…", "Edit the Share menu…"), MenuIcon::Lucide(L::Settings), |_, cx| {
-        crate::settings_view::open_page(crate::settings_view::Page::Appearance, cx);
-        crate::workspace::show_settings(cx);
+        open_share_settings(cx)
     }));
     v
+}
+
+/// Settings > Appearance, where the Share menu's apps are edited. `show_settings` alone only brings forward a Settings tab that is
+/// already open: without one the item did nothing (the user, 2026-12-13: "la feuille de partage editable ne marche pas"), and in
+/// DirectLook, a process of its own, there is no workspace at all. A second launch with `--settings=` opens the page in the running
+/// app either way, as the Dock does.
+fn open_share_settings(cx: &mut App) {
+    crate::settings_view::open_page(crate::settings_view::Page::Appearance, cx);
+    if crate::workspace::show_settings(cx) {
+        return;
+    }
+    let Ok(me) = std::env::current_exe() else { return };
+    let main = if me.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("directlook")) { me.with_file_name("rustyfiles.exe") } else { me };
+    std::thread::spawn(move || {
+        if let Err(e) = std::process::Command::new(&main).arg("--settings=appearance").spawn() {
+            log::warn!("share: cannot open the settings with {}: {e}", main.display());
+        }
+    });
 }
 
 /// A new message in the default mail program with `paths` attached, on a thread of its own (the program may hold the call while

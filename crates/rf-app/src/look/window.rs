@@ -548,6 +548,10 @@ impl LookWindow {
                     v.reload(window, cx);
                 })))
             })
+            // full screen also with F11 and a double click on a video; a button says it is there (the user, 2026-12-13)
+            .child(self.button("look-fullscreen", L::Maximize, crate::i18n::tx("Tam ekran (F11)", "Full screen (F11)").into(), false, p).on_click(
+                cx.listener(|_, _, window, _| window.toggle_fullscreen()),
+            ))
             .child(self.button("look-more", L::Ellipsis, t!("Diğer").into(), self.more_open, p).on_click(cx.listener(|v, _, _, cx| {
                 v.more_open = !v.more_open;
                 cx.notify();

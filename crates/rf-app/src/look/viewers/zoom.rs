@@ -1,7 +1,8 @@
 //! Resim görüntüleyicinin yakınlaştırma hesapları (saf).
 
 pub const MIN: f32 = 0.1;
-pub const MAX: f32 = 3.0;
+// (8×: a photo's detail, or small text in a scan, can be read; 3× was not enough to read it, 2026-12-13)
+pub const MAX: f32 = 8.0;
 const FACTOR: f32 = 1.1;
 
 /// Tekerlek: bir çentik %10 (kesirli çentikler orantılı); sığdırma ve %100 arada kalırsa ona
@@ -61,7 +62,7 @@ mod tests {
 
     #[test]
     fn limits() {
-        assert_eq!(step(2.9, 0.5, 1.0), MAX);
+        assert_eq!(step(7.9, 0.5, 1.0), MAX);
         assert_eq!(step(0.105, 0.5, -1.0), MIN);
         // dev resim: sığdırma 0,1'in altındaysa alt sınır sığdırmadır
         assert_eq!(step(0.042, 0.04, -1.0), 0.04);

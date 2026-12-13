@@ -3159,5 +3159,6 @@
  "d5a69cfc": "Impossible de lire la réponse de la recherche de mises à jour",
  "9e5dcdf5": "Impossible de lire le build.json de JDownloader",
  "9b5316aa": "JDownloader ne s'est pas fermé pour la mise à jour",
- "8d6ae37f": "JDownloader n'est pas revenu après la mise à jour"
+ "8d6ae37f": "JDownloader n'est pas revenu après la mise à jour",
+ "92b9c918": "Plein écran (F11)"
 }
