@@ -1,4 +1,4 @@
-//! What the snip overlay does with the pointer and the keys, pure: the three modes (Bölge / Pencere / Tam ekran), the drag of the region
+//! What the snip overlay does with the pointer and the keys, pure: the three modes (Region / Window / Full screen), the drag of the region
 //! mode, which rectangle is shown undimmed and what a release or a click takes. The overlay windows only feed events in and draw what
 //! [`Model::highlight`] says; every decision is here, where it is tested without a window.
 //!
@@ -12,12 +12,12 @@ use super::geom::{self, Monitor, Pt, Win};
 /// What a click or a drag takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Mode {
-    /// Bölge: a rectangle the user drags.
+    /// Region: a rectangle the user drags.
     #[default]
     Region,
     /// Pencere: the window under the pointer.
     Window,
-    /// Tam ekran: the monitor under the pointer.
+    /// Full screen: the monitor under the pointer.
     Screen,
 }
 

@@ -838,7 +838,7 @@ fn select_in_open_folder(file: &std::path::Path, cx: &mut App) -> bool {
 /// The `/select,` file of the first launch, picked up by the first window.
 pub static START_SELECT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
-/// DirectLook'a en son gönderilen dosya (seçim değişince yalnız yenisi gider).
+/// The file last sent to DirectLook (when the selection changes only the new one goes).
 static LOOK_FOLLOWED: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
 /// The two files Space compares: exactly two selected, both files. A folder is not compared, nor
@@ -919,7 +919,7 @@ pub fn route_ipc(msg: String, cx: &mut App) {
 /// [`route_ipc`], saying whether the request is taken care of: false only when it needed a window and none could be made. The
 /// launch of a second process waits for this answer (see `rf_win::handover`) and shows the folder itself on false.
 pub fn route_ipc_shown(msg: String, cx: &mut App) -> bool {
-    // the dock's "Çıkış" (issue 410)
+    // the dock's "Exit" (issue 410)
     if msg.trim() == crate::search_pipe::QUIT_MSG {
         cx.defer(crate::background::quit_all);
         return true;
@@ -1983,8 +1983,8 @@ impl Workspace {
 
     /// Shift+F2: the two panes' folders are compared, or no longer. Each pane marks what the other folder lacks, what is newer or
     /// older there and what differs (as Total Commander's "Compare directories"). The marks follow the folders as they change. A
-    /// tab with one pane gets its second pane first. Nothing is selected, on and off: the user's selection stays theirs ("Farklı
-    /// olanları seç" selects what is worth copying when asked).
+    /// tab with one pane gets its second pane first. Nothing is selected, on and off: the user's selection stays theirs ("Select
+    /// what's different" selects what is worth copying when asked).
     fn toggle_compare(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let ix = self.active;
         if self.tabs[ix].right.is_none() {
@@ -2012,8 +2012,8 @@ impl Workspace {
         cx.notify();
     }
 
-    /// "Farklı olanları seç": the active pane selects what is worth copying to the other one, the tab's comparison started first
-    /// if it is not on. The other pane's selection is left as it is.
+    /// "Select what's different": the active pane selects what is worth copying to the other one, the tab's comparison started
+    /// first if it is not on. The other pane's selection is left as it is.
     fn select_compare_differences(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.tabs[self.active].left.read(cx).is_compared() {
             self.toggle_compare(window, cx);
@@ -2310,7 +2310,7 @@ impl Workspace {
 
     /// Asks for a name and saves this window's tabs under it (`settings::NamedSession`). The name offered is always the first
     /// "Oturum N" not taken, and a name that is taken - the window's own session's too - is replaced only after a second press of
-    /// Kaydet, which the question asks for (issue 742: "Oturum 1" was offered again and the saved one replaced without a word. Twice
+    /// Save, which the question asks for (issue 742: "Oturum 1" was offered again and the saved one replaced without a word. Twice
     /// the window's own session was let through as "an update"; the reporter read that as the same fault both times, and a save that
     /// replaces something without asking is one, whatever the dialog's small print says).
     fn save_named_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -2330,7 +2330,7 @@ impl Workspace {
                     if name.is_empty() {
                         return Err(t!("Type a name.").to_string());
                     }
-                    // a session of this name: replaced only when Kaydet is pressed again for the same name
+                    // a session of this name: replaced only when Save is pressed again for the same name
                     // (compared as the save itself compares names: without regard to case)
                     if taken.iter().any(|t| t.eq_ignore_ascii_case(&name)) && asked.borrow().as_deref() != Some(name.as_str()) {
                         *asked.borrow_mut() = Some(name.clone());
@@ -2506,7 +2506,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Boşluk: DirectLook'a (ayrı süreç) aç/kapat iletisi. DirectLook kapalıyken bir şey yapmaz.
+    /// Space: a show/toggle message to DirectLook (a process of its own). With DirectLook off it does nothing.
     fn toggle_quick_look(&mut self, cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering;
         // Settings › DirectLook › "Space opens QuickLook": the file goes to QuickLook (a file inside an archive has no path it can open)
@@ -4841,7 +4841,7 @@ impl Workspace {
         let (ext_shown, dual_on, shelf_on) = (cx.global::<crate::settings::Settings>().show_extensions, self.tabs[self.active].right.is_some(), self.shelf_open);
         let popups_open = self.popups_open(cx);
         let drop = |id: &'static str, icon: L, label: Option<&'static str>, tip: &'static str, enabled: bool, look: crate::toolbar_layout::Look, cx: &mut Context<Self>, which: fn(&Self, &App) -> crate::ctx_menu::BarMenu| {
-            // (a word of its own, or the tooltip's: "Sırala ve gruplandır")
+            // (a word of its own, or the tooltip's: "Sort and group")
             let label: Option<SharedString> = look.word_shown(label.is_some()).then(|| label.map(SharedString::from).unwrap_or_else(|| crate::i18n::t(tip).into()));
             // (where the button stands, so its menu can open on its left edge: a click carries no bounds, issue 1876)
             let spot = std::rc::Rc::new(std::cell::Cell::new(Bounds::<Pixels>::default()));
@@ -5654,7 +5654,7 @@ impl Workspace {
         let pin_at_edge = pin_target.is_some();
         let pin_label = label.clone();
         let pin_id = id.clone();
-        // a USB stick's or a disc's row: "Güvenle çıkar" at its end, as in Explorer's navigation pane
+        // a USB stick's or a disc's row: "Eject" at its end, as in Explorer's navigation pane
         let eject_letter = if rail {
             None
         } else {
@@ -6734,7 +6734,7 @@ impl Workspace {
             .text_xs()
             .text_color(p.text_secondary)
             .child(left)
-            // a running operation's progress (Settings → Aktarım ilerlemesi → Durum çubuğu)
+            // a running operation's progress (Settings → Transfer progress → Status bar)
             .children(strip)
             .child(
                 h_flex()
@@ -8449,7 +8449,7 @@ impl Render for Workspace {
         {
             crate::quicklook::selection_is(&path);
         }
-        // Hızlı Bakış penceresi uygulamadan açıldıysa odaktaki öğeyi izler (oklar burada çalışır)
+        // the Quick Look window was opened from the app: it follows the item in focus (the arrows work here)
         let look_open = crate::folder_view::QUICK_LOOK_OPEN.load(std::sync::atomic::Ordering::Relaxed);
         if look_open && window.is_window_active() {
             if let Some((path, e)) = self.active_tab().read(cx).preview_target() {
@@ -8824,7 +8824,7 @@ impl Render for Workspace {
                                     }
                                 }))
                             }).child(main_row))
-                            // the floating card of a running operation (Settings → Aktarım ilerlemesi → Yüzen kart)
+                            // the floating card of a running operation (Settings → Transfer progress → Floating card)
                             .children(cards)
                             .children(tip_strip)
                             .children(star_strip)

@@ -10,7 +10,7 @@
 //! button of its own. Showing both is the duplicate the user saw.
 //!
 //! WHAT IS LEFT OUT, AND HOW IT IS TOLD. By the owner AND the icon's identity, never by its text (the tip changes with the language and
-//! the state: "Hoparlör: %43") and never by its picture:
+//! the state: "Speaker: 43%") and never by its picture:
 //!
 //! * the owner must be a program of Windows itself: a file below the Windows directory (the path is read from the owner's process by
 //!   the feed). When only the file name is known, `explorer.exe` is accepted and nothing else. When nothing is known the icon stays: a

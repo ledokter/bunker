@@ -52,8 +52,8 @@ fn fold_entry(e: &Entry) -> Folded {
 /// query is that word (or, from three letters on, begins it). A name always ranks above a word.
 fn rank(f: &Folded, q: &str) -> Option<i32> {
     if let Some(s) = score_folded(&f.name, q, false) {
-        // a Settings page itself before the settings on the pages (seen on the user's copy: "fare" gave "Fare tuşları", a setting
-        // of the accessibility page, above "Fare ayarları", the page the word means)
+        // a Settings page itself before the settings on the pages (seen on the user's copy: "mouse" gave "Mouse buttons", a
+        // setting of the accessibility page, above "Mouse settings", the page the word means)
         let page = f.entry.place.is_empty() && !f.entry.launch.is_classic();
         return Some(s + if page { PAGE_FIRST } else { 0 });
     }

@@ -959,7 +959,7 @@ impl FolderView {
 
     // ---------------- menus
 
-    /// A right click on the details header: the fixed columns, the chosen properties, "Diğer sütunlar…".
+    /// A right click on the details header: the fixed columns, the chosen properties, "More columns…".
     pub(super) fn show_header_menu(&mut self, pos: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         let c = self.col_prefs(cx).clone();
         // (each change goes to this folder's own columns or to Settings', as the view decides: `update_cols`)

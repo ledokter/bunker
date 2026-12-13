@@ -63,7 +63,7 @@ const PAGES: [(Page, L, &str); 16] = [
 ];
 
 /// The pages that are experimental: marked with a small "Deneysel" pill in the page list and "(deneysel)" in their title. The mark is
-/// NOT part of the page name in [`PAGES`], so the search and the translations still know the pages as "Dock" and "Masaüstü".
+/// NOT part of the page name in [`PAGES`], so the search and the translations still know the pages as "Dock" and "Desktop".
 fn experimental(_page: Page) -> bool {
     false
 }
@@ -334,8 +334,8 @@ thread_local! {
     static CURRENT_PART: std::cell::Cell<Option<Sub>> = const { std::cell::Cell::new(None) };
 }
 
-/// Whether a page's old heading only repeats the name of the sub-page it is on now ("Sağ tık menüsü" on Sağ tık menüsü, "SOL ADA" on
-/// "Dock: sol ada"): one name is a part of the other, case aside.
+/// Whether a page's old heading only repeats the name of the sub-page it is on now ("Context menu" on Context menu, "LEFT ISLAND" on
+/// "Dock: left island"): one name is a part of the other, case aside.
 fn heading_repeats(heading: &str, sub_name: &str) -> bool {
     let (h, n) = (rf_core::entry::fold_case(heading), rf_core::entry::fold_case(sub_name));
     !h.is_empty() && (n.contains(&h) || h.contains(&n))
@@ -438,7 +438,7 @@ fn build_page(page: Page, p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyEle
         Page::Look => look(p, s, cx),
         Page::Search => quick_search_cards(p, s, cx),
         Page::Addons => crate::addons_page::page(p, cx),
-        // the developer tools are a part of Gelişmiş (they had a page of their own)
+        // the developer tools are a part of Advanced (they had a page of their own)
         Page::Advanced => {
             let mut v = advanced(p, s, cx);
             part_at(v.len(), Sub::Developer);
@@ -550,7 +550,7 @@ pub fn go_up(cx: &mut App) -> bool {
 
 // ---------------------------------------------------------------- controls
 
-/// A Windows 11 switch with its state word ("Açık"/"Kapalı") on the left. Over glass the track and the thumb are the liquid ones
+/// A Windows 11 switch with its state word ("On"/"Off") on the left. Over glass the track and the thumb are the liquid ones
 /// (`liquid::switch_track`); the word and the click are the same.
 pub(crate) fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     let id: ElementId = id.into();
@@ -1308,7 +1308,7 @@ fn mark_found(title: String, window: &mut Window, cx: &mut App) {
         .detach();
 }
 
-/// "İlgili ayarlar" at the end of a sub-page (`settings_related`): each a row with the setting's title and where it is; a click
+/// "Related settings" at the end of a sub-page (`settings_related`): each a row with the setting's title and where it is; a click
 /// opens that sub-page with the row marked.
 fn related_rows(p: &Palette, sub: Sub) -> Vec<AnyElement> {
     let links = crate::settings_related::related(sub);
@@ -1346,7 +1346,7 @@ fn related_rows(p: &Palette, sub: Sub) -> Vec<AnyElement> {
     out
 }
 
-/// "Dosyalar › Arşivler": where a sub-page is, for a search result.
+/// "Files › Archives": where a sub-page is, for a search result.
 fn path_text(sub: Sub) -> String {
     let info = nav::info(sub);
     let cat = nav::CATS.iter().find(|c| c.0 == info.cat).map(|c| crate::i18n::t(c.2)).unwrap_or_default();
@@ -1615,7 +1615,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             |s, v| s.new_tab_opens = v,
         ),
     ));
-    // the folder of "Seçtiğim klasör" (D532 on GitHub Discussions)
+    // the folder of "A folder of my choice" (D532 on GitHub Discussions)
     if s.new_tab_opens == crate::settings::NewTabOpens::Folder {
         let shown = if s.new_tab_folder.is_empty() { t!("None chosen yet: new tabs open Home").to_string() } else { s.new_tab_folder.clone() };
         v.push(card(
@@ -1624,7 +1624,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             t!("The new tab's folder"),
             Some(&shown),
             button("new-tab-folder", p, t!("Choose a folder…"), |_, cx| {
-                // (on the shell thread, never inside the click: see the index's "Klasör ekle…")
+                // (on the shell thread, never inside the click: see the index's "Add folder…")
                 let (tx, rx) = futures::channel::oneshot::channel::<Option<std::path::PathBuf>>();
                 let title = t!("The new tab's folder").to_string();
                 rf_win::sta::run(move |owner| {
@@ -4787,7 +4787,7 @@ fn menu_button(id: &'static str, p: &Palette, label: impl Into<SharedString>, it
         .into_any_element()
 }
 
-/// DirectLook ayarı anahtarı (ayrı dosya `directlook.toml`; değişince DirectLook'a haber verilir).
+/// A DirectLook setting's key (its own file `directlook.toml`; DirectLook is told when it changes).
 fn lsw(id: &'static str, p: &Palette, on: bool, set: fn(&mut LookSettings, bool)) -> AnyElement {
     switch(id, p, on, move |_, cx| look_update(cx, |s| set(s, !on)))
 }
@@ -4807,10 +4807,10 @@ fn ldropdown<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, curre
     })
 }
 
-/// DirectLook (Hızlı Bakış, ayrı program) ayarları.
+/// DirectLook's settings (Quick Look, a program of its own).
 fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     use crate::settings::{LookBackdrop, LookImageTheme};
-    // DirectLook da yazabilir: sayfa her açılışta dosyadan okunur
+    // DirectLook writes too: the file is read each time the page opens
     let l = LookSettings::load();
     let enabled = s.directlook_enabled;
     let mut v = vec![card(
@@ -5467,7 +5467,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         let apps = s.dialog_windows_apps.clone();
         let pp = *p;
         let add = button("dlg-windows-add", p, t!("Add program…"), |_, cx| {
-            // (on the shell thread, never inside the click: see the index's "Klasör ekle…")
+            // (on the shell thread, never inside the click: see the index's "Add folder…")
             let (tx, rx) = futures::channel::oneshot::channel::<Option<std::path::PathBuf>>();
             let title = t!("Program that gets Windows' own Open / Save window").to_string();
             let label = t!("Programs").to_string();
@@ -6807,7 +6807,7 @@ mod placement_tests {
         assert_eq!(on("advanced", "Verify copies").as_deref(), Some("FilesCopy"));
         assert_eq!(on("advanced", "Log file").as_deref(), Some("Diagnostics"));
         assert_eq!(on("advanced", "Export settings").as_deref(), Some("GeneralBackup"));
-        // (review: DirectLook's window settings had landed on İçerik)
+        // (review: DirectLook's window settings had landed on Content)
         assert_eq!(on("look", "Always on top"), None, "a window setting stays on DirectLook › Pencere");
         assert_eq!(on("look", "Loop videos").as_deref(), Some("LookContent"));
         assert_eq!(on("look", "Extensions to preview").as_deref(), Some("LookTypes"));

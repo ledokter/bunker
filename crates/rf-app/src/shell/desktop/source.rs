@@ -157,7 +157,7 @@ impl VirtualSource for NoVirtuals {
     }
 }
 
-/// A scratch folder shows no system icon unless the user's own choice (Settings -> Masaüstü) says "show"; then the Recycle Bin on it
+/// A scratch folder shows no system icon unless the user's own choice (Settings -> Desktop) says "show"; then the Recycle Bin on it
 /// is the real one and knows whether the real bin is full (a read; nothing is changed). Windows' own settings count for nothing here.
 struct ScratchVirtuals {
     // (one of its own, so that "the shell did not answer" keeps the picture the bin had)

@@ -1,4 +1,4 @@
-//! A rule said in words: "uzantısı jpg, png olan dosyalar → Pictures\{year}".
+//! A rule said in words: "files with jpg, png extensions → Pictures\{year}".
 //!
 //! The texts are Turkish literals marked `T!`; the caller gives the translating function (the
 //! app's own `t`), so this stays pure and testable with the identity.

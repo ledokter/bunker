@@ -4,11 +4,11 @@
 //! WHAT IT SHOWS. The notifications other programs have posted, as Windows lists them (`rf_win::toasts`, read through the WinRT
 //! `UserNotificationListener`, which works for a program with no package identity): grouped by program, the program with the newest
 //! notification first, newest first inside a program. A program's heading has its icon (the dock's icon code, on the shell thread)
-//! and its name; each notification its title, up to three lines of text and its age ("şimdi", "5 dk", "2 sa", "dün", or the date). A
+//! and its name; each notification its title, up to three lines of text and its age ("now", "5 min", "2 h", "yesterday", or the date). A
 //! click on a notification starts its program (by its AppUserModelID, as the Start panel does). A small x removes that one from
-//! Windows' list and "Tümünü temizle" clears it, while `rf_win::toasts::RemoveWatch` has not caught Windows ignoring them (see there).
-//! With no notification: "Bildirim yok". Without the user's permission for notification access: one line and a button to Windows'
-//! privacy page; the panel never asks for the permission itself.
+//! Windows' list and "Clear all" clears it, while `rf_win::toasts::RemoveWatch` has not caught Windows ignoring them (see there).
+//! With no notification: "No notifications". Without the user's permission for notification access: one line and a button to
+//! Windows' privacy page; the panel never asks for the permission itself.
 //!
 //! WHAT RUNS, AND WHEN. Opening the panel starts one reader thread (`rf_win::toasts::listener::watch`) that reads the list at once and
 //! every 2 s (Windows' push event needs package identity: it is not available), and closing it ends the thread. The panel keeps the
@@ -18,8 +18,8 @@
 //! NO FLICKER. A poll that finds the same list (`rf_win::toasts::diff` is empty) redraws nothing; one that finds a different list
 //! keeps the keyboard cursor on its notification (`rf_win::toasts::keep_cursor`) and the scroll where it was.
 //!
-//! WHAT MOVES. A notification that is removed slides to the side and fades before Windows is asked to remove it; with "Tümünü
-//! temizle" they go one after the other (`notif_model::leave_delay`). The panel then has less to show and its glass goes to the new
+//! WHAT MOVES. A notification that is removed slides to the side and fades before Windows is asked to remove it; with "Clear all"
+//! they go one after the other (`notif_model::leave_delay`). The panel then has less to show and its glass goes to the new
 //! size on a spring (`rf_win::dock::grow::Resize`, in `grow_host.rs`), as it does when a notification arrives. With animations off
 //! (the app's setting, or Windows') both happen at once, as before.
 //!

@@ -134,7 +134,7 @@ fn on_tray(e: rf_win::tray::TrayEvent, cx: &mut App) {
     }
 }
 
-/// "Çıkış" (the tray icon's, the toolbar's "..." menu's and the dock's, issue 410): the sessions are saved and every window closes, so
+/// "Exit" (the tray icon's, the toolbar's "..." menu's and the dock's, issue 410): the sessions are saved and every window closes, so
 /// the process ends whatever keeps it running otherwise (background mode). The Dock and DirectLook, processes of their own, are told
 /// to end too (the reporter on 1.0.3: "clicking Exit only closes the file explorer window. The Dock and other background processes
 /// continue running"); the next start of bunker brings the Dock back, its switch is left as it is. NOT the Dock while there is no

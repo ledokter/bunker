@@ -40,14 +40,14 @@ impl Source {
     }
 }
 
-/// What [`process`] made: the notice's facts and the PNG the notice's `Kaydet` writes.
+/// What [`process`] made: the notice's facts and the PNG the notice's Save writes.
 pub struct Made {
     pub outcome: Outcome,
     pub png: Option<Arc<Vec<u8>>>,
 }
 
 impl Made {
-    /// A snip that came to nothing before there was a picture: the notice says "Alıntı alınamadı". `why` goes to the log, not the user.
+    /// A snip that came to nothing before there was a picture: the notice says "The snip could not be taken". `why` goes to the log, not the user.
     pub fn failed(why: &str) -> Made {
         Made { outcome: Outcome { size: None, copied: Err(why.to_string()), saved: None, has_png: false }, png: None }
     }
@@ -97,7 +97,7 @@ pub fn run(sources: &[Source], region: Rect, autosave: bool) -> Made {
     }
 }
 
-/// `Kaydet`: writes the PNG to `Pictures\Screenshots` under the name for this moment. Runs on a thread of its own.
+/// Save: writes the PNG to `Pictures\Screenshots` under the name for this moment. Runs on a thread of its own.
 pub fn save_now(png: &[u8]) -> Result<std::path::PathBuf, String> {
     let dir = rf_win::snip::save::screenshots_dir().ok_or_else(|| "the Pictures folder could not be found".to_string())?;
     save_png(&dir, png, &stem(), &rf_win::snip::save::local_time()).map_err(|e| e.to_string())

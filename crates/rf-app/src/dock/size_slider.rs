@@ -1,5 +1,5 @@
 //! The Dock page's size slider: the app's own slider control (`settings_view::slider_for`, the one the HyperGlass sliders use) over the
-//! positions 0..=20 (%50 to %150 in steps of %5), the value as a percentage beside it and a small "Sıfırla" that goes back to %100.
+//! positions 0..=20 (%50 to %150 in steps of %5), the value as a percentage beside it and a small "Reset" that goes back to %100.
 //!
 //! WHAT A STEP DOES. It sets the size in the settings in memory (so the page and everything else in this process shows it at once) and
 //! lets `settings::update_live` write the file once the steps have settled, as every slider does. Besides, it sends the number itself to
@@ -28,7 +28,7 @@ use crate::theme::Palette;
 /// The slider's id among the app's sliders (the HyperGlass ones are 0..=4).
 pub(crate) const SLIDER_ID: usize = 5;
 
-/// The control of the size row: slider, percentage, "Sıfırla".
+/// The control of the size row: slider, percentage, "Reset".
 pub(crate) fn control(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
     let value = s.dock_size;
     let focus = hg_focus(cx, SLIDER_ID);
@@ -71,7 +71,7 @@ fn released(cx: &mut App) {
     send(size.permille(), true, cx);
 }
 
-/// "Sıfırla": back to %100 (and final at once). At %100 already there is nothing to go back to: a click then sends nothing, so
+/// "Reset": back to %100 (and final at once). At %100 already there is nothing to go back to: a click then sends nothing, so
 /// repeated clicks do not make the dock redo its band and its icons each time.
 fn reset(cx: &mut App) {
     if !reset_does_anything(cx.global::<Settings>().dock_size) {

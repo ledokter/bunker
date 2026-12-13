@@ -287,7 +287,7 @@ impl DesktopView {
         // localised names) happens on this thread; the shell's own questions go through `sta::call`
         let settings = cx.global::<crate::settings::Settings>();
         let visibility = Visibility { show_hidden: settings.show_hidden, show_system: settings.show_system_files, dot_hidden: false };
-        // the choices for the system icons (Settings -> Masaüstü) are in place before the first read of the items
+        // the choices for the system icons (Settings -> Desktop) are in place before the first read of the items
         super::choices::update_from_settings(settings);
         // (the preview lives in the main app, whose settings can change while it is open; a cover window's host does this itself)
         cx.observe_global::<crate::settings::Settings>(|this, cx| this.settings_changed(cx)).detach();

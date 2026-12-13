@@ -97,8 +97,8 @@ fn list(groups: usize, items: usize) -> f32 {
 
 // ------------------------------------------------------------------ words
 
-/// The age as the right end of a notification says it: "şimdi", "5 min", "2 h", "dün", or the date `date` (already written in the
-/// user's own format).
+/// The age as the right end of a notification says it: "now", "5 min", "2 h", "yesterday", or the date `date` (already written
+/// in the user's own format).
 pub fn time_text(ago: Ago, date: &str, w: Words) -> String {
     let tr = w.tr;
     match ago {

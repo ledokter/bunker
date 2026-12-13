@@ -1,5 +1,5 @@
-//! Folder size calculation: the details view's Size column ("Boyutu hesapla" / Settings →
-//! "Klasör boyutlarını hesapla"), the preview pane and Properties.
+//! Folder size calculation: the details view's Size column ("Calculate size" / Settings →
+//! "Calculate folder sizes"), the preview pane and Properties.
 //!
 //! Directories are listed with `FindFirstFileExW` (basic info, large fetch) by a few shared
 //! worker threads at below-normal CPU priority (the UI thread always wins; I/O priority stays

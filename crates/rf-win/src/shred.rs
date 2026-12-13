@@ -1,5 +1,5 @@
 //! Secure deletion: a file's bytes are overwritten with random data and its name erased before it is removed (the context menu's
-//! "Kalıcı olarak yok et…"), and the free space of a spinning disk can be wiped the same way (`cipher /w`'s method), so that what
+//! "Shred permanently…"), and the free space of a spinning disk can be wiped the same way (`cipher /w`'s method), so that what
 //! was deleted before does not come back.
 //!
 //! One pass of random bytes, written over the whole file, as NIST SP 800-88 Rev. 1's "Clear" prescribes. That is certain only on a

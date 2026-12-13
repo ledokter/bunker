@@ -1,4 +1,4 @@
-//! "Önerilenler" in the Start panel: what Windows recently opened, as a short list the panel can offer. The choice is pure (a list of
+//! "Recommended" in the Start panel: what Windows recently opened, as a short list the panel can offer. The choice is pure (a list of
 //! candidates, a clock and a test for "is it still there" in; the entries in the order they are shown, each with how long ago, out);
 //! reading the candidates is the few functions at the end, for a worker thread.
 //!
@@ -67,7 +67,7 @@ fn same(a: &Source, b: &Source) -> bool {
 }
 
 /// The entries to show: the newest first, each thing once, only what `exists`, at most `limit`. `now_ms` is the clock, `day_of` turns a
-/// time (Unix ms) into a local calendar day count (so that "dün" is the day before today, not the last 24 to 48 hours).
+/// time (Unix ms) into a local calendar day count (so that "yesterday" is the day before today, not the last 24 to 48 hours).
 pub fn choose(mut candidates: Vec<Candidate>, now_ms: i64, limit: usize, day_of: impl Fn(i64) -> i64, exists: impl Fn(&Candidate) -> bool) -> Vec<Pick> {
     // newest first; the same moment is told apart by the name so that the order does not change from one reading to the next
     candidates.sort_by(|a, b| b.at_ms.cmp(&a.at_ms).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));

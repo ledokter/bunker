@@ -50,7 +50,7 @@ pub struct OpState {
     stats: OpStats,
     /// Bytes done and in all, when the engine counts them (shared with the worker's tracker).
     bytes: Arc<ByteProgress>,
-    /// What the status bar's strip says while it runs ("12 öğe kopyalanıyor: Belgeler"); the title when `None`.
+    /// What the status bar's strip says while it runs ("Copying 12 items: Documents"); the title when `None`.
     words: Option<String>,
     /// The names of the items it works on, for its card's tooltip when there are several (issue 296: "aaaa + 6 more" told
     /// which seven files only of the first).
@@ -72,7 +72,7 @@ pub struct OpState {
 #[derive(Clone)]
 pub struct Question {
     count: usize,
-    /// What the dialog lists, kept for "Seç…" on the strip or a card (the dialog is not opened until then).
+    /// What the dialog lists, kept for "Choose for each file…" on the strip or a card (the dialog is not opened until then).
     list: Vec<rf_win::fastcopy::Conflict>,
     reply: std::rc::Rc<std::cell::RefCell<Option<crate::conflict_dialog::Reply>>>,
 }
@@ -450,13 +450,13 @@ impl Ops {
     /// The same answer for every name the copy asked about, from the strip or a card.
     pub(crate) fn answer(&mut self, id: u64, r: rf_win::fastcopy::Resolve, cx: &mut Context<Self>) {
         if let Some(reply) = self.answered(id, r) {
-            // the dialog (if "Seç…" opened one) is answered by this: take it away
+            // the dialog (if "Choose for each file…" opened one) is answered by this: take it away
             cx.defer(move |cx| crate::conflict_dialog::dismiss_if(&reply, cx));
         }
         cx.notify();
     }
 
-    /// "Seç…" on the strip or a card: the per-name dialog, in the window the click was in.
+    /// "Choose for each file…" on the strip or a card: the per-name dialog, in the window the click was in.
     pub(crate) fn choose_each(&mut self, id: u64, window: AnyWindowHandle, cx: &mut Context<Self>) {
         let Some(q) = self.ops.iter().find(|o| o.id == id).and_then(|o| o.question.clone()).filter(Question::pending) else { return };
         // (not now: the click is inside that window's update)
@@ -486,7 +486,7 @@ pub(crate) struct RingState {
 /// An operation as the views draw it: copied out of [`Ops`] so they hold nothing of it.
 pub(crate) struct OpView {
     pub id: u64,
-    /// The strip's sentence ("12 öğe kopyalanıyor: Belgeler"), the title when there is no better one.
+    /// The strip's sentence ("Copying 12 items: Documents"), the title when there is no better one.
     pub words: String,
     pub title: String,
     pub current: Option<String>,
@@ -835,7 +835,7 @@ pub fn start_with_id(
 }
 
 /// Gives a finished operation its final words and, optionally, one button (the folder
-/// organizer: "12 dosya düzenlendi" and "Geri al"). `title: None` keeps the title.
+/// organizer: "12 files organized" and "Undo"). `title: None` keeps the title.
 pub fn set_result(cx: &mut App, id: u64, title: Option<String>, action: Option<ResultAction>) {
     let Some(entity) = cx.try_global::<OpsGlobal>().map(|g| g.0.clone()) else { return };
     entity.update(cx, |ops, cx| {
@@ -2411,7 +2411,7 @@ pub(crate) fn fmt_duration(secs: f32) -> String {
     fmt_duration_with(secs, (crate::t!("s"), crate::t!("min"), crate::t!("h")))
 }
 
-/// "~3 dk kaldı": the time a job still needs. One text with the time inside it, so each language puts its word where it belongs
+/// "~3 min left": the time a job still needs. One text with the time inside it, so each language puts its word where it belongs
 /// ("Noch ~3 Min"). WHY (issue 314): the word alone, "left" in English, came back from the translations as the left SIDE
 /// ("3 min Gauche"), in some thirty languages.
 pub(crate) fn time_left(secs: f32) -> String {

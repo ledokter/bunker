@@ -1,10 +1,10 @@
-//! bunker ↔ DirectLook iletileri (tek örnek borusu üzerinden, satır başına bir ileti).
+//! Messages between BUNKER and DirectLook (over the single-instance pipe, one message a line).
 
 use std::path::PathBuf;
 
 use super::ShowOpts;
 
-/// DirectLook'un tek örnek adı (boru ve kilit).
+/// DirectLook's single-instance name (the pipe and the lock).
 pub const APP: &str = "directlook";
 
 /// The single-instance name. `BUNKER_LOOK_INSTANCE=<x>` gives a test copy its own
@@ -20,22 +20,22 @@ const TO_APP_PREFIX: &str = "\u{1}directlook:";
 /// Between the two paths of [`Msg::Compare`].
 const PAIR: char = '\u{1F}';
 
-/// DirectLook'a giden ileti.
+/// The message to send to DirectLook.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Msg {
-    /// Göster (komut satırı `--look`).
+    /// Show (the command line's `--look`).
     Show(PathBuf, ShowOpts),
-    /// Açıksa kapat, değilse göster (bunker'ta Boşluk).
+    /// Close if it is open, else show (Space in BUNKER).
     Toggle(PathBuf),
-    /// Seçim değişti: açıksa bu dosyaya geç, değilse bir şey yapma.
+    /// The selection changed: if it is open go to this file, else do nothing.
     Follow(PathBuf),
     /// Two files side by side (Space on two selected files): left, right.
     Compare(PathBuf, PathBuf),
     Close,
-    /// Ayar dosyası değişti.
+    /// The settings file changed.
     Reload,
     Quit,
-    /// Yalnız çalışsın (arka planda başlatma).
+    /// Run without a window (started in the background).
     Wake,
     /// The icon in the notification area is to be looked at again (BUNKER's own came or went; see `app::sync_tray`).
     TrayAgain,
@@ -92,12 +92,12 @@ impl Msg {
     }
 }
 
-/// DirectLook'tan bunker'a giden ileti.
+/// The message DirectLook sends to BUNKER.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToApp {
-    /// Önizleme penceresi kapandı (bunker "açık" bilgisini bırakır).
+    /// The preview window closed (BUNKER lets go of its "open" mark).
     LookClosed,
-    /// Ayarlar → DirectLook sayfasını aç.
+    /// Open the Settings → DirectLook page.
     OpenSettings,
     /// An arrow key in DirectLook: the list's selection moves to the next (true) or the previous item, and DirectLook shows that.
     Step(bool),
@@ -124,15 +124,15 @@ impl ToApp {
     }
 }
 
-/// directlook.exe: bu programın yanında.
+/// directlook.exe: beside this program.
 pub fn exe() -> Option<PathBuf> {
     let me = std::env::current_exe().ok()?;
     let p = me.with_file_name("directlook.exe");
     p.exists().then_some(p)
 }
 
-/// İletiyi DirectLook'a gönderir; çalışmıyorsa (ve `start` ise) onu bu iletiyle başlatır.
-/// Hiç beklemez: arka planda yapılır.
+/// Sends the message to DirectLook; when it is not running (and `start` is) starts it with this message.
+/// Never waits: done in the background.
 pub fn send(msg: Msg, start: bool) {
     std::thread::spawn(move || {
         let text = msg.encode();

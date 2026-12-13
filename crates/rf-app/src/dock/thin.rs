@@ -4,7 +4,7 @@
 //! of the dock is open (in one motion with the magnification going out: a user saw two steps when it waited 400 ms). THE BAND the dock
 //! reserves is the thin one for as long as the setting is on and does not follow the windows: a window is maximised into the room it
 //! keeps, in one step (`rf_win::dock::thin::BandRule` says why).
-//! Setting "Pencere büyütüldüğünde dock'u incelt" (`dock_thin_when_maximized`, on by default, a key of the running dock: off is the dock
+//! Setting "Make the dock thin when a window is maximized" (`dock_thin_when_maximized`, on by default, a key of the running dock: off is the dock
 //! of today and costs nothing but one atomic read per task-list event and per mouse move over the dock).
 //!
 //! EACH MONITOR ON ITS OWN. With a dock on every monitor each dock has its own thin state ([`MonThin`]): it is thin while a maximised

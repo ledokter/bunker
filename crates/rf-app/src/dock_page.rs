@@ -686,7 +686,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             None,
             Control::Apps(|s| s.dock_ignored_apps.as_str(), |s, v| s.dock_ignored_apps = v),
         ),
-        // ---- SAĞ ADA
+        // ---- RIGHT ISLAND
         e(
             "dock-own-cc",
             "dock_own_control_centre",
@@ -999,8 +999,8 @@ fn live_control(p: &Palette, s: &Settings, e: &Entry) -> AnyElement {
     }
 }
 
-/// A text setting asked for in a window of its own: the button opens the window with the current text, "Kaydet" writes the text
-/// through `set`, and "Temizle" (shown while there is a text) empties the setting. `clear_id` is the clear button's element id.
+/// A text setting asked for in a window of its own: the button opens the window with the current text, "Save" writes the text
+/// through `set`, and "Clear" (shown while there is a text) empties the setting. `clear_id` is the clear button's element id.
 #[allow(clippy::too_many_arguments)]
 fn text_editor(
     id: &'static str,
@@ -1140,7 +1140,7 @@ mod tests {
         for p in Part::ALL {
             assert!(!on_page.contains(p.field()), "{p:?} must not have a switch of its own any more");
         }
-        // the one exception is on the Masaüstü page: Windows' own desktop can be kept (`dock/parts.rs`)
+        // the one exception is on the Desktop page: Windows' own desktop can be kept (`dock/parts.rs`)
         let on_desktop_page: Vec<&str> = crate::desktop_page::entries().iter().map(|e| e.field).filter(|f| Part::ALL.iter().any(|p| p.field() == *f)).collect();
         assert_eq!(on_desktop_page, ["shell_desktop_cover"]);
         assert!(on_page.contains("dock_enabled"));
@@ -1155,7 +1155,7 @@ mod tests {
         }
         for p in Part::ALL {
             assert!(!uses_field(other, p.field()), "settings_view.rs still uses {}", p.field());
-            // (the Masaüstü page has the one exception, the desktop's own switch)
+            // (the Desktop page has the one exception, the desktop's own switch)
             assert!(p == Part::Desktop || !uses_field(include_str!("desktop_page.rs"), p.field()), "desktop_page.rs still uses {}", p.field());
         }
     }

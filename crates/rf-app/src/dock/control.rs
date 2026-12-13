@@ -177,7 +177,7 @@ pub struct Keys {
     pub maximized_backdrop: crate::settings::DockMaximizedBackdrop,
     /// Keep the backdrop bar active even without a maximised window (issue 984).
     pub backdrop_always: bool,
-    /// The Start panel's "Önerilenler" section: read from the settings when the panel opens.
+    /// The Start panel's "Recommended" section: read from the settings when the panel opens.
     pub start_recommended: bool,
     /// The Start panel grows out of the left island: read from the settings when the panel opens.
     pub start_grow: bool,
@@ -372,7 +372,7 @@ pub fn stop_for_update() {
     told.keys = None;
 }
 
-/// "Çıkış" (`background::quit_all`): the running dock is told to end, at once and without waiting for it (the process that asks is
+/// "Exit" (`background::quit_all`): the running dock is told to end, at once and without waiting for it (the process that asks is
 /// ending). The settings switch stays as it is, so the next start of bunker brings the dock back. False when no dock answered.
 pub fn stop_now() -> bool {
     if disabled_by_environment() || !is_running() {

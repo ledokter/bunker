@@ -1,4 +1,4 @@
-//! Settings -> Düzenleyici: the master switch of the automatic runs, the list of rules.
+//! Settings -> File organizer: the master switch of the automatic runs, the list of rules.
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};

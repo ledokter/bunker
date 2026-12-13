@@ -28,7 +28,7 @@ pub(super) trait BinOps: Send + Sync {
     fn empty(&self) -> Result<(), String>;
 }
 
-/// The real bin: the call the Recycle Bin page's "Kutuyu boşalt" makes, with Windows' own confirmation.
+/// The real bin: the call the Recycle Bin page's "Empty Recycle Bin" makes, with Windows' own confirmation.
 pub(super) struct SystemBin;
 
 impl BinOps for SystemBin {
@@ -162,7 +162,7 @@ impl DesktopView {
         });
     }
 
-    /// "Geri Dönüşüm Kutusu'nu boşalt": Windows asks, then the bin is emptied and its icon follows.
+    /// "Empty Recycle Bin": Windows asks, then the bin is emptied and its icon follows.
     pub(super) fn empty_bin(&mut self, cx: &mut Context<Self>) {
         // (the protected preview changes nothing, and a scratch desktop's bin icon is the user's real bin)
         if let Err(why) = policy::empty_bin(self.read_only(), self.is_scratch()) {
@@ -182,7 +182,7 @@ impl DesktopView {
 
     // ---------- shortcuts, Open with ----------
 
-    /// "Kısayol oluştur": a shortcut to each selected file or folder, on the user's own Desktop.
+    /// "Create shortcut": a shortcut to each selected file or folder, on the user's own Desktop.
     pub(super) fn create_shortcuts(&mut self, cx: &mut Context<Self>) {
         if let Err(why) = policy::add_to_desktop(self.read_only()) {
             return self.refuse(why, cx);
@@ -194,7 +194,7 @@ impl DesktopView {
         }
     }
 
-    /// "Kısayol yapıştır": a shortcut to each file on the clipboard, here.
+    /// "Paste shortcut": a shortcut to each file on the clipboard, here.
     pub(super) fn paste_shortcuts(&mut self, cx: &mut Context<Self>) {
         if let Err(why) = policy::add_to_desktop(self.read_only()) {
             return self.refuse(why, cx);
@@ -248,7 +248,7 @@ impl DesktopView {
         .detach();
     }
 
-    /// "Birlikte aç…": the shell's chooser for the one selected file.
+    /// "Open with…": the shell's chooser for the one selected file.
     pub(super) fn open_with_selection(&mut self, _cx: &mut Context<Self>) {
         let ids = self.selection_ids();
         let [id] = ids.as_slice() else { return };
@@ -284,7 +284,7 @@ impl DesktopView {
         self.refresh_peers(cx);
     }
 
-    /// "Masaüstü simgelerini göster": the menu's own switch (kept in the layout file); the settings' choice can still hide them.
+    /// "Show desktop icons": the menu's own switch (kept in the layout file); the settings' choice can still hide them.
     pub(super) fn set_show_icons(&mut self, on: bool, cx: &mut Context<Self>) {
         self.touch_layout();
         self.store.edit().set_show_icons(on);

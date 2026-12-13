@@ -81,7 +81,7 @@ pub enum Item {
         label: SharedString,
         icon: MenuIcon,
         items: Sub,
-        /// What a click on the row itself does (the submenu still opens on hover and with the right arrow). "Sıkıştır" compresses
+        /// What a click on the row itself does (the submenu still opens on hover and with the right arrow). "Compress" compresses
         /// in the default format with a click (Discord: "be able to just click compress from the get-go").
         click: Option<Run>,
     },

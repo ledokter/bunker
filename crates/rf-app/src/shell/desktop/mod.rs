@@ -20,7 +20,7 @@
 //! | `rename_check` | what may be typed in the rename box | table |
 //! | `drop` | what a drop means | table |
 //! | `policy` | what may change files (read-only, Public Desktop, shortcuts to folders), when to ask before opening many | table |
-//! | `choices` | the app's own choices for the system icons (Settings -> Masaüstü), carried to where the item source reads them | table |
+//! | `choices` | the app's own choices for the system icons (Settings -> Desktop), carried to where the item source reads them | table |
 //! | `menu_plan` | what the item menu and the empty-desktop menu hold for a selection and a place | table |
 //! | `size_keys` | the chords that choose an icon size, and the forms a keyboard layout gives them | fake layouts |
 //! | `menupoint` | which command may use the point of the last right click on the empty desktop | table |

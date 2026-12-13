@@ -3,7 +3,7 @@
 //!
 //! Top to bottom: today's long date; the month with the buttons to the month before and after (a click on the month's name goes back to
 //! today); the month grid (six rows, the week starts on the user's own first day, today filled with the accent, the days of the
-//! neighbouring months dimmed, no week numbers); the time WITH SECONDS; and "Tarih ve saat ayarları", which opens Windows' page for it.
+//! neighbouring months dimmed, no week numbers); the time WITH SECONDS; and "Date and time settings", which opens Windows' page for it.
 //!
 //! THE EVENTS. With a published calendar's address in Settings › Dock (`cal_feed.rs`), the days with events have a dot under their
 //! number, and the chosen day's events are listed under the grid (whole-day ones first, then by time; three at most and how many
@@ -433,7 +433,7 @@ impl CalView {
         rows.into_any_element()
     }
 
-    /// The chosen day's events (only with a calendar's address): "Tüm gün" or the time, the title, the place in grey.
+    /// The chosen day's events (only with a calendar's address): "All day" or the time, the title, the place in grey.
     fn render_agenda(&self, look: &Look) -> Option<AnyElement> {
         if !super::cal_feed::has_feed() {
             return None;

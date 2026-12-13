@@ -2135,7 +2135,7 @@ impl Render for CcView {
         let theme = if dark { ThemePalette::dark() } else { ThemePalette::light() };
         let look = Look { pal, theme, accent: theme.accent, on_accent: theme.accent_text };
         let words = Words::current();
-        // The island's glass is growing into this panel (the setting "Paneller adalardan büyüyerek açılsın"): the motion decides what is
+        // The island's glass is growing into this panel (the setting "Panels grow out of the islands"): the motion decides what is
         // seen (the glass's shape, the content's opacity) and the panel's own 120 ms easing stays out of it (`grow_host.rs`).
         let grown = super::grow_host::view_frame(PanelId::CONTROL_CENTRE, cx);
         let fill = glass_watch::dock_panel_fill(dark, grown.map_or_else(|| self.popup.as_ref().is_none_or(|g| g.fallback()), |g| g.plain));

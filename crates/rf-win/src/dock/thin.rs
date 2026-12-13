@@ -254,7 +254,7 @@ impl Intent {
 /// What the choice between thin and full depends on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Inputs {
-    /// The setting "Pencere büyütüldüğünde dock'u incelt".
+    /// The setting "Make the dock thin when a window is maximized".
     pub enabled: bool,
     /// A window the user can see stands on the band on the dock's monitor: a maximised one, or one docked to the band's edge under
     /// the dock ([`counts_as_maximized`]).

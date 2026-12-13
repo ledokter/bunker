@@ -29,7 +29,7 @@ const HEAD_H: f32 = 17.;
 /// A folder rectangle shows its children when it is at least this big.
 const NEST_MIN: (f32, f32) = (70., 46.);
 
-/// Tab and breadcrumb title: "Disk kullanımı — Windows".
+/// Tab and breadcrumb title: "Disk usage — Windows".
 pub fn title(root: &std::path::Path) -> String {
     format!("{} — {}", t!("Disk usage"), rf_core::history::display_name(root))
 }

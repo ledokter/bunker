@@ -150,8 +150,8 @@ pub struct BgCtx {
     pub slideshow: bool,
 }
 
-/// The top level of the empty desktop's menu: Windows 11's own, in its order (Görünüm, Sıralama ölçütü, Yenile | Yeni | Görüntü
-/// ayarları, Kişiselleştir | Terminalde Aç | Daha fazla seçenek göster), plus the few commands of ours that can act only now and then.
+/// The top level of the empty desktop's menu: Windows 11's own, in its order (View, Sort by, Refresh | New | Display
+/// settings, Personalize | Open in Terminal | Show more options), plus the few commands of ours that can act only now and then.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BgCmd {
     /// The submenu of the icon size, the arrangement and the switch for the icons (see [`view_menu`]).
@@ -179,23 +179,23 @@ pub enum BgCmd {
 /// The menu of the empty desktop, as Windows 11's own is (a picture of it was the model):
 ///
 /// ```text
-/// Görünüm >            (submenu)
-/// Sıralama ölçütü >    (submenu)
+/// View >              (submenu)
+/// Sort by >           (submenu)
 /// Yenile
 /// -------------------  only when something below can act:
-/// Yapıştır / Kısayol yapıştır / Geri al / Yinele      <- ours, one group, directly under Yenile
+/// Paste / Paste shortcut / Undo / Redo       <- ours, one group, directly under Refresh
 /// -------------------
-/// Yeni >
+/// New >
 /// -------------------
-/// Görüntü ayarları
-/// Kişiselleştir
+/// Display settings
+/// Personalize
 /// -------------------
-/// Terminalde Aç
+/// Open in Terminal
 /// -------------------
-/// Daha fazla seçenek göster >
+/// Show more options >
 /// ```
 ///
-/// Nothing else is at the top level: size, arrangement and the icons' switch are in Görünüm, "open in bunker" is the first entry of
+/// Nothing else is at the top level: size, arrangement and the icons' switch are in View, "open in BUNKER" is the first entry of
 /// "more options".
 pub fn background_menu(ctx: &BgCtx) -> Vec<Row<BgCmd>> {
     use BgCmd::*;
@@ -234,19 +234,19 @@ pub fn paste_enabled(ctx: &BgCtx) -> bool {
     ctx.clipboard_files && !ctx.read_only
 }
 
-/// The commands inside Görünüm.
+/// The commands inside View.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ViewCmd {
     /// One of the three sizes; the chosen one is marked with a dot.
     Size(IconSize),
     AutoArrange,
-    /// "Simgeleri kılavuz çizgisine hizala".
+    /// "Align icons to grid".
     AlignToGrid,
-    /// "Masaüstü öğelerini göster".
+    /// "Show desktop items".
     ShowIcons,
 }
 
-/// Görünüm: the three sizes (largest first, as Windows lists them), the two arrangement switches, the switch for the icons.
+/// View: the three sizes (largest first, as Windows lists them), the two arrangement switches, the switch for the icons.
 pub fn view_menu(ctx: &BgCtx) -> Vec<Row<ViewCmd>> {
     use ViewCmd::*;
     join(vec![
@@ -269,7 +269,7 @@ pub fn size_hint(size: IconSize) -> &'static str {
     }
 }
 
-/// Sıralama ölçütü: Ad, Boyut, Öğe türü, Değiştirme tarihi.
+/// Sort by: Name, Size, Item type, Date modified.
 pub const SORT_ORDER: [SortName; 4] = [SortName::Name, SortName::Size, SortName::Type, SortName::Modified];
 
 /// The mark at the right of a sort row: the chosen key shows which way the order runs (an arrow up for ascending, down for

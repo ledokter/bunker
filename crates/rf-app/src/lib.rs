@@ -1,4 +1,4 @@
-//! bunker ve DirectLook'un ortak kodu; iki program da bu kütüphaneyi kullanır.
+//! Code shared by BUNKER and DirectLook; both programs use this library.
 
 mod actions;
 mod legacy;
@@ -690,7 +690,7 @@ fn shell_place_bounded(arg: &str, limit: std::time::Duration) -> Option<rf_win::
     rx.recv_timeout(limit).ok().flatten().filter(|p| p.fs_path.is_none())
 }
 
-/// bunker'ın girişi.
+/// BUNKER's entry.
 /// Start-up timing (`BUNKER_TRACE_START=1`, logged at info): milliseconds since the process
 /// was created, at the steps before the first window.
 pub(crate) fn start_mark(step: &str) {
@@ -819,7 +819,7 @@ pub fn main() {
     // non-folders: hand those back to Explorer so nothing becomes unreachable.
     // The folder check is bounded: an offline network path must not keep the window from
     // appearing for the whole SMB timeout. Undecided after 2 s = treat as a (slow) folder.
-    // `--settings=directlook`: DirectLook'un simge menüsünden "DirectLook ayarları"
+    // `--settings=directlook`: "DirectLook settings" in DirectLook's tray icon's menu
     // `--settings=speed`: straight to Settings → Speed test
     // `--settings=dock`: straight to Settings → Dock
     let settings_arg = std::env::args().nth(1).and_then(|a| a.strip_prefix("--settings=").map(str::to_string));
@@ -929,7 +929,7 @@ pub fn main() {
             } else {
                 is_dir_bounded(PathBuf::from(&arg), std::time::Duration::from_secs(2))
             };
-            // a browsable archive (DirectLook's "bunker'ta aç") opens like a folder, here
+            // a browsable archive (DirectLook's "Open in BUNKER") opens like a folder, here
             let archive = !shell_namespace && archive_view::is_browsable(std::path::Path::new(&arg));
             if is_dir == Some(false) && !archive {
                 // Explorer opens folders through the verb we took over: what we just handed it may
@@ -1172,7 +1172,7 @@ pub fn main() {
         // (names the way Explorer orders them: pinyin on a Chinese Windows, accents beside their
         // base letter, issue 1071)
         rf_core::sort::set_char_collator(rf_win::collate::compare_chars);
-        // eski kod sayfalı metinlerin tahmini: Türkçe olmayan sistemde Türkçe ipucu verilmez
+        // the guess of texts in legacy code pages: on a system that is not Turkish no Turkish hint is given
         if !rf_win::encoding::user_locale_is_turkish() {
             rf_core::textload::set_locale_hint(None);
         }
@@ -1273,7 +1273,7 @@ pub fn main() {
         if !bar_preview {
             addons_page::start_checks(cx);
         }
-        // DirectLook ayrı süreç: önceden başlatılır ki ilk Boşluk beklemesin (testlerde değil)
+        // DirectLook is a process of its own: started ahead of time so the first Space does not wait (not in the tests)
         if cx.global::<settings::Settings>().directlook_enabled && std::env::var_os("BUNKER_MULTI_INSTANCE").is_none() && !bar_preview {
             look::ipc::send(look::ipc::Msg::Wake, true);
         }

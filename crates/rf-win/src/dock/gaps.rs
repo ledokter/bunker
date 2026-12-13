@@ -1,5 +1,5 @@
 //! The room between the Dock's islands as a right-click target: a right click there opens the Dock's own menu instead of the menu of
-//! whatever lies behind the Dock (setting "Adalar arasındaki boşlukta Dock menüsü", off by default).
+//! whatever lies behind the Dock (setting "Dock menu in the gap between islands", off by default).
 //!
 //! WHY: each island is a window of its own, so the room between two islands belongs to what is behind the Dock. On the bare desktop
 //! a right click there opened the desktop's menu, a few pixels from the glass where the same click opens the Dock's.

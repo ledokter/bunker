@@ -1,4 +1,4 @@
-//! Çözme hızı ölçümü: `cargo run --release -p rf-player --example decode_bench -- <dosya>`
+//! Decoding speed: `cargo run --release -p rf-player --example decode_bench -- <file>`
 
 use std::time::Instant;
 

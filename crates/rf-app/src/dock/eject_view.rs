@@ -1,5 +1,5 @@
 //! Safe removal, in a panel of our own: the right island's removal button opens it, each removable drive has a row with its
-//! letter, its label and a "Çıkar" button, and a drive that is in use says so in its row.
+//! letter, its label and an "Eject" button, and a drive that is in use says so in its row.
 //!
 //! It is OUR window, not Windows' own notification icon and its
 //! menu, which reach a taskbar that is not Explorer's only by luck. The drives are read by the right island (every few seconds,
@@ -189,7 +189,7 @@ impl EjectView {
         cx.notify();
     }
 
-    /// "Çıkar": the drive is removed the way the file manager removes it; the drives are read again when the shell has answered.
+    /// "Eject": the drive is removed the way the file manager removes it; the drives are read again when the shell has answered.
     fn eject(&mut self, letter: char, cx: &mut Context<Self>) {
         if !self.live() || cx.global::<Removables>().busy.is_some() {
             return;

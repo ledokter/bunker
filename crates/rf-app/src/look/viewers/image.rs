@@ -1,7 +1,7 @@
-//! Resim görüntüleyici: önce kabuk küçük resmi, sonra tam görüntü (arka planda çözülür);
-//! tekerlekle %10 yakınlaştırma (sığdır ve %100'de yapışır), sürükle-kaydır, çift tık sığdır,
-//! düzey göstergesi, saydamlıkta damalı zemin, animasyon, EXIF katmanı, kopyala, PNG kaydet,
-//! renkleri ters çevir, koyu/açık zemin.
+//! The picture viewer: first the shell thumbnail, then the full picture (decoded in the background);
+//! %10 zoom with the wheel (snapping to fit and %100), drag-to-pan, double click to fit,
+//! a zoom level indicator, a checkered ground on transparency, animation, an EXIF layer, copy, save as PNG,
+//! invert the colours, dark/light ground.
 
 use std::cell::Cell;
 use std::fs;
@@ -23,14 +23,14 @@ use crate::look::config::LookSettings;
 use crate::settings::LookImageTheme;
 use crate::t;
 
-/// QuickLook'un resim görüntüleyicisinin tanıdığı uzantılar.
+/// The extensions QuickLook's picture viewer knows.
 pub const EXTENSIONS: &[&str] = &[
     "jpg", "jpeg", "jfif", "jpe", "png", "apng", "gif", "bmp", "dib", "ico", "cur", "webp", "avif", "heic", "heif", "tif", "tiff", "svg",
     "svgz", "tga", "psd", "dds", "exr", "hdr", "jxl", "qoi", "pbm", "pgm", "ppm", "pnm", "wdp", "jxr", "arw", "cr2", "cr3", "crw", "dng",
     "erf", "kdc", "mef", "mos", "mrw", "nef", "nrw", "orf", "pef", "raf", "raw", "rw2", "rwl", "sr2", "srf", "srw", "x3f",
 ];
 
-/// Tam görüntünün en uzun kenarı (GPU doku sınırının altında).
+/// The longest side of the full picture (under the GPU's texture limit).
 const MAX_SIDE: u32 = 8192;
 const RAW_PREVIEW_SIDE: u32 = 2560;
 
@@ -218,7 +218,7 @@ struct RawPreview {
 pub struct ImageView {
     path: PathBuf,
     active: Rc<Cell<bool>>,
-    /// Asıl boyut (döndürülmüş); yakınlaştırma buna göre.
+    /// The true size (rotated); zoom is against it.
     dims: Option<(f32, f32)>,
     thumb: Option<Arc<RenderImage>>,
     /// Each frame's delay (ms); the pixels live once, in `frames`.
@@ -228,7 +228,7 @@ pub struct ImageView {
     has_alpha: bool,
     exif: Vec<(String, String)>,
     state: State,
-    /// None = sığdır.
+    /// None = fit.
     zoom: Option<f32>,
     offset: (f32, f32),
     drag: Option<((f32, f32), (f32, f32))>,
@@ -327,7 +327,7 @@ fn checker_tiles(shown: (f32, f32), dark: bool) -> Vec<AnyElement> {
         .collect()
 }
 
-/// Damalı zemin dokusu (bir kez üretilir; pencere iş parçacığında).
+/// The checker texture (made once; on the window's thread).
 fn checker(dark: bool) -> Arc<RenderImage> {
     thread_local! {
         static C: std::cell::RefCell<[Option<Arc<RenderImage>>; 2]> = const { std::cell::RefCell::new([None, None]) };
@@ -386,7 +386,7 @@ impl ImageView {
             meta_note: None,
             _tasks: Vec::new(),
         };
-        // pencere kapanınca ya da başka dosyaya geçilince GPU dokuları bırakılır
+        // GPU textures are let go when the window closes or another file arrives
         cx.on_release(|v: &mut Self, cx| {
             for img in v.frames.drain(..).chain(v.thumb.take()) {
                 cx.drop_image(img, None);
@@ -427,7 +427,7 @@ impl ImageView {
         use rf_win::look::decode::{decode_full, decode_picture};
         use rf_win::thumbs::Kind;
 
-        // önce kabuk küçük resmi (çoğunlukla önbellekte, anında)
+        // first the shell's thumbnail (mostly in the cache, at once)
         let p = self.path.clone();
         let kind = if raw { Kind::ThumbnailOnly } else { Kind::Thumbnail };
         let thumb = cx.background_spawn(async move { rf_win::thumbs::get_image(&p, 256, kind).ok() });
@@ -804,7 +804,7 @@ impl ImageView {
         }));
     }
 
-    /// Şu anki ölçek, sığdırma ölçeği ve gösterilen boyut.
+    /// The current zoom, the fit zoom and the shown size.
     fn layout(&self, area: (f32, f32)) -> Option<(f32, f32, (f32, f32))> {
         let dims = self.dims?;
         let fit = zoom::fit_zoom(dims, area);
@@ -838,8 +838,8 @@ impl Render for ImageView {
             .overflow_hidden()
             .bg(bg)
             .on_scroll(cx.listener(|v, ev: &ScrollEvent, window, cx| {
-                // çentik: Windows'ta 3 satır (yumuşak kaydırma bunu parçalara bölerek gönderir);
-                // dokunmatik yüzeyin piksel kaydırmasında ~100 piksel
+                // a notch: 3 rows on Windows (smooth scrolling sends it in parts);
+                // and ~100 px on a touchpad's pixel scrolling
                 let dy = match ev.delta {
                     ScrollDelta::Pixels(p) => f32::from(p.y) / 100.0,
                     ScrollDelta::Lines(l) => l.y / 3.0,

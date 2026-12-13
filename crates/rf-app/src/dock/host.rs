@@ -5,7 +5,7 @@
 //! windows and their glass, its widths, its pointer region, what it holds, whether it is hidden for a full-screen program there). The first
 //! one, [`MonId::HOME`], is the dock the process always had: it follows the primary monitor, takes its band and holds everything (the
 //! weather, the tray strip, the network and volume buttons). The others are the secondary monitors' docks, found by the monitors'
-//! DEVICE NAMES (`rf_win::dock::monitors`), opened and closed as monitors come and go, and only there while "Dock'u her ekranda göster"
+//! DEVICE NAMES (`rf_win::dock::monitors`), opened and closed as monitors come and go, and only there while "Show the dock on every monitor"
 //! is on. Everything else (the settings, the glass engine, the system watcher, the panels, the icon cache) is shared. With one monitor, or
 //! the switch off, the list holds the home dock only and the code below does exactly what it did before the list existed.
 //!
@@ -2314,7 +2314,7 @@ fn apply_reloaded(fresh: Option<Settings>, stamp: Option<SystemTime>, cx: &mut A
     // The parts follow the one dock switch and their own values (`parts.rs`). The same order as at start-up, and its mirror on the way
     // out: Explorer's taskbar is hidden LAST (after the tray window and the keyboard hook that make up for it exist) and given back
     // FIRST (before they are taken down). The switch itself going off ends the dock process (`shutdown`); this is for a part whose own
-    // value changed while the dock runs, or several parts at once ("Hepsini aç").
+    // value changed while the dock runs, or several parts at once ("Turn all on").
     let taskbar_first = crate::shell::taskbar_hide::goes_first(cx);
     if taskbar_first {
         crate::shell::taskbar_hide::on_settings(cx);

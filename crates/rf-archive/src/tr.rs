@@ -6,7 +6,7 @@
 //! error reached an Italian user in Turkish.
 //!
 //! A text with a value in it is written with a named placeholder and filled after the translation, so that each language can
-//! put the value where its grammar wants it: `tr("Klasör oluşturulamadı: {path}").replace("{path}", &p)`.
+//! put the value where its grammar wants it: `tr("Could not create the folder: {path}").replace("{path}", &p)`.
 
 use std::sync::OnceLock;
 

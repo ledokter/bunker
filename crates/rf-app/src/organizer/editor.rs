@@ -17,7 +17,7 @@ use crate::select_box::{Choice, select_box_fill, select_box_h};
 use crate::t;
 use crate::theme::{self, Palette};
 
-/// The width of a condition's first column, the field ("Uzantı", "Değiştirme tarihi"): room for the longest of them with the
+/// The width of a condition's first column, the field ("Extension", "Date modified"): room for the longest of them with the
 /// field's padding and its arrow. The select box in it takes this width (`select_box_fill`); a box that sizes itself is never
 /// narrower than `select_box::MIN_W` and stood 30 px out of a 150 px column, over the words beside it (issue 12).
 const FIELD_COL: f32 = 170.0;
@@ -702,7 +702,7 @@ impl Render for EditorView {
                 Field::Name | Field::Extension => div().flex_1().min_w_0().child(input_box(&row.text, &p)).into_any_element(),
             };
             let is_age = matches!(field, Field::Modified | Field::Created);
-            // (Turkish puts the number first: "30 günden daha eski")
+            // (Turkish puts the number first: "older than 30 days")
             let mut line = h_flex().gap_2().items_start().child(div().w(px(FIELD_COL)).flex_shrink_0().child(field_box));
             line = if is_age { line.child(value).child(div().flex_shrink_0().child(op_box)) } else { line.child(div().flex_shrink_0().child(op_box)).child(value) };
             cond_rows = cond_rows.child(

@@ -1,5 +1,5 @@
-//! Tuş süzgeci: klavye kancasından gelen tuş olaylarını Hızlı Bakış eylemlerine çevirir.
-//! Saf durum makinesi; Windows'a bağımlı değil.
+//! The key filter: turns the key events from the keyboard hook into Quick Look actions.
+//! A pure state machine; it does not depend on Windows.
 
 pub const VK_RETURN: u32 = 0x0D;
 pub const VK_ESCAPE: u32 = 0x1B;
@@ -11,9 +11,9 @@ pub const VK_DOWN: u32 = 0x28;
 pub const VK_F5: u32 = 0x74;
 pub const VK_F11: u32 = 0x7A;
 
-/// Boşluk bu kadar ya da daha uzun basılı tutulup bırakılırsa pencere kapanır.
+/// If Space is held this long or longer and let go, the window closes.
 pub const HOLD_CLOSE_MS: u64 = 750;
-/// Başka bir tuşa basıldıktan sonra bu süre boyunca hiçbir tuş eylem üretmez (yazı yazarken açılmasın).
+/// For this long after another key, no key makes an action (it must not open while one types).
 pub const GUARD_MS: u64 = 1000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,25 +41,25 @@ pub enum LookAction { Toggle, RunAndClose, Close, Reload, Fullscreen, SelectionM
 
 #[derive(Debug, Default)]
 pub struct KeyGate {
-    /// Son geçersiz tuş basma anı.
+    /// The moment of the last invalid key press.
     last_invalid: Option<u64>,
-    /// Boşluk basılıysa basıldığı an.
+    /// When Space was pressed, while it is down.
     space_down: Option<u64>,
-    /// Boşluk basılıyken önizlemenin içine tıklandı: kullanıcı önizlemeyi kullanıyor, bırakış onu kapatmaz (issue 404: Boşluğu
-    /// tutarken ses ya da ilerleme çubuğu sürüklendi, Boşluk bırakılınca pencere gitti).
+    /// The preview was clicked into while Space was down: the user is using the preview, letting go does not close it (issue 404:
+    /// while Space was held a sound or a progress bar was dragged, and when Space was let go the window went away).
     used: bool,
 }
 
 impl KeyGate {
     pub fn new() -> KeyGate { KeyGate::default() }
 
-    /// Ön plandaki pencere değişti: yazma koruması biter.
+    /// The foreground window changed: the typing protection ends.
     pub fn foreground_changed(&mut self) { self.last_invalid = None; }
 
-    /// Boşluk basılı mı (tekrar eden basışları yenisinden ayırmak için).
+    /// Is Space down (to tell repeated presses from a new one).
     pub fn space_held(&self) -> bool { self.space_down.is_some() }
 
-    /// Önizlemenin içine tıklandı: Boşluk o sırada basılıysa bırakışı pencereyi kapatmaz (issue 404).
+    /// The preview was clicked into: while Space is down its release does not close the window (issue 404).
     pub fn pointer_used(&mut self) {
         if self.space_down.is_some() {
             self.used = true;
@@ -71,8 +71,8 @@ impl KeyGate {
             if down { self.last_invalid = Some(now_ms); }
             return None;
         };
-        // Boşluk bırakılınca durum her koşulda temizlenir (koruma süresi içinde bile), yoksa sonraki
-        // basış otomatik tekrar sanılır ve bırakışı bayat bir süreyle eylem üretir.
+        // Released Space clears the state in every case (also within the guard time), else the next
+        // press is taken for automatic repeat and the release makes an action with a stale time.
         let released_at = if key == LookKey::Space && !down { self.space_down.take() } else { None };
         let used = if key == LookKey::Space && !down { std::mem::take(&mut self.used) } else { false };
         if let Some(t) = self.last_invalid {
@@ -90,8 +90,8 @@ impl KeyGate {
                 Some(LookAction::Toggle)
             }
             (LookKey::Space, false) => {
-                // basılı tutup bırakma yalnız kapatır (açık pencereyi kapatmak için basılıp tutulduysa
-                // bırakış onu yeniden açmamalı)
+                // holding and releasing only closes (if it was held to close an open window,
+                // the release must not open it again)
                 let held = released_at?;
                 (!used && now_ms.saturating_sub(held) >= HOLD_CLOSE_MS).then_some(LookAction::Close)
             }
@@ -111,17 +111,17 @@ mod tests {
 
     #[test] fn space_toggles() { let mut g = KeyGate::new(); assert_eq!(g.on_key(VK_SPACE, true, false, 0, true), Some(LookAction::Toggle)); assert_eq!(g.on_key(VK_SPACE, false, false, 100, true), None); }
     #[test] fn holding_space_closes_on_release() { let mut g = KeyGate::new(); g.on_key(VK_SPACE, true, false, 0, true); assert_eq!(g.on_key(VK_SPACE, true, false, 300, true), None); assert_eq!(g.on_key(VK_SPACE, false, false, 800, true), Some(LookAction::Close)); }
-    /// Boşluk basılıyken başka tuşa basılıp Boşluk koruma süresinde bırakılırsa durum takılı kalmamalı.
+    /// If another key was pressed while Space was down and Space is released within its guard time, the state must not stick.
     #[test] fn space_release_inside_guard_is_not_lost() {
         let mut g = KeyGate::new();
         assert_eq!(g.on_key(VK_SPACE, true, false, 0, true), Some(LookAction::Toggle));
         g.on_key(0x41, true, false, 100, true);
         assert_eq!(g.on_key(VK_SPACE, false, false, 900, true), None);
-        // sonraki basış otomatik tekrar sanılmamalı, bırakışı sahte bir eylem üretmemeli
+        // the next press is not to be taken for automatic repeat, the release is not to make a false action
         assert_eq!(g.on_key(VK_SPACE, true, false, 3000, true), Some(LookAction::Toggle));
         assert_eq!(g.on_key(VK_SPACE, false, false, 3100, true), None);
     }
-    /// Issue 404: Boşluk basılıyken önizlemenin denetimleri kullanıldıysa bırakış pencereyi kapatmaz; sonraki basılı tutuş yine kapatır.
+    /// Issue 404: when the preview's controls were used while Space was down, its release does not close the window; the next hold closes again.
     #[test] fn using_the_preview_while_holding_space_keeps_it_open() {
         let mut g = KeyGate::new();
         assert_eq!(g.on_key(VK_SPACE, true, false, 0, true), Some(LookAction::Toggle));

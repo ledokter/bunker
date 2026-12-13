@@ -1,4 +1,4 @@
-//! The folder tree section of the sidebar ("Klasörler", setting `sidebar_tree`, off by default).
+//! The folder tree section of the sidebar ("Folders", setting `sidebar_tree`, off by default).
 //!
 //! The model is `rf_core::navtree::NavTree` (nodes, the open set, the rows, the follow rule, the keys); this file is the thin
 //! view on top of it: it lists folders off the UI thread when the model asks, watches the open folders, draws only the rows that
@@ -908,7 +908,7 @@ impl SidebarTree {
         let drop_dir = info.path.to_path_buf();
         let (drop_bg, drop_border) = (p.selection, p.accent);
         let full_name = deep.then(|| SharedString::from(crate::rtl::display_text(&info.label)));
-        // a USB stick's or a disc's root: "Güvenle çıkar" at the row's end, as in Explorer's navigation pane
+        // a USB stick's or a disc's root: "Eject" at the row's end, as in Explorer's navigation pane
         let eject_letter = matches!(root, Some(RootKind::Removable | RootKind::Optical | RootKind::External))
             .then(|| info.path.to_str().and_then(|s| s.chars().next()).filter(|c| c.is_ascii_alphabetic()))
             .flatten();
@@ -1176,12 +1176,12 @@ impl Workspace {
     }
 
     /// Whether the sidebar that is being built shows the tree (the setting is on; not the rail, not the rail's peek). The drives are
-    /// the tree's roots then, and the separate "Sürücüler" section would show them a second time.
+    /// the tree's roots then, and the separate "Drives" section would show them a second time.
     pub(super) fn shows_tree(&self, rail: bool) -> bool {
         !rail && self.side_tree.view.is_some() && !self.side_tree.in_peek
     }
 
-    /// Whether the "Klasörler" section is folded shut with a click on its heading (`Settings::sidebar_folded`): the heading stays,
+    /// Whether the "Folders" section is folded shut with a click on its heading (`Settings::sidebar_folded`): the heading stays,
     /// the tree is not drawn.
     pub(super) fn tree_folded(&self, cx: &App) -> bool {
         cx.global::<crate::settings::Settings>().sidebar_section_folded("folders")
@@ -1223,7 +1223,7 @@ impl Workspace {
         }
     }
 
-    /// Adds the "Klasörler" section to the sidebar column (when the setting is on, the sidebar is not the rail) and the sidebar's own
+    /// Adds the "Folders" section to the sidebar column (when the setting is on, the sidebar is not the rail) and the sidebar's own
     /// menu on a right click in it (the sidebar's rows that have a menu of their own keep it).
     pub(super) fn append_tree(&mut self, col: Stateful<Div>, cur: &Location, shown_elsewhere: bool, rail: bool, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         if rail {

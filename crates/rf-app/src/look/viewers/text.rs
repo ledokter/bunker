@@ -1,7 +1,7 @@
-//! Metin ve kod görüntüleyici. Dosya parça parça okunur: satır başları arka planda dizinlenir,
-//! yalnız ekrandaki satırlar çözülür ve çizilir (çok büyük günlük dosyaları da anında açılır).
-//! 2 MB'a kadar bilinen kod dosyaları syntect ile arka planda renklendirilir.
-//! Alt+L satır numaraları, Alt+Z sözcük kaydırma (ayar olarak saklanır).
+//! The text and code viewer. The file is read in pieces: the line beginnings are indexed in the
+//! background, only the lines on the screen are decoded and drawn (very large log files open at
+//! once too). Known code files up to 2 MB are coloured in the background with syntect.
+//! Alt+L line numbers, Alt+Z word wrap (kept as a setting).
 
 use std::ops::Range;
 use std::path::Path;
@@ -18,7 +18,7 @@ use crate::look::viewer::{Prepared, Probe, Viewer, looks_like_text};
 use crate::look::config::LookSettings;
 use super::text_select::{self, Pos, Selection};
 
-/// Bilinen metin uzantıları; bunların dışında içerik metne benziyorsa da açılır.
+/// The text extensions that are known; outside them a file opens too when its content looks like text.
 pub const EXTENSIONS: &[&str] = &[
     "txt", "md", "markdown", "log", "ini", "cfg", "conf", "toml", "yaml", "yml", "json", "jsonc", "json5", "xml", "csv", "tsv", "rs", "c",
     "h", "cpp", "hpp", "cc", "cs", "java", "kt", "go", "py", "rb", "php", "js", "mjs", "cjs", "ts", "tsx", "jsx", "css", "scss", "less",
@@ -28,11 +28,11 @@ pub const EXTENSIONS: &[&str] = &[
     "hs", "ml", "fs", "clj", "scala", "groovy", "vb", "vbs", "tcl", "awk", "sed", "csproj", "sln", "props", "targets", "xaml", "plist",
 ];
 
-/// Metin sezgisi yalnız bu boyuta kadar denenir (büyük ikili dosyalar metin sanılmasın).
+/// The text guess is tried only up to this size (big binary files are not to be taken for text).
 const SNIFF_MAX: u64 = 64 << 20;
-/// Renklendirme bu boyuta kadar (tüm dosya arka planda işlenir).
+/// Coloured up to this size (the whole file is done in the background).
 const HIGHLIGHT_MAX: u64 = 2 << 20;
-/// Bir satırdan en çok bu kadar karakter çizilir.
+/// The most we draw of one line.
 const LINE_MAX_CHARS: usize = 20_000;
 /// The most Ctrl+C puts on the clipboard (bytes): Windows keeps it there twice as long again, in UTF-16.
 const COPY_MAX: usize = 128 << 20;
@@ -104,7 +104,7 @@ impl Viewer for TextViewer {
     }
 }
 
-/// Satır başına renk aralıkları (bayt aralığı, renk 0xRRGGBB).
+/// Colour ranges per line (byte range, colour 0xRRGGBB).
 type Spans = Vec<Vec<(Range<usize>, u32)>>;
 
 pub struct TextView {
@@ -177,7 +177,7 @@ impl TextView {
         v
     }
 
-    /// Satır başlarını arka planda dizinler; liste büyüdükçe güncellenir.
+    /// Indexes the line beginnings in the background; updated as the list grows.
     fn index(&mut self, f: Arc<TextFile>, cx: &mut Context<Self>) {
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<()>();
         let worker = f.clone();
@@ -244,7 +244,7 @@ impl TextView {
         }));
     }
 
-    /// Satır numarası ya da kaydırma değişti: satırlar yeniden ölçülür.
+    /// The line number or the scrolling changed: the lines are measured again.
     fn relayout(&mut self, cx: &mut Context<Self>) {
         self.list.remeasure();
         cx.notify();
@@ -450,7 +450,7 @@ fn rtl_row(
     (text, highlights, links)
 }
 
-/// Sekmeleri dört boşluğa açar; renk aralıklarını (özgün satırdaki bayt konumları) buna göre kaydırır.
+/// Opens the tabs into four spaces; shifts the colour ranges (the byte positions in the original line) along.
 pub(crate) fn expand_tabs(line: &str, spans: &[(Range<usize>, u32)]) -> (String, Vec<(Range<usize>, u32)>) {
     if !line.contains('\t') {
         return (line.to_string(), spans.to_vec());
@@ -715,7 +715,7 @@ mod tests {
 
     #[test]
     fn spans_follow_expanded_tabs() {
-        // "\tx = 1": "x" 1..2 (sekmeden sonra), "1" 5..6
+        // "\tx = 1": "x" 1..2 (after the tab), "1" 5..6
         let (line, spans) = expand_tabs("\tx = 1", &[(1..2, 0xff0000), (5..6, 0x00ff00)]);
         assert_eq!(line, "    x = 1");
         assert_eq!(spans, vec![(4..5, 0xff0000), (8..9, 0x00ff00)]);

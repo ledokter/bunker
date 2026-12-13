@@ -5,7 +5,7 @@
 //!
 //! WHERE THE CLICK WAS decides the rows ([`items`]), as on Windows' taskbar, where the empty bar, the clock and each symbol have
 //! their own menu:
-//! * the empty glass: Task Manager and "Masaüstünü göster" (with its shortcut, a double click on the empty glass), which of the
+//! * the empty glass: Task Manager and "Show desktop" (with its shortcut, a double click on the empty glass), which of the
 //!   island's own symbols are shown (ticks), the "Show desktop" strip and the tray's two layouts (ticks), and the dock's settings;
 //! * one of the island's own symbols: the Windows Settings page it belongs to and "hide this symbol" (the volume symbol keeps its own
 //!   right click, the list of output devices, and has no menu);

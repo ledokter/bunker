@@ -1,10 +1,10 @@
 //! The Start panel's two pages and the arithmetic of the home page. Pure: numbers and decisions in, numbers and decisions out (the
 //! view in `rf-app/src/dock/start.rs` puts them on the screen).
 //!
-//! * THE PAGES. The panel always opens on the HOME page (search, the pinned grid, "Önerilenler"). "Tümü" opens the ALL APPS page (the
-//!   alphabetical list); "Geri", Escape and Backspace on an empty search lead back. Only from the home page does Escape close the panel.
+//! * THE PAGES. The panel always opens on the HOME page (search, the pinned grid, "Recommended"). "All" opens the ALL APPS page (the
+//!   alphabetical list); "Back", Escape and Backspace on an empty search lead back. Only from the home page does Escape close the panel.
 //!   A typed query is a third state shown over either page: the result list. [`escape`] and [`backspace_goes_back`] say where a key leads.
-//! * THE PINNED GRID. Six columns; three rows of tiles when "Önerilenler" is shown (the panel's height is then spent), up to five when
+//! * THE PINNED GRID. Six columns; three rows of tiles when "Recommended" is shown (the panel's height is then spent), up to five when
 //!   it is not ("the grid gets its room"); more pins than a page holds are reached by PAGES with dots at the right edge of the grid
 //!   (the mouse wheel, the dots, the keyboard), not by scrolling: a page never shows half a tile, the keyboard cursor needs no
 //!   scroll-into-view arithmetic, and it is how Windows 11's Start does it. [`home_layout`] fits the rows and the recommended rows to the
@@ -30,7 +30,7 @@ pub const SEARCH_H: f32 = 36.0;
 pub const SEARCH_RADIUS: f32 = 18.0;
 /// Between the search field and the first heading, and between two sections.
 pub const SECTION_GAP: f32 = 24.0;
-/// A section's heading row ("Sabitlenenler" and its "Tümü" button; "Önerilenler").
+/// A section's heading row ("Pinned" and its "All" button; "Recommended").
 pub const HEAD_H: f32 = 28.0;
 /// A pinned tile: the icon, the name on up to two lines.
 pub const TILE_H: f32 = 94.0;
@@ -40,18 +40,18 @@ pub const TILE_ICON: f32 = 36.0;
 pub const REC_ROW_H: f32 = 52.0;
 /// The bottom row (the account, the gear, the power button), without the line above it.
 pub const FOOTER_H: f32 = 64.0;
-/// The one-line notice ("Başlatılamadı…") between the page and the line above the bottom row, while there is one.
+/// The one-line notice ("Could not be started…") between the page and the line above the bottom row, while there is one.
 pub const NOTICE_H: f32 = 28.0;
 /// The line between the content and the bottom row.
 pub const DIVIDER_H: f32 = 1.0;
 
 /// The pinned grid's width in tiles.
 pub const COLS: usize = 6;
-/// "Önerilenler" is two columns of entries, filled across.
+/// "Recommended" is two columns of entries, filled across.
 pub const REC_COLS: usize = 2;
 /// At most this many recommended entries.
 pub const REC_MAX: usize = 6;
-/// The pinned grid's rows next to "Önerilenler".
+/// The pinned grid's rows next to "Recommended".
 pub const ROWS: usize = 3;
 /// The pinned grid's rows when there is nothing recommended and the grid takes the room.
 pub const ROWS_ROOMY: usize = 5;
@@ -113,7 +113,7 @@ pub fn backspace_goes_back(page: Page, query_empty: bool) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TabStop {
     Field,
-    /// The "Tümü" / "Geri" button.
+    /// The "All" / "Back" button.
     PageButton,
     Gear,
     Power,
@@ -172,7 +172,7 @@ pub fn page_room(h: f32, notice: bool) -> f32 {
 /// Fits the home page to the panel's height `h`. `pins` is how many pinned apps there are, `recs` how many recommended entries there
 /// are to show (0: none, or the section is switched off; a panel that does not know yet passes [`REC_MAX`], so that the grid does not
 /// grow when the entries arrive). Three rows of tiles and all the recommended rows when they fit; on a short panel first the grid
-/// gives up a row (down to two), then "Önerilenler" (down to one row), then the grid down to one row, and last "Önerilenler" itself.
+/// gives up a row (down to two), then "Recommended" (down to one row), then the grid down to one row, and last "Recommended" itself.
 /// Without recommended entries the grid takes the room, up to five rows, as many as the pins need.
 pub fn home_layout(h: f32, pins: usize, recs: usize) -> HomeLayout {
     let body = (h - CHROME_H).max(0.0);

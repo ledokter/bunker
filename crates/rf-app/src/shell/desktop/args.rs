@@ -7,7 +7,7 @@
 //! bunker --desktop-preview --writable            the real Desktop, operations enabled (NOT when a --folder was given and could
 //!                                                    not be used: then the real Desktop is shown and stays read-only)
 //! bunker --desktop-preview --folder <path>       SCRATCH: that folder pretends to be the Desktop (only its contents, no Public
-//!                                                    Desktop, no system icons unless Settings -> Masaüstü says "Göster" for them), its own
+//!                                                    Desktop, no system icons unless Settings -> Desktop says "Show" for them), its own
 //!                                                    layout file, every operation acts on it
 //! BUNKER_DESKTOP_DIR=<path>                      the same as --folder (the argument wins)
 //! bunker --desktop-preview ... --monitor <n>     show the n-th monitor (1 = primary, the default)

@@ -75,7 +75,7 @@ impl Launch {
 /// One thing the search can find.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
-    /// Its name in the display language ("Yüklü uygulamalar", "Aygıt Yöneticisi").
+    /// Its name in the display language ("Installed applications", "Device Manager").
     pub name: String,
     /// For a setting on a Settings page: the page's name. Empty for a page itself and for a classic entry.
     pub place: String,

@@ -15,7 +15,7 @@ pub const TOOLBAR_H: f32 = 52.0;
 /// The gap between the top of the monitor and the toolbar, logical px.
 pub const TOOLBAR_TOP: f32 = 20.0;
 
-/// The notice's size, logical px (wide enough for Metni kopyala and Kaydet beside the words).
+/// The notice's size, logical px (wide enough for Copy text and Save beside the words).
 pub const NOTICE_W: f32 = 440.0;
 pub const NOTICE_H: f32 = 60.0;
 /// The gap between the bottom of the work area and the notice, logical px (clear of the dock's islands, which sit at the bottom).
@@ -117,22 +117,22 @@ pub struct Outcome {
     pub copied: Result<Written, String>,
     /// The file the snip was saved to without asking (the setting), or why it was not.
     pub saved: Option<Result<PathBuf, String>>,
-    /// The PNG is kept so that `Kaydet` writes the same bytes without making them again.
+    /// The PNG is kept so that Save writes the same bytes without making them again.
     pub has_png: bool,
 }
 
 /// The first line of the notice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Headline {
-    /// "Panoya kopyalandı"
+    /// "Copied to the clipboard"
     Copied,
-    /// "Panoya kopyalandı ve kaydedildi"
+    /// "Copied to the clipboard and saved"
     CopiedAndSaved,
-    /// "Kaydedildi" (the clipboard failed, the file did not)
+    /// "Saved" (the clipboard failed, the file did not)
     SavedOnly,
-    /// "Panoya kopyalanamadı"
+    /// "Couldn't copy to the clipboard"
     NotCopied,
-    /// "Alıntı alınamadı"
+    /// "The snip could not be taken"
     Failed,
 }
 
@@ -148,13 +148,13 @@ pub fn headline(o: &Outcome) -> Headline {
     }
 }
 
-/// Whether the notice offers `Kaydet`: there is a picture to write and it has not been written (a snip saved without asking is not
+/// Whether the notice offers Save: there is a picture to write and it has not been written (a snip saved without asking is not
 /// offered again).
 pub fn offers_save(o: &Outcome) -> bool {
     o.has_png && !matches!(o.saved, Some(Ok(_)))
 }
 
-/// What became of `Metni kopyala`: the text of the picture, read on this PC by Windows' own OCR engine, put on the clipboard.
+/// What became of Copy text: the text of the picture, read on this PC by Windows' own OCR engine, put on the clipboard.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TextRead {
     Reading,
@@ -167,7 +167,7 @@ pub enum TextRead {
     Failed,
 }
 
-/// Whether the notice offers `Metni kopyala`: there is a picture, and its text has not been read yet (or reading it failed and may be
+/// Whether the notice offers Copy text: there is a picture, and its text has not been read yet (or reading it failed and may be
 /// tried again).
 pub fn offers_text(o: &Outcome, text: Option<&TextRead>) -> bool {
     o.has_png && text.is_none_or(|t| *t == TextRead::Failed)
@@ -236,7 +236,7 @@ impl SessionWatch {
 }
 
 /// Whether a `--snip` process has nothing left to do and ends: nothing is being captured, nothing is being copied or saved, no overlay is
-/// up and no notice is showing. (A save the user started with `Kaydet` counts as working: closing the notice does not end the process
+/// up and no notice is showing. (A save the user started with Save counts as working: closing the notice does not end the process
 /// under the write.)
 pub fn nothing_left(capturing: bool, working: usize, session: bool, notice: bool) -> bool {
     !capturing && working == 0 && !session && !notice

@@ -8,7 +8,7 @@
 //! | `model.rs` | the three modes, the drag, what is shown undimmed, what a click or a release takes | pure |
 //! | `frame.rs` | the captured monitors in memory and the cut of a region across them | pure |
 //! | `encode.rs` | `CF_DIB`, `CF_DIBV5` and PNG bytes from a frame | pure, decoded again |
-//! | `save.rs` | `Ekran alıntısı YYYY-AA-GG SSddss.png` in `Pictures\Screenshots`, never overwriting | a folder of the test's own |
+//! | `save.rs` | `Screen snip YYYY-MM-DD HHmmss.png` in `Pictures\Screenshots`, never overwriting | a folder of the test's own |
 //! | `clip.rs` | the order of clipboard calls over a small trait | a fake that records; the real clipboard is never touched by a test |
 //! | `capture.rs` | `BitBlt` of every monitor (and the window list), why GDI | the pure window filter; the capture itself by the probe |
 //! | `escape.rs` | Escape taken away from the program under the overlay (a hook for that one key, only while the overlay is up) | the pure state machine and the decision; never run against a real keyboard here |

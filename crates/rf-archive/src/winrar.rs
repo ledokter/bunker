@@ -150,9 +150,9 @@ fn exit_message(code: i32) -> &'static str {
 }
 
 /// Creates a RAR archive with WinRAR's `Rar.exe`. `level` 0-9 maps to `-m0`..`-m5`. Never
-/// overwrites `dest` ("Dosya zaten var"). `cancelled` is polled every ~100 ms; on cancel the
+/// overwrites `dest` ("The file already exists"). `cancelled` is polled every ~100 ms; on cancel the
 /// child is killed, the partial `dest` deleted and [`Cancelled`] returned. Progress is coarse
-/// (start and end only). Fails with "WinRAR bulunamadı" when WinRAR is not installed.
+/// (start and end only). Fails with "WinRAR not found" when WinRAR is not installed.
 pub fn compress_rar(
     sources: &[PathBuf],
     dest: &Path,

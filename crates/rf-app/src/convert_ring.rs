@@ -3,7 +3,7 @@
 //! of the folder the files come from (where a drop would do nothing). A slice chosen (a click, or letting go of the drag on it)
 //! converts the files to it; the middle, or anywhere away from the ring, does nothing.
 //!
-//! The rows are the right-click menu's "Dönüştür" submenu (`ctx_menu::convert_rows`), so the ring and the menu always offer the same
+//! The rows are the right-click menu's "Convert" submenu (`ctx_menu::convert_rows`), so the ring and the menu always offer the same
 //! things and run the same work. This file is the ring's geometry (the slices, which one the pointer is on) and its look; `FolderView`
 //! decides when it opens and what a choice does.
 //!

@@ -207,7 +207,7 @@ pub fn main_is_running() -> bool {
 pub const START_ARG: &str = "--no-window";
 pub const START_MSG: &str = "\u{1}no-window";
 
-/// The dock's "Çıkış" (issue 410: "Add a dedicated Exit option to the right side of the Dock"): the main app ends as its own Exit
+/// The dock's "Exit" (issue 410: "Add a dedicated Exit option to the right side of the Dock"): the main app ends as its own Exit
 /// does (`background::quit_all`, which stops the dock too).
 pub const QUIT_MSG: &str = "\u{1}quit";
 

@@ -1,4 +1,4 @@
-//! A right click in the room between the islands, or between the Dock and the edge it stands at, opens the Dock's menu (setting "Adalar arasındaki boşlukta Dock menüsü",
+//! A right click in the room between the islands, or between the Dock and the edge it stands at, opens the Dock's menu (setting "Dock menu in the gap between islands",
 //! `dock_gap_menu`, off by default).
 //!
 //! The windows and the rectangles are `rf_win::dock::gaps`; here they are kept up to date and their right clicks are carried out:

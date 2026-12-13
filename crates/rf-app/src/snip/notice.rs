@@ -1,8 +1,8 @@
-//! The quiet notice after a snip, in the dock's style: a small panel above the bottom of the work area that says "Panoya kopyalandı"
-//! (or what else became of it) and offers "Kaydet", which writes the PNG to `Pictures\Screenshots`. It goes after six seconds unless
+//! The quiet notice after a snip, in the dock's style: a small panel above the bottom of the work area that says "Copied to the clipboard"
+//! (or what else became of it) and offers "Save", which writes the PNG to `Pictures\Screenshots`. It goes after six seconds unless
 //! the pointer is on it or a save is going on. It never takes the foreground, so the program the user was in keeps the keyboard.
 //!
-//! "Metni kopyala" reads the text of the picture with Windows' own OCR engine, on this PC, and puts it on the clipboard instead of the
+//! "Copy text" reads the text of the picture with Windows' own OCR engine, on this PC, and puts it on the clipboard instead of the
 //! picture (the text of an error box, a scanned page or a video's subtitle, without typing it again).
 
 use std::sync::Arc;
@@ -22,7 +22,7 @@ use crate::t;
 
 pub struct NoticeView {
     outcome: Outcome,
-    /// The PNG `Kaydet` writes (the bytes the clipboard got).
+    /// The PNG Save writes (the bytes the clipboard got).
     png: Option<Arc<Vec<u8>>>,
     hwnd: isize,
     dark: bool,
@@ -32,7 +32,7 @@ pub struct NoticeView {
     started: Instant,
     hovered: bool,
     saving: bool,
-    /// What became of `Metni kopyala`, once pressed.
+    /// What Copy text came to, once pressed.
     text: Option<TextRead>,
     _tasks: Vec<Task<()>>,
 }
@@ -48,7 +48,7 @@ fn headline_text(h: Headline) -> &'static str {
     }
 }
 
-/// The first line once `Metni kopyala` has an answer (while it reads, the line stays what it was).
+/// The first line once Copy text has an answer (while it reads, the line stays what it was).
 fn text_headline(t: &TextRead) -> Option<&'static str> {
     match t {
         TextRead::Reading => None,
@@ -58,7 +58,7 @@ fn text_headline(t: &TextRead) -> Option<&'static str> {
     }
 }
 
-/// The second line: what `Metni kopyala` is doing or found, else the file's name once it is saved, a failed save, or else the size of
+/// The second line: what Copy text is doing or found, else the file's name once it is saved, a failed save, or else the size of
 /// the picture.
 fn subtitle(o: &Outcome, saving: bool, text: Option<&TextRead>) -> String {
     if saving {
@@ -129,7 +129,7 @@ impl NoticeView {
         self.text == Some(TextRead::Reading)
     }
 
-    /// `Metni kopyala`: the picture's text is read on a thread of its own, then put on the clipboard.
+    /// `Copy text`: the picture's text is read on a thread of its own, then put on the clipboard.
     fn copy_text(&mut self, cx: &mut Context<Self>) {
         let Some(png) = self.png.clone() else { return };
         if self.reading() {
@@ -176,7 +176,7 @@ impl NoticeView {
         .detach();
     }
 
-    /// `Kaydet`: the PNG is written on a thread of its own.
+    /// Save: the PNG is written on a thread of its own.
     fn save(&mut self, cx: &mut Context<Self>) {
         let Some(png) = self.png.clone() else { return };
         if self.saving {

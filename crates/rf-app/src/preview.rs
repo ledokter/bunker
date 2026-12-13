@@ -644,7 +644,7 @@ impl Preview {
             let t = t.max(0.0) as u64;
             if t >= 3600 { format!("{}:{:02}:{:02}", t / 3600, t / 60 % 60, t % 60) } else { format!("{}:{:02}", t / 60, t % 60) }
         };
-        // before the first Play: the length from the file's properties ("Süre", 00:01:23)
+        // before the first Play: the length from the file's properties ("Duration", 00:01:23)
         let known_len = self
             .media
             .as_ref()
@@ -1326,8 +1326,8 @@ impl Preview {
     }
 }
 
-/// A size as the details say it: "2,4 MB (2.516.582 bayt)", the short form and the exact count of bytes. A size that is
-/// below one unit is its count of bytes already, and it is said once: "14 bayt", not "14 bayt (14 bayt)".
+/// A size as the details say it: "2.4 MB (2,516,582 bytes)", the short form and the exact count of bytes. A size that is
+/// below one unit is its count of bytes already, and it is said once: "14 B", not "14 B (14 bytes)".
 pub(crate) fn size_and_bytes(n: u64) -> String {
     let short = format::size(n);
     if short.starts_with(&format!("{n} ")) { short } else { format!("{short} ({} {})", group(n), t!("bytes")) }

@@ -1,6 +1,6 @@
 //! A dock on every monitor: the rules, with no window in them (and the one read of the display list they work on).
 //!
-//! The dock process used to have one of everything: the primary monitor, its three islands, its band. With "Dock'u her ekranda göster"
+//! The dock process used to have one of everything: the primary monitor, its three islands, its band. With "Show the dock on every monitor"
 //! on, every other monitor gets a dock of its own, and this file is what decides, without Windows in the way:
 //!
 //! * WHICH DOCKS THERE ARE ([`reconcile`]): one per monitor that is not the primary one, keyed by the monitor's DEVICE NAME
@@ -265,7 +265,7 @@ pub fn content(primary: bool, w: &Wants) -> Content {
 
 // ---------------------------------------------------------------- which apps where
 
-/// Setting "Uygulamalar hangi ekranda görünsün".
+/// Setting "Which monitor shows which apps".
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum AppsWhere {
     /// Every dock shows the pins and every running app.

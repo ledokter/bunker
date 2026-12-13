@@ -1,4 +1,4 @@
-//! Önizleme penceresi için Win32 yardımcıları (üstte tut, konum, görev çubuğu, çalışma alanı).
+//! Win32 helpers for the preview window (keep on top, position, taskbar, work area).
 
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MonitorFromWindow};
@@ -25,7 +25,7 @@ fn work_of(mon: windows::Win32::Graphics::Gdi::HMONITOR) -> [f32; 4] {
     [r.left as f32 / s, r.top as f32 / s, (r.right - r.left) as f32 / s, (r.bottom - r.top) as f32 / s]
 }
 
-/// İmlecin bulunduğu monitörün çalışma alanı, GPUI'nin mantıksal koordinatlarında (x, y, g, y).
+/// The work area of the monitor the cursor is on, in GPUI's logical coordinates (x, y, w, h).
 pub fn work_area_at_cursor() -> [f32; 4] {
     let mut pt = POINT::default();
     unsafe {
@@ -34,13 +34,13 @@ pub fn work_area_at_cursor() -> [f32; 4] {
     }
 }
 
-/// Pencerenin bulunduğu monitörün çalışma alanı (mantıksal).
+/// The work area of the monitor the window is on (logical).
 pub fn work_area_of(hwnd: isize) -> [f32; 4] {
     unsafe { work_of(MonitorFromWindow(h(hwnd), MONITOR_DEFAULTTONEAREST)) }
 }
 
-/// Başka bir sürecin (ör. DirectLook'tan çağrılan bunker) pencereyi öne alabilmesine izin verir;
-/// yoksa Windows ön plan kilidi yüzünden pencere yalnız görev çubuğunda yanıp söner.
+/// Lets another process (e.g. BUNKER called from DirectLook) bring the window to the front;
+/// else Windows' foreground lock leaves the window flashing in the taskbar only.
 pub fn allow_any_foreground() {
     use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
     unsafe {
@@ -66,7 +66,7 @@ pub fn raise_without_focus(hwnd: isize) {
     }
 }
 
-/// Pencereyi mantıksal dikdörtgene taşır (`scale`: pencerenin DPI ölçeği).
+/// Moves the window to a logical rectangle (`scale`: the window's DPI scale).
 pub fn set_rect(hwnd: isize, rect: [f32; 4], scale: f32) {
     let hwnd = h(hwnd);
     let p = |v: f32| (v * scale).round() as i32;
@@ -79,7 +79,7 @@ pub fn set_rect(hwnd: isize, rect: [f32; 4], scale: f32) {
 }
 
 thread_local! {
-    /// Görev çubuğunda görünmeyecek pencerelerin gizli sahibi (pencerenin iş parçacığında yaratılır).
+    /// The hidden owner of windows that are not to show in the taskbar (made on the window's thread).
     static OWNER: std::cell::Cell<isize> = const { std::cell::Cell::new(0) };
 }
 
@@ -111,8 +111,8 @@ fn hidden_owner() -> isize {
     })
 }
 
-/// Görev çubuğunda görünsün mü. Gizlemek için pencereye gizli bir sahip verilir (araç penceresi
-/// stili Windows'un küçük kapat düğmesini başlık çubuğunun altında belirginleştiriyor).
+/// Whether the window shows in the taskbar. To hide it, the window is given a hidden owner (the tool window
+/// style makes Windows' small close button stand out under the title bar).
 pub fn set_show_in_taskbar(hwnd: isize, show: bool) {
     unsafe {
         let ex = GetWindowLongPtrW(h(hwnd), GWL_EXSTYLE) & !(WS_EX_TOOLWINDOW.0 as isize);
@@ -130,7 +130,7 @@ pub fn set_show_in_taskbar(hwnd: isize, show: bool) {
     }
 }
 
-/// Bu adla çalışan bir süreç var mı (ör. "QuickLook.exe"; büyük/küçük harf duyarsız).
+/// Is there a process running under this name (e.g. "QuickLook.exe"; case-insensitive).
 pub fn process_running(exe: &str) -> bool {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};

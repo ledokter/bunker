@@ -1,5 +1,5 @@
-//! Deneme penceresi: `cargo run --release -p rf-player --example play_window -- <video> [--sound]`
-//! Videoyu küçük bir pencerede oynatır, bitince kapanır. Varsayılan sessizdir (NullSink).
+//! Trial window: `cargo run --release -p rf-player --example play_window -- <video> [--sound]`
+//! Plays the video in a small window and closes when it is over. Silent by default (NullSink).
 
 use std::time::Duration;
 
@@ -12,7 +12,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::w;
 
-/// Pencerenin kendi görüntüsünü (üstünde başka pencere olsa da) 24 bit BMP olarak kaydeder (deneme için).
+/// Saves the window's own picture (even with another window above it) as a 24-bit BMP (for the trial).
 fn shot(hwnd: HWND, path: &str) {
     use windows::Win32::Graphics::Gdi::*;
     use windows::Win32::Storage::Xps::{PRINT_WINDOW_FLAGS, PrintWindow};
@@ -25,7 +25,7 @@ fn shot(hwnd: HWND, path: &str) {
         let mem = CreateCompatibleDC(Some(screen));
         let bmp = CreateCompatibleBitmap(screen, w, h);
         let old = SelectObject(mem, bmp.into());
-        // PW_RENDERFULLCONTENT: DirectX içeriği de, pencere arkada kalsa bile.
+        // PW_RENDERFULLCONTENT: DirectX content too, even with the window behind.
         let _ = PrintWindow(hwnd, mem, PRINT_WINDOW_FLAGS(2));
         let mut bi = BITMAPINFO::default();
         bi.bmiHeader = BITMAPINFOHEADER { biSize: 40, biWidth: w, biHeight: h, biPlanes: 1, biBitCount: 24, ..Default::default() };

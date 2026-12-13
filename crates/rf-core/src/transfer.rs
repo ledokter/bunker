@@ -369,19 +369,19 @@ pub fn strip_fit(avail: f32, others: usize) -> StripFit {
 /// the strip also clips itself, so a wrong guess never makes it overlap its neighbours).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct BarContents {
-    /// "12 345 öğe".
+    /// "12 345 items".
     pub items: bool,
-    /// "3 öğe seçili · 12,3 MB".
+    /// "3 items selected · 12.3 MB".
     pub selected: bool,
     /// Total duration of selected media files (" · Total duration 1:24:15") beside the selection summary.
     pub duration: bool,
-    /// "Yükleniyor…" or a property being read.
+    /// "Loading…" or a property being read.
     pub busy: bool,
     /// The git controls (changes, sync, branch).
     pub git: bool,
     /// The "open in editor" button.
     pub ide: bool,
-    /// "Güncelleme hazır".
+    /// "Update ready".
     pub update: bool,
 }
 

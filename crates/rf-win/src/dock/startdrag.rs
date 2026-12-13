@@ -6,7 +6,7 @@
 //!   added to the dock's own pins; taken out of the panel anywhere else it becomes a real file drag of the app's Start-menu shortcut
 //!   (only an app that has one: a packaged app has no such file and cannot be dropped anywhere but on the dock).
 //! * an APP OF "TÜMÜ" (a row of the all-apps list): the same, without the grid.
-//! * a RECOMMENDED FILE (an entry of "Önerilenler"): a real file drag from the first moment the press has moved, so that it can be
+//! * a RECOMMENDED FILE (an entry of "Recommended"): a real file drag from the first moment the press has moved, so that it can be
 //!   dropped into any program, a folder window or the desktop. The target decides what a drop means; nothing here moves a file.
 //!
 //! A press that does not move more than the system's drag distance stays a click ([`moved_enough`]).
@@ -101,7 +101,7 @@ pub enum Item {
     Pinned,
     /// A row of the all-apps list.
     Listed,
-    /// An entry of "Önerilenler" (a file).
+    /// An entry of "Recommended" (a file).
     Recommended,
     /// A folder of the pinned grid (issue 88): it moves in the grid and goes nowhere else.
     Folder,
@@ -377,7 +377,7 @@ pub fn apply_tile_move(file_len: usize, tiles: &[Vec<usize>], from: usize, to: u
     out
 }
 
-/// A folder name not taken by any pin: "Klasör" ("Folder"), then "Klasör 2", "Klasör 3" ... (`base` is the word in the user's language).
+/// A folder name not taken by any pin: "Folder", then "Folder 2", "Folder 3" ... (`base` is the word in the user's language).
 pub fn fresh_folder_name(pins: &[Pin], base: &str) -> String {
     let taken = |n: &str| pins.iter().any(|p| p.folder.as_deref() == Some(n));
     if !taken(base) {

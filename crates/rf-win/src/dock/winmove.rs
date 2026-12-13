@@ -1,5 +1,5 @@
 //! A window of another program moved to a monitor, or brought inside its monitor's work area: two kinds of row in a dock icon's
-//! menu ("Monitörde aç: 1, 2, 3" for the monitors, and fit-to-screen).
+//! menu ("Open on monitor: 1, 2, 3" for the monitors, and fit-to-screen).
 //!
 //! WHICH NUMBER A MONITOR HAS: the number in its device name (`\\.\DISPLAY2` is 2), which is the number Windows' display settings
 //! show for it in the usual case. A name with no number takes its place in the list.

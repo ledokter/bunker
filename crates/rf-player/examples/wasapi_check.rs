@@ -1,5 +1,5 @@
-//! WASAPI çıkışını elle denemek: `cargo run --release -p rf-player --example wasapi_check -- <ses dosyası>`
-//! (sessiz bir dosyayla çalıştırın).
+//! Trying the WASAPI output by hand: `cargo run --release -p rf-player --example wasapi_check -- <audio file>`
+//! (run it with a silent file).
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args().nth(1).expect("files");

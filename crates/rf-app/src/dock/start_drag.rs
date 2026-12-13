@@ -2,7 +2,7 @@
 //! drag, where a point is, what may be dropped where, the order of the pins, the slide) are `rf_win::dock::startdrag`, pure and tested;
 //! this file is the part that reads the mouse and puts the result on the screen.
 //!
-//! * A press on a pinned tile, an app of "Tümü" or a recommended entry is remembered (`press`). If the pointer moves more than the
+//! * A press on a pinned tile, an app of "All" or a recommended entry is remembered (`press`). If the pointer moves more than the
 //!   system's drag distance the press becomes a drag; if it does not, nothing was done and the click starts the app as before.
 //! * THE MOUSE. GPUI holds the mouse for the window from the press on, so the moves and the release keep coming while the pointer is
 //!   outside the panel; they are heard with window-level listeners (`listeners`, the desktop's way), not element ones.

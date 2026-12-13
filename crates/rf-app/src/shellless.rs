@@ -1,7 +1,7 @@
 //! What the app says when something fails because the Windows shell (Explorer) is not running, or does not answer.
 //!
-//! Before this, the Start panel said "Başlatılamadı. Kaldırılmış ya da taşınmış olabilir." ("may have been uninstalled or moved") for
-//! EVERY failed start, including "Sınıf kaydedilmemiş (0x80040154)" from a shell that is not there: the user's trial without Explorer
+//! Before this, the Start panel said "Could not be started. It may have been uninstalled or moved." for
+//! EVERY failed start, including "Class not registered (0x80040154)" from a shell that is not there: the user's trial without Explorer
 //! was told the apps had been removed. And a file operation that needs the shell's engine showed the engine's raw English text. The
 //! texts here say what happened. The choice of text is pure ([`classify_start`], tested); the words are Turkish with an English pair.
 

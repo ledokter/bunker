@@ -1,4 +1,4 @@
-//! `BUNKER_LOOK_TRACE=1`: gösterimden itibaren geçen süreyi stderr'e yazar (her olay bir kez).
+//! `BUNKER_LOOK_TRACE=1`: writes the time since the showing to stderr (each event once).
 
 use std::sync::Mutex;
 use std::time::Instant;
@@ -10,14 +10,14 @@ fn on() -> bool {
     *ON.get_or_init(|| std::env::var_os("BUNKER_LOOK_TRACE").is_some())
 }
 
-/// Yeni gösterim başladı.
+/// A new showing started.
 pub fn start() {
     if on() {
         *STATE.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), Vec::new()));
     }
 }
 
-/// Olay (bu gösterimde ilk kez görüldüyse yazılır).
+/// An event (written the first time it is seen in this showing).
 pub fn mark(what: &'static str) {
     if !on() {
         return;

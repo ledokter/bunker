@@ -17,7 +17,7 @@
 //!   so there is no step "to the field" to route: the arrows never leave the list, Left, Right, Home and End stay the field's.
 //!   [`results_step`] is `startlist::step_results` under the name the rule has.
 //! * TAB ([`tab_stop`]). Tab visits the stops in the order they are on the screen: with the field at the bottom the header's gear and
-//!   power button come first, then "Tümü" or "Geri" in the content, then the field; with the field on top, as it was: the field, "Tümü",
+//!   power button come first, then "All" or "Back" in the content, then the field; with the field on top, as it was: the field, "All",
 //!   the gear, the power button.
 
 use super::startlist::{self, Cursor, Move};

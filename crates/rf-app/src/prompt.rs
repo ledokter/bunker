@@ -153,7 +153,7 @@ pub fn notice(title: impl Into<SharedString>, message: String, window: &mut Wind
     show(title, Some(message), None, vec![Button::new(crate::t!("OK"), Kind::Primary, |_, _, _| Ok(()))], window, cx)
 }
 
-/// A yes/no question. The receiver gets `true` for "Evet" and `false` for "Hayır"; Escape, or a dialog put away some other way,
+/// A yes/no question. The receiver gets `true` for "Yes" and `false` for "No"; Escape, or a dialog put away some other way,
 /// drops the sender with the dialog, which a waiting side reads as "no" too (`rx.await.unwrap_or(false)`).
 ///
 /// For questions that were Windows message boxes shown from the shell thread: those belonged to that thread's hidden window, so

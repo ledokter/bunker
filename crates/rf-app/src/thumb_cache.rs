@@ -15,7 +15,7 @@
 //!
 //! WHAT IT IS NOT: Windows' own thumbnail cache (the shell's database files in the user's Explorer folder) is
 //! asked for pictures through the shell like any program does; its database files are never opened,
-//! measured, emptied or deleted here. "Önbelleği temizle" empties the memory caches and our own
+//! measured, emptied or deleted here. "Clear cache" empties the memory caches and our own
 //! thumbnail files; it touches nothing of Windows'.
 //!
 //! The memory limit is a setting (`thumb_cache_mb`, absent from the settings file while it is the default

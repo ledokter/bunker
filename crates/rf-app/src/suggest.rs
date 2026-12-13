@@ -1,8 +1,8 @@
-//! Suggestions (the user, 2026-12-07: the app should suggest what helps people most, "can sıkmadan", without being a nuisance):
+//! Suggestions (the user, 2026-12-07: the app should suggest what helps people most, "without being a nuisance"):
 //! Quick setup on Home, and one tip at a time in a strip at the window's foot.
 //!
 //! Nothing is turned on without a click. A tip comes once: answered either way, it does not come back. At most one a day, never
-//! while a copy runs, never beside the star or coffee strip, none at all with "Önerileri gösterme" (Settings › Genel).
+//! while a copy runs, never beside the star or coffee strip, none at all with "Don't show suggestions" (Settings › General).
 
 use crate::settings::Settings;
 
@@ -110,7 +110,7 @@ pub fn note_wanted(t: Tip, s: &mut Settings) {
     }
 }
 
-/// A tip was answered (turned on, or "Hayır"): it does not come back, and the next waits a day.
+/// A tip was answered (turned on, or "No"): it does not come back, and the next waits a day.
 pub fn answered(t: Tip, s: &mut Settings, now_ms: i64) {
     s.tips_waiting.retain(|w| w != t.key());
     if !s.tips_done.iter().any(|d| d == t.key()) {

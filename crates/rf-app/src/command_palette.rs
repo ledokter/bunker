@@ -227,7 +227,7 @@ pub(crate) fn score(label: &str, q: &str) -> Option<i32> {
     if let Some(i) = l.find(q) {
         return Some(100 - i as i32);
     }
-    // subsequence match ("ykl" → "yeni klasör")
+    // subsequence match ("ykl" → "new folder")
     let mut it = l.chars();
     let mut gaps = 0;
     for qc in q.chars() {

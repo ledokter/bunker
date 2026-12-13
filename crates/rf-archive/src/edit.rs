@@ -191,8 +191,8 @@ fn existing_names(archive: &Path, opts: &Options) -> Result<(HashSet<String>, Ve
 }
 
 /// Renames the file or folder `from` (`/` separated inner path) to `to_name` (new last
-/// component only). A folder rename moves every entry below it. Errors: "Geçersiz ad",
-/// "Öğe bulunamadı", "Bu adda bir öğe zaten var" (case-insensitive; a case-only change of the
+/// component only). A folder rename moves every entry below it. Errors: "Invalid name",
+/// "Item not found", "An item with this name already exists" (case-insensitive; a case-only change of the
 /// same item is allowed). `EditStats::renamed` counts the renamed entries. Same formats and
 /// encryption behaviour as [`add`] / [`delete`].
 pub fn rename(
@@ -235,8 +235,8 @@ pub fn rename(
     Ok(EditStats { renamed: info.mapped, archive_bytes: info.archive_bytes, ..Default::default() })
 }
 
-/// Adds an empty folder entry `inner_dir/name/`. Errors: "Geçersiz ad", "Bu adda bir öğe zaten
-/// var" (case-insensitive). `EditStats::added_dirs` is 1 on success. Missing parent folders in
+/// Adds an empty folder entry `inner_dir/name/`. Errors: "Invalid name", "An item with this name already
+/// exists" (case-insensitive). `EditStats::added_dirs` is 1 on success. Missing parent folders in
 /// `inner_dir` are only implied (no extra entries are written).
 pub fn create_dir(
     archive: &Path,

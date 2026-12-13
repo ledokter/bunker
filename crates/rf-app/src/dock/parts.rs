@@ -10,10 +10,10 @@
 //! settings file under the names they always had (`shell_desktop_cover`, `shell_hide_taskbar`, `shell_win_key`, `shell_own_switcher`,
 //! `shell_tray_host`) as TROUBLESHOOTING OVERRIDES: the Dock page shows no switch for them. Their default is true.
 //!
-//! THE ONE EXCEPTION, since 2026-11-15: the desktop. Its own value has a switch on the Masaüstü page ("Windows'un kendi masaüstünü
-//! kullan"), because Windows' desktop under the dock is a thing people want on purpose (another program arranges their desktop,
+//! THE ONE EXCEPTION, since 2026-11-15: the desktop. Its own value has a switch on the Desktop page ("Use Windows' own
+//! desktop"), because Windows' desktop under the dock is a thing people want on purpose (another program arranges their desktop,
 //! issue 26) and the dock works with it. A desktop that is off is therefore not reported as "held off": with nothing else held,
-//! the Dock page shows no line and no "Hepsini aç" (which, where it is shown, turns everything on, the desktop too).
+//! the Dock page shows no line and no "Turn all on" (which, where it is shown, turns everything on, the desktop too).
 //!
 //! FILES FROM BEFORE. The old default was false, but a file only holds `= false` when it was written whole (the first run, or a build
 //! from before the settings were saved key by key); a file that existed earlier and was saved since holds `dock_enabled = true` and no
@@ -102,7 +102,7 @@ impl Part {
         }
     }
 
-    /// What the part is called in a sentence ("... holds off: Windows tuşu, Alt+Tab").
+    /// What the part is called in a sentence ("... holds off: the Windows key, Alt+Tab").
     pub fn label(self) -> &'static str {
         match self {
             Part::Desktop => t!("desktop"),
@@ -145,7 +145,7 @@ pub fn held_off(s: &Settings) -> Vec<Part> {
     Part::ALL.into_iter().filter(|p| !p.own_value(s)).collect()
 }
 
-/// "Hepsini aç": every override cleared, so every part follows the switch (the desktop too: the button is shown for a file that
+/// "Turn all on": every override cleared, so every part follows the switch (the desktop too: the button is shown for a file that
 /// holds parts off from before the one switch, and one press has to give the whole dock).
 pub fn clear_overrides(s: &mut Settings) {
     for p in Part::ALL {
@@ -171,8 +171,8 @@ pub fn switch_title() -> &'static str {
     t!("Use the BUNKER Dock")
 }
 
-/// What the one switch does, one short line each (the Settings search reads it, so the old names are in it: masaüstü, görev çubuğu,
-/// tepsi, Windows tuşu, Alt+Tab).
+/// What the one switch does, one short line each (the Settings search reads it, so the old names are in it: desktop, taskbar,
+/// tray, the Windows key, Alt+Tab).
 pub fn switch_description() -> &'static str {
     t!("Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open BUNKER's Start and switcher, not Windows'.")
 }
@@ -434,7 +434,7 @@ mod tests {
         assert_eq!(held_off(&s), Part::ALL.to_vec());
         in_english(|| {
             let line = held_off_line(&s).expect("the page says so");
-            // (the desktop is not named: it has its own switch on the Masaüstü page, and "Hepsini aç" turns it on with the rest)
+            // (the desktop is not named: it has its own switch on the Desktop page, and "Turn all on" turns it on with the rest)
             for p in Part::ALL.into_iter().filter(|p| *p != Part::Desktop) {
                 assert!(line.contains(p.label()), "{line} lacks {p:?}");
             }

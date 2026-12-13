@@ -1,7 +1,7 @@
-//! Settings -> Dosya türleri: the user's own programs for kinds of files (`rf_core::openrules`). A list per group of extensions; its
+//! Settings -> File types: the user's own programs for kinds of files (`rf_core::openrules`). A list per group of extensions; its
 //! first program opens such a file on a double click, all of them stand first under "Open with". Everything is changed in place:
 //! the extensions are asked for in a small dialog, a program is chosen in a file dialog or typed as a path, and the order is changed
-//! with the arrows. Only bunker follows the lists; Windows' own defaults are not touched.
+//! with the arrows. Only BUNKER follows the lists; Windows' own defaults are not touched.
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};

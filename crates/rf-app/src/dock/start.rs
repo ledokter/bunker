@@ -5,19 +5,19 @@
 //! * Top: a search field (a pill) with the keyboard in it. Typing is the search from either page. (While the left island's glass has
 //!   grown into the panel the field stands in the island's row at the bottom of the glass, exactly where the island's own field is, and
 //!   the top holds a header with the account, the gear and the power button instead: `start_row.rs`, `grow_head.rs`.)
-//! * Two pages, and the panel always opens on the first. HOME: "Sabitlenenler" (the user's pinned apps, six columns of tiles, three
-//!   rows, more of them on pages with dots at the grid's right edge; right click any app to pin or unpin it) with a "Tümü" button, and
-//!   "Önerilenler" (the documents opened most recently, two columns; the setting `dock_start_recommended`). ALL APPS ("Tümü" opens it,
-//!   "Geri" and Escape and Backspace on an empty search lead back): "Tüm uygulamalar", every installed app in the alphabet of the
+//! * Two pages, and the panel always opens on the first. HOME: "Pinned" (the user's pinned apps, six columns of tiles, three
+//!   rows, more of them on pages with dots at the grid's right edge; right click any app to pin or unpin it) with an "All" button, and
+//!   "Recommended" (the documents opened most recently, two columns; the setting `dock_start_recommended`). ALL APPS ("All" opens it,
+//!   "Back" and Escape and Backspace on an empty search lead back): "All apps", every installed app in the alphabet of the
 //!   user's language with letter headers, in the app's virtual list: only the rows in view are built and only they ask for an icon.
 //! * With a query: the result list of the quick search (`quick_search::search_local`, and the files the running bunker answers
 //!   over a pipe: `search_pipe`). Local rows appear within a frame of the keystroke; the files arrive after them without moving the row
 //!   the user is on (`search.rs`).
-//! * Bottom: the user's account picture and name, the gear (Windows' Settings) and the power button (Kilitle, Uyku, Oturumu kapat,
-//!   Yeniden başlat, Bilgisayarı kapat; the last two ask "Emin misiniz?" first, in the panel). (In the grown panel they are the header.)
+//! * Bottom: the user's account picture and name, the gear (Windows' Settings) and the power button (Lock, Sleep, Sign out,
+//!   Restart, Shut down; the last two ask "Are you sure?" first, in the panel). (In the grown panel they are the header.)
 //!
 //! Keyboard: typing goes to the field wherever the pointer was last clicked; the arrows move through the grid, the recommended entries
-//! and the list (or the results), Page Up and Page Down turn the grid's pages, Tab goes field, Tümü (Geri), gear, power; Enter starts
+//! and the list (or the results), Page Up and Page Down turn the grid's pages, Tab goes field, All (Back), gear, power; Enter starts
 //! the one under the cursor, Ctrl+Enter shows it in its folder in bunker, Escape steps back (query, all apps, then the panel).
 //! With the field in the island's row under the content the way to the content is Up and the way back Down, and Tab follows the order on
 //! the screen (`rf_win::dock::startkeys`). The result list reads top down with the best match first, selected and marked "Enter".
@@ -70,7 +70,7 @@ const RESULTS_TOP: f32 = page::TOP_PAD + page::SEARCH_H + page::SECTION_GAP;
 const OUTCOME_WAIT: Duration = Duration::from_millis(300);
 /// How long clicks and Enter are ignored after a click removed a menu or answered the question.
 const QUIET: Duration = Duration::from_millis(350);
-/// A row of "Tüm uygulamalar" and a letter header have the same height (the virtual list needs equal rows).
+/// A row of "All apps" and a letter header have the same height (the virtual list needs equal rows).
 const ROW_H: f32 = 40.0;
 const RESULT_H: f32 = 46.0;
 const MENU_W: f32 = 236.0;
@@ -178,7 +178,7 @@ pub struct StartView {
     /// The account picture (None: the initial is drawn), the size it was last asked for in device px, and whether a read is running.
     avatar: Option<Arc<RenderImage>>,
     avatar_px: u32,
-    /// "Önerilenler": the entries with their second lines, whether the section is switched on (read from the settings at each opening)
+    /// "Recommended": the entries with their second lines, whether the section is switched on (read from the settings at each opening)
     /// and whether this opening's reading has come.
     recs: Vec<home::RecEntry>,
     recs_wanted: bool,
@@ -202,7 +202,7 @@ pub struct StartView {
     grid_page: usize,
     layout: page::HomeLayout,
     wheel: page::WheelPager,
-    /// Whether the last frame drew the "Tümü" / "Geri" button (Tab only stops on what is drawn).
+    /// Whether the last frame drew the "All" / "Back" button (Tab only stops on what is drawn).
     page_button_drawn: bool,
     list_scroll: UniformListScrollHandle,
     results_scroll: ScrollHandle,
@@ -217,12 +217,12 @@ pub struct StartView {
     /// The Start button's own menu (a right click on the logo: `sys_menu.rs`) is open, and the row the keyboard is on.
     sys_menu: bool,
     sys_hi: usize,
-    /// When the "Emin misiniz?" question appeared (an "Evet" in the first moments is not an answer: `power::yes_counts`).
+    /// When the "Are you sure?" question appeared (a "Yes" in the first moments is not an answer: `power::yes_counts`).
     power_since: Option<Instant>,
-    /// The keyboard is on "Evet" (it starts on "Hayır").
+    /// The keyboard is on "Yes" (it starts on "No").
     confirm_yes: bool,
     _grace: Option<Task<()>>,
-    /// Keyboard stops (Tab goes field, "Tümü" or "Geri", the gear, power).
+    /// Keyboard stops (Tab goes field, "All" or "Back", the gear, power).
     page_focus: FocusHandle,
     settings_focus: FocusHandle,
     power_focus: FocusHandle,
@@ -1052,7 +1052,7 @@ impl StartView {
         self.open_menu_with(app, at, false, cx);
     }
 
-    /// The menu of an app in the open folder: it has "Klasörden çıkar".
+    /// The menu of an app in the open folder: it has "Take out of the folder".
     fn open_menu_in_folder(&mut self, app: AppEntry, at: Point<Pixels>, cx: &mut Context<Self>) {
         self.open_menu_with(app, at, true, cx);
     }
@@ -1331,7 +1331,7 @@ impl StartView {
 
     // ------------------------------------------------------------------ keys
 
-    /// Tab: the field, then the page button ("Tümü" or "Geri"), then the gear, then the power button; with the field in the island's row
+    /// Tab: the field, then the page button ("All" or "Back"), then the gear, then the power button; with the field in the island's row
     /// under the content: the gear, the power button, the page button, the field (the order on the screen).
     fn tab(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         use page::TabStop;
@@ -1396,7 +1396,7 @@ impl StartView {
                         self.choose_power(action, cx);
                     }
                 }
-                // the question: the keyboard starts on "Hayır"; Enter answers what it is on
+                // the question: the keyboard starts on "No"; Enter answers what it is on
                 (PowerMenu::Confirming(_), "left" | "right" | "tab") => {
                     self.confirm_yes = !self.confirm_yes;
                     cx.stop_propagation();
@@ -1572,7 +1572,7 @@ impl StartView {
         startlist::last_visible_app(&self.rows, -f32::from(state.base_handle.offset().y), f32::from(viewport), ROW_H)
     }
 
-    /// Shows a page ("Tümü", "Geri", Escape, Backspace). The keyboard goes to the field; the all-apps list starts at its top.
+    /// Shows a page ("All", "Back", Escape, Backspace). The keyboard goes to the field; the all-apps list starts at its top.
     fn set_page(&mut self, to: Page, window: &mut Window, cx: &mut Context<Self>) {
         if !self.live() {
             return;
@@ -1659,7 +1659,7 @@ impl Render for StartView {
         }
         let (pal, _) = super::host::frame_palette(&self.island, window);
         let dark = pal.mix < 0.5;
-        // The island's glass is growing into this panel (the setting "Paneller adalardan büyüyerek açılsın"): the motion decides what is seen
+        // The island's glass is growing into this panel (the setting "Panels grow out of the islands"): the motion decides what is seen
         // (the glass's shape, the content's opacity, the field's place) and the panel's own 120 ms easing stays out of it.
         let grown = super::grow_host::view_frame(PanelId::START, cx);
         // (whether the plain fill is whole: while the glass grows, the engine's own report at this frame decides, not this view's watch,
@@ -2053,8 +2053,8 @@ impl StartView {
             PowerMenu::Closed => {}
             PowerMenu::Confirming(action) => {
                 // The question is in the middle of the panel, not where the menu's rows were: it appears under the pointer that chose
-                // "Yeniden başlat" or "Bilgisayarı kapat", and a second click of a double click must not land on its "Evet".
-                // (And "Evet" does not count for the first moments in any case: `power::yes_counts`.)
+                // "Restart" or "Shut down", and a second click of a double click must not land on its "Yes".
+                // (And "Yes" does not count for the first moments in any case: `power::yes_counts`.)
                 let counts = self.yes_counts();
                 let yes_on = self.confirm_yes;
                 let field = pal.field_fill().hsla();

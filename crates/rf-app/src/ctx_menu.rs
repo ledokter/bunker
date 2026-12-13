@@ -673,7 +673,7 @@ impl FolderView {
             use crate::status_center::ExtractTo;
             let list = items.to_vec();
             let sub_items = extract_menu(items);
-            // a click on "Çıkar" itself extracts at once, as a click on "Sıkıştır" compresses (Settings › Files and folders)
+            // a click on "Extract" itself extracts at once, as a click on "Compress" compresses (Settings › Files and folders)
             use crate::settings::QuickExtract as X;
             let quick = match cx.global::<crate::settings::Settings>().quick_extract {
                 X::Menu => None,
@@ -763,9 +763,9 @@ impl FolderView {
         Menu { quick, items: v }
     }
 
-    /// The rows of "Klasöre taşı": a new folder for the selection (made, filled and then named in the list, as "Seçimle klasör
-    /// oluştur" does), then the folders the list shows here. From the loaded listing, so opening the menu reads nothing from the
-    /// disk; the move itself goes through the Status Center (progress, the same-name question, Undo).
+    /// The rows of "Move to folder": a new folder for the selection (made, filled and then named in the list, as "New folder with
+    /// selection" does), then the folders the list shows here. From the loaded listing, so opening the menu reads nothing from
+    /// the disk; the move itself goes through the Status Center (progress, the same-name question, Undo).
     fn move_to_items(&self, me: &Me, dir: &std::path::Path, items: &[PathBuf]) -> Vec<Item> {
         let sel = items.to_vec();
         let mut v = vec![Item::action(t!("New folder"), icon(L::FolderPlus), act(me, move |v, _, cx| v.folder_with_selection(sel.clone(), cx)))];
@@ -883,7 +883,7 @@ impl FolderView {
     }
 }
 
-/// "Geri al: Silme", or plain "Geri al" when there is nothing to undo.
+/// "Undo: Delete", or plain "Undo" when there is nothing to undo.
 /// Moves the rows added since `from` up to row `to`, and `to` past them.
 ///
 /// WHY (issue 310): the commands of the file's own type (Install, Mount, Extract, Run as administrator) are what a right click on
@@ -1039,9 +1039,9 @@ pub enum BarMenu {
     More,
     /// Layout + view toggles; the flags are workspace state shown as check marks.
     View { dual: bool, shelf: bool },
-    /// The optional Compress button: the "Sıkıştır" submenu for the selection (discussion 677).
+    /// The optional Compress button: the "Compress" submenu for the selection (discussion 677).
     Compress,
-    /// The optional Extract button: the "Çıkar" submenu for the selected archives (discussion 677).
+    /// The optional Extract button: the "Extract" submenu for the selected archives (discussion 677).
     Extract,
 }
 
@@ -1254,13 +1254,13 @@ fn new_menu_order(labels: &[&str], text_label: &str) -> Vec<Option<usize>> {
     order
 }
 
-/// The most folders "Klasöre taşı" lists. A folder with thousands of folders in it (a node_modules) made a menu that took long to
-/// open and was no way to find one anyway; the list is in name order, so the ones left out are at its end.
+/// The most folders "Move to folder" lists. A folder with thousands of folders in it (a node_modules) made a menu that took long
+/// to open and was no way to find one anyway; the list is in name order, so the ones left out are at its end.
 const MOVE_TO_MAX: usize = 300;
 
-/// The folders "Klasöre taşı" offers: `shown` are the names of the folders the list shows, and the selected items are left out (a
-/// folder cannot be moved into itself; Windows' names ignore case). In name order, as the New menu sorts (numbers by their value,
-/// case ignored), at most [`MOVE_TO_MAX`].
+/// The folders "Move to folder" offers: `shown` are the names of the folders the list shows, and the selected
+/// items are left out (a folder cannot be moved into itself; Windows' names ignore case). In name order, as the New menu
+/// sorts (numbers by their value, case ignored), at most [`MOVE_TO_MAX`].
 fn move_targets<'a>(shown: impl Iterator<Item = &'a str>, selected: &[PathBuf]) -> Vec<String> {
     let picked: std::collections::HashSet<String> = selected.iter().filter_map(|p| p.file_name()).map(|n| n.to_string_lossy().to_lowercase()).collect();
     let mut names: Vec<(String, &str)> = shown.map(|n| (n.to_lowercase(), n)).filter(|(low, _)| !picked.contains(low)).collect();
@@ -1268,8 +1268,8 @@ fn move_targets<'a>(shown: impl Iterator<Item = &'a str>, selected: &[PathBuf]) 
     names.into_iter().take(MOVE_TO_MAX).map(|(_, n)| n.to_string()).collect()
 }
 
-/// "Seç": select all, select none, invert (the same commands as the toolbar's "..." menu); `has_selection` enables "Hiçbirini seçme".
-/// In a compared pane (`compared`, Shift+F2) also "Farklı olanları seç".
+/// "Select": select all, select none, invert (the same commands as the toolbar's "..." menu); `has_selection` enables "Select none".
+/// In a compared pane (`compared`, Shift+F2) also "Select what's different".
 fn select_items(me: &Me, has_selection: bool, compared: bool, cx: &App) -> Vec<Item> {
     let mut v = vec![
         Item::action(t!("Select all"), icon(L::SquareCheck), act(me, |v, _, cx| v.select_all_items(cx))).hint(crate::keymap_editor::menu_keys("Ctrl+A", cx)),
@@ -1319,7 +1319,7 @@ fn archive_stem(items: &[PathBuf]) -> Option<(PathBuf, String)> {
     Some((dir, stem))
 }
 
-/// The "Dönüştür" submenu's rows for `items`, or None when the converter has nothing for them. One kind of file at a time, in this
+/// The "Convert" submenu's rows for `items`, or None when the converter has nothing for them. One kind of file at a time, in this
 /// order: pictures (and one PDF of them), archives, text and documents, PDF pages, tables, audio, video. The right-click menu and
 /// the convert ring (`convert_ring`) both take their rows from here.
 pub(crate) fn convert_rows(items: &[PathBuf]) -> Option<Vec<Item>> {
@@ -1398,7 +1398,7 @@ fn audio_convert_targets(items: &[PathBuf]) -> Vec<rf_convert::AudioFormat> {
     rf_convert::audio_targets(exts.iter().map(String::as_str))
 }
 
-/// The "Dönüştür" submenu of audio files: one row a target format; Shift+click asks for the bitrate, rate, channels and the rest first.
+/// The "Convert" submenu of audio files: one row a target format; Shift+click asks for the bitrate, rate, channels and the rest first.
 fn audio_convert_menu(items: &[PathBuf], targets: &[rf_convert::AudioFormat]) -> Vec<Item> {
     let mut rows: Vec<Item> = targets
         .iter()
@@ -1470,7 +1470,7 @@ mod audio_convert_tests {
     }
 }
 
-/// Shift+click on a target of "Dönüştür" for audio: the bitrate, sample rate, channels, bit depth and tags, then the conversion.
+/// Shift+click on a target of "Convert" for audio: the bitrate, sample rate, channels, bit depth and tags, then the conversion.
 fn audio_options_dialog(items: Vec<PathBuf>, format: rf_convert::AudioFormat, window: &mut Window, cx: &mut App) {
     use crate::prompt::{Button, Choice, Kind};
     let cell = || std::rc::Rc::new(std::cell::Cell::new(0usize));
@@ -1578,7 +1578,7 @@ fn table_convert_targets(items: &[PathBuf]) -> Vec<rf_convert::TableFormat> {
     rf_convert::table_targets(exts.iter().map(String::as_str))
 }
 
-/// The "Dönüştür" submenu of tables: one row a target format. A click converts every selected file beside itself; with Shift held
+/// The "Convert" submenu of tables: one row a target format. A click converts every selected file beside itself; with Shift held
 /// the formats that have a choice (CSV's separator, JSON's layout) ask first. The last row says so.
 fn table_convert_menu(items: &[PathBuf], targets: &[rf_convert::TableFormat]) -> Vec<Item> {
     use rf_convert::TableFormat as F;
@@ -1601,7 +1601,7 @@ fn table_convert_menu(items: &[PathBuf], targets: &[rf_convert::TableFormat]) ->
     rows
 }
 
-/// Shift+click on CSV or JSON in a table's "Dönüştür": the separator or the layout, then the conversion.
+/// Shift+click on CSV or JSON in a table's "Convert": the separator or the layout, then the conversion.
 fn table_options_dialog(items: Vec<PathBuf>, format: rf_convert::TableFormat, window: &mut Window, cx: &mut App) {
     use crate::prompt::{Button, Choice, Kind};
     let pick = std::rc::Rc::new(std::cell::Cell::new(0usize));
@@ -1658,7 +1658,7 @@ fn archive_convert_menu(items: &[PathBuf], targets: &[rf_archive::Format]) -> Ve
         .collect()
 }
 
-/// The "Dönüştür" submenu: one row a target format. A click converts every selected picture, next to its original, as the
+/// The "Convert" submenu: one row a target format. A click converts every selected picture, next to its original, as the
 /// options last chosen say; a click with Shift held asks for the options first (quality, size). The last row says so.
 fn convert_menu(items: &[PathBuf], targets: &[rf_convert::PictureFormat]) -> Vec<Item> {
     let mut rows: Vec<Item> = targets
@@ -1737,7 +1737,7 @@ mod convert_tests {
     }
 }
 
-/// Shift+click on a target of "Dönüştür": the quality (for a format that has one) and the longest side, then the conversion.
+/// Shift+click on a target of "Convert": the quality (for a format that has one) and the longest side, then the conversion.
 fn convert_options_dialog(items: Vec<PathBuf>, format: rf_convert::PictureFormat, window: &mut Window, cx: &mut App) {
     use crate::prompt::{Button, Choice, Kind};
     let quality = std::rc::Rc::new(std::cell::Cell::new(3usize));
@@ -1786,7 +1786,7 @@ fn convert_options_dialog(items: Vec<PathBuf>, format: rf_convert::PictureFormat
     crate::prompt::show_with_checks(title, Some(message), choices, vec![check], vec![go, cancel], reset, window, cx);
 }
 
-/// The "Sıkıştır" submenu for `items`: the archive dialog, then ZIP, 7z and (with WinRAR) RAR at once. Also the toolbar's Compress
+/// The "Compress" submenu for `items`: the archive dialog, then ZIP, 7z and (with WinRAR) RAR at once. Also the toolbar's Compress
 /// button's menu (discussion 677).
 fn compress_menu(items: &[PathBuf]) -> Vec<Item> {
     let zip_items = items.to_vec();
@@ -1811,8 +1811,8 @@ fn compress_menu(items: &[PathBuf]) -> Vec<Item> {
     .collect()
 }
 
-/// The "Çıkar" submenu for archives `items`: here, smartly, into a folder of its name, or to a folder chosen. Also the toolbar's
-/// Extract button's menu (discussion 677).
+/// The "Extract" submenu for archives `items`: here, smartly, into a folder of its name, or to a folder chosen. Also the
+/// toolbar's Extract button's menu (discussion 677).
 fn extract_menu(items: &[PathBuf]) -> Vec<Item> {
     use crate::status_center::ExtractTo;
     let list = items.to_vec();
@@ -1834,7 +1834,7 @@ fn extract_menu(items: &[PathBuf]) -> Vec<Item> {
     ]
 }
 
-/// What a click on "Sıkıştır" makes: `None` when it only opens the submenu (or RAR is chosen and WinRAR is gone).
+/// What a click on "Compress" makes: `None` when it only opens the submenu (or RAR is chosen and WinRAR is gone).
 fn quick_compress_format(q: crate::settings::QuickCompress) -> Option<Option<rf_archive::Format>> {
     use crate::settings::QuickCompress as Q;
     match q {
@@ -2059,7 +2059,7 @@ fn remember_more(kind: String, empty: bool) {
     MORE_EMPTY.lock().insert(kind, empty);
 }
 
-/// "<name> - Kısayol.lnk" next to each item (unique name), like Explorer's "Create shortcut".
+/// "<name> - Shortcut.lnk" next to each item (unique name), like Explorer's "Create shortcut".
 fn create_shortcuts(items: Vec<PathBuf>) {
     std::thread::spawn(move || {
         rf_win::shell::ensure_com();

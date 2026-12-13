@@ -1,4 +1,4 @@
-//! "Diğer sütunlar…": the chooser for Windows properties as Details columns. A searchable list with
+//! "More columns…": the chooser for Windows properties as Details columns. A searchable list with
 //! check marks; the common properties of pictures, music, videos and documents come first, then every
 //! other property the system knows, by its name in the UI language. A click on a row adds or removes
 //! the column at once (the settings hold the list; the folder views follow).

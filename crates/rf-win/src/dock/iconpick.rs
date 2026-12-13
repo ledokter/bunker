@@ -203,7 +203,7 @@ mod tests {
         assert_eq!(peak_px(1.25, MAX_PEAK), 86);
         assert_eq!(peak_px(1.5, MAX_PEAK), 103);
         assert_eq!(peak_px(2.0, MAX_PEAK), 137);
-        // the dock's size multiplies it: Küçük 0.85, Büyük 1.2, Çok büyük 1.4 (on a 150 % monitor the unit is the product)
+        // the dock's size multiplies it: Small 0.85, Large 1.2, Very large 1.4 (on a 150 % monitor the unit is the product)
         assert_eq!(peak_px(0.85, MAX_PEAK), 58);
         assert_eq!(peak_px(1.2, MAX_PEAK), 82);
         assert_eq!(peak_px(1.4 * 1.5, MAX_PEAK), 144);

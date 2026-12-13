@@ -3,7 +3,7 @@
 //! offers a web search. A typed calculation is answered first (`calc.rs`; Enter copies). Enter
 //! opens, Ctrl+Enter shows the item in its folder, Shift+Enter previews it with DirectLook, Esc
 //! closes. What is opened often comes first, and what was chosen
-//! for the same typed letters before comes first of all ("En iyi eşleşme": see `Picks`).
+//! for the same typed letters before comes first of all ("Best match": see `Picks`).
 //!
 //! The hotkey is registered by the running bunker (`rf_win::hotkey`); with "keep running in
 //! the background" on it works while no window is open.
@@ -434,7 +434,7 @@ pub(crate) fn remember(item: &Item) {
 // first letters and Photoshop by a word, and the one the user opens after typing "ph" is the answer. So every choice made with a
 // query in the box is kept under that query (folded, as the matching folds it), and at the next search:
 // * an item chosen for these letters is lifted in its own section (`pick_points`, up to 800: above a better match by name), and
-// * the item the picks speak for most becomes the first row, whatever its kind, under "En iyi eşleşme" (`merge_with`): Enter opens
+// * the item the picks speak for most becomes the first row, whatever its kind, under "Best match" (`merge_with`): Enter opens
 //   what was opened the last times.
 // A choice counts in full for the very letters it was made with, less for a shorter or a longer query that begins the same way
 // (typed "pho" then, "ph" now), and fades over months without use. A web search is never kept (as its use is not): what was typed
@@ -987,7 +987,7 @@ pub(crate) fn merge(query: &str, local: Vec<Item>, files: Vec<Item>) -> Vec<Item
 }
 
 /// [`merge`] for weights that are known ([`pick_weights`]). The item the picks speak for most (from [`BEST_MIN`] on; never the web
-/// search) leaves its section and becomes the first row, under "En iyi eşleşme".
+/// search) leaves its section and becomes the first row, under "Best match".
 pub(crate) fn merge_with(weights: &HashMap<String, f64>, local: Vec<Item>, files: Vec<Item>) -> Vec<Item> {
     let mut all = local;
     all.extend(files);
@@ -1535,7 +1535,7 @@ impl Render for QuickSearch {
             if last != Some(item.section) {
                 last = Some(item.section);
                 if item.section == Section::Recent {
-                    // "Temizle": the recent list and what was typed are forgotten (issue 1230)
+                    // "Clear list": the recent list and what was typed are forgotten (issue 1230)
                     list = list.child(
                         h_flex()
                             .px_2()

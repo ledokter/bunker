@@ -1,4 +1,4 @@
-//! Folder organizer (Settings -> Düzenleyici): rules that sort the files of a folder.
+//! Folder organizer (Settings -> File organizer): rules that sort the files of a folder.
 //!
 //! The pure engine is `rf_core::organize` (rules, plans, safety), the hands are
 //! `rf_win::organize` (scan, run, undo). This module is the glue and the screens:
@@ -7,7 +7,7 @@
 //! * `auto.rs`: the folder watchers of the rules that run by themselves (nothing exists
 //!   while no rule is automatic or the master switch is off);
 //! * `page.rs`: the Settings page; `editor.rs`: the rule editor; `preview.rs`: the preview of
-//!   a run ("Uygula" / "Vazgeç").
+//!   a run ("Apply" / "Discard").
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -299,7 +299,7 @@ pub fn rules_of_folder(file: &RulesFile, dir: &Path) -> Vec<Rule> {
     file.rules.iter().filter(|r| r.enabled && norm(&r.folder) == d).cloned().collect()
 }
 
-/// Does the folder have rules? (The folder background menu offers "Klasörü düzenle" if so.)
+/// Does the folder have rules? (The folder background menu offers "Organize folder" if so.)
 pub fn has_rules_for(dir: &Path, cx: &mut App) -> bool {
     !rules_of_folder(&state(cx).file, dir).is_empty()
 }
@@ -359,7 +359,7 @@ pub fn edit_rule(id: Option<u32>, start: Option<Rule>, window: &mut Window, cx: 
     open_layer(Layer::Editor(view), restore, window, cx);
 }
 
-/// "Klasörü düzenle": the plan for the folder's rules, in a preview.
+/// "Organize folder": the plan for the folder's rules, in a preview.
 pub fn organize_folder(dir: PathBuf, window: &mut Window, cx: &mut App) {
     ensure(cx);
     let rules = rules_of_folder(&cx.global::<Organizer>().file, &dir);
@@ -396,7 +396,7 @@ pub fn organize_folder(dir: PathBuf, window: &mut Window, cx: &mut App) {
     open_preview(title, rules, Source::Scan { root: dir, subfolders }, window, cx);
 }
 
-/// "Şimdi çalıştır" of one rule (even a switched-off one: the click is the user's word).
+/// "Run now" of one rule (even a switched-off one: the click is the user's word).
 pub fn run_rule_now(id: u32, window: &mut Window, cx: &mut App) {
     ensure(cx);
     let Some(mut rule) = cx.global::<Organizer>().file.rule(id).cloned() else { return };
@@ -411,7 +411,7 @@ fn open_preview(title: String, rules: Vec<Rule>, source: Source, window: &mut Wi
     open_layer(Layer::Preview(view), restore, window, cx);
 }
 
-/// "Klasörü düzenle" where there is no folder (This PC, the Recycle Bin, a search, a settings tab).
+/// "Organize folder" where there is no folder (This PC, the Recycle Bin, a search, a settings tab).
 pub fn not_a_folder(window: &mut Window, cx: &mut App) {
     crate::prompt::show(
         t!("This location is not a folder"),
@@ -439,7 +439,7 @@ pub struct RunSpec {
 }
 
 /// Runs the steps as a Status Center job. When it ends, the job's row says what happened
-/// ("12 dosya düzenlendi") and carries "Geri al"; the whole run is one entry of the undo journal.
+/// ("12 files organized") and carries "Undo"; the whole run is one entry of the undo journal.
 pub fn start_run(spec: RunSpec, cx: &mut App) {
     let RunSpec { steps, automatic, label, on_finished } = spec;
     if steps.is_empty() {
@@ -487,7 +487,7 @@ pub fn start_run(spec: RunSpec, cx: &mut App) {
     id_cell.set(id);
 }
 
-/// "12 dosya düzenlendi · 3 dosya atlandı · 40 dosya sonraki çalıştırmada"
+/// "12 files organized · 3 files skipped · 40 files left for the next run"
 fn result_title(rep: &rf_win::organize::Report) -> String {
     let n = rep.record.count();
     let mut parts = vec![plural(n, t!("1 file organized"), t!("{n} files organized"))];
@@ -550,7 +550,7 @@ fn finish(id: u64, rep: &rf_win::organize::Report, automatic: bool, cx: &mut App
     }
 }
 
-/// The skipped files of a run, one line per reason with the first names: "Başka bir uygulama kullanıyor: a.zip, b.zip +3".
+/// The skipped files of a run, one line per reason with the first names: "Another app is using it: a.zip, b.zip +3".
 pub fn skipped_lines(skipped: &[rf_win::organize::Skip]) -> Vec<String> {
     let mut groups: Vec<(rf_win::organize::Why, Vec<String>)> = Vec::new();
     for s in skipped {

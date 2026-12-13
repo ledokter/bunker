@@ -615,9 +615,9 @@ impl MiddleIsland {
     }
 
     /// A left button went down at `at` (the window's logical px), the `clicks`-th press in a row: the second of a double click on the
-    /// empty glass shows the desktop (again: brings the windows back), as the dock's own menu says beside "Masaüstünü göster" - the
-    /// gesture lived only in the right island's strip, so this row's "Çift tık" promised something the middle island never did
-    /// (issue 1835). The icons stand still either way, so the magnified row is unchanged.
+    /// empty glass shows the desktop (again: brings the windows back), as the dock's own menu says beside "Show desktop" - the
+    /// gesture lived only in the right island's strip, so this row's "Double click" promised something the middle island never
+    /// did (issue 1835). The icons stand still either way, so the magnified row is unchanged.
     fn pressed_at(&mut self, at: Point<Pixels>, clicks: usize, cx: &mut Context<Self>) {
         let at = if host::vertical(cx) { point(at.y, at.x) } else { at };
         let k = host::size_on(self.mon, cx);

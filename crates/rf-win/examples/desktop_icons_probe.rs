@@ -1,4 +1,4 @@
-//! Windowless, read-only probe of the desktop's system icons and of the app's own choice on top of Windows' (Settings -> Masaüstü).
+//! Windowless, read-only probe of the desktop's system icons and of the app's own choice on top of Windows' (Settings -> Desktop).
 //! Prints: what Windows' own settings say for each of the five icons (shown, and whether by a value or by the default); what each
 //! choice (follow / show / hide) makes of it; that the shell has a name for each of the five (its length only); whether the shell can list each as a folder (what
 //! decides if a double click opens it in our window); the Recycle Bin as a count and a yes/no; how many bin folders of this user the

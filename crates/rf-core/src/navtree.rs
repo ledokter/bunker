@@ -2019,7 +2019,7 @@ mod tests {
         let ali = id_of(&t, r"C:\Users\ali");
         t.toggle(ali, 1); // closed by hand
         let relist = t.toggle(ali, 2).into_iter().find(|r| r.path == Path::new(r"C:\Users\ali")).expect("the node is listed again, quietly");
-        // The listing had passed the place where "Yeni" is made before it was made; the watcher reports it and the tree shows it.
+        // The listing had passed the place where "New" is made before it was made; the watcher reports it and the tree shows it.
         assert!(t.apply_changes(Path::new(r"C:\Users\ali"), vec![Change { name: "New".into(), item: Some(item("New")) }]));
         assert!(labels(&t).iter().any(|(_, n)| n == "New"));
         // The answer comes without it. It must not leave the tree wrong: one more listing is asked for.

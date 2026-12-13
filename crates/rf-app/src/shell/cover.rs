@@ -280,7 +280,7 @@ impl WallpaperReader for SystemWallpaper {
 /// The settings file was (re)read, or the host started: brings cover mode in line with the dock switch and the part's own value
 /// (`dock::parts`).
 pub fn on_settings(cx: &mut App) {
-    // the choices for the system icons (Settings -> Masaüstü) are taken first, so that a desktop that starts now reads them; one that
+    // the choices for the system icons (Settings -> Desktop) are taken first, so that a desktop that starts now reads them; one that
     // is running reads its items again when they changed
     if cx.try_global::<Settings>().is_some_and(super::desktop::choices::update_from_settings)
         && let Some(items) = cx.try_global::<CoverHost>().and_then(|h| h.shared.as_ref()).map(|s| super::desktop::source::SharedItems(s.template.items.0.clone()))
@@ -506,7 +506,7 @@ fn start(cx: &mut App) {
     let mut args = super::desktop::args::parse(&[], env_dir.as_deref());
     args.writable = guard.is_none();
     let settings = cx.global::<Settings>();
-    // "Copy Windows' desktop layout" (Settings > Masaüstü): taken once, here, and cleared; the loader below imports again for it
+    // "Copy Windows' desktop layout" (Settings > Desktop): taken once, here, and cleared; the loader below imports again for it
     let copy_windows = settings.desktop_copy_windows;
     let visibility = Visibility { show_hidden: settings.show_hidden, show_system: settings.show_system_files, dot_hidden: false };
     let config_dir = crate::settings::app_dir();

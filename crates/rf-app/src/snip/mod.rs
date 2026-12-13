@@ -4,7 +4,7 @@
 //!
 //! HOW TO START IT
 //! * Win+Shift+S, through the key layer (`shell/keylayer.rs`), only while Explorer is not the shell;
-//! * the "Ekran alıntısı" button of the dock's control centre;
+//! * the "Screen snip" button of the dock's control centre;
 //! * `bunker.exe --snip`: a process of its own that does only this and ends when it is over ([`run_standalone`]); it does not
 //!   forward to a running bunker and needs neither the dock nor the key layer.
 //!
@@ -22,7 +22,7 @@
 //!
 //! NOTHING STAYS UP BY ITSELF. An overlay that is up is taken away when another program comes to the front (Alt+Tab, a call, a lock
 //! screen), when a monitor is plugged or unplugged, and after two minutes (`plan::SessionWatch`); a picture that has not come in ten
-//! seconds is given up. Every failure before the overlay stands ends in the notice "Alıntı alınamadı", never in silence. A second start
+//! seconds is given up. Every failure before the overlay stands ends in the notice "The snip could not be taken", never in silence. A second start
 //! while an overlay is up closes it and begins again.
 //!
 //! THE FILES
@@ -31,8 +31,8 @@
 //! | `plan.rs` | pure: where the toolbar and the notice go, what is dimmed, the notice's words and rules, the Escape edge |
 //! | `finish.rs` | the cut, the formats, the clipboard and the file, over a clipboard trait |
 //! | `overlay.rs` | the window of one monitor |
-//! | `toolbar.rs` | Bölge / Pencere / Tam ekran and the close button, on HyperGlass |
-//! | `notice.rs` | "Panoya kopyalandı" and Kaydet, in the dock's tone |
+//! | `toolbar.rs` | Region / Window / Full screen and the close button, on HyperGlass |
+//! | `notice.rs` | "Copied to the clipboard" and Save, in the dock's tone |
 
 mod finish;
 mod notice;
@@ -182,7 +182,7 @@ pub fn start(cx: &mut App) {
 }
 
 /// Something went wrong before the overlay could stand. The user pressed a key (or a button) and must hear that nothing came of it:
-/// the notice says "Alıntı alınamadı" on the monitor under the pointer. `monitors` may be empty (the capture did not get far enough to
+/// the notice says "The snip could not be taken" on the monitor under the pointer. `monitors` may be empty (the capture did not get far enough to
 /// know them); they are read then.
 fn fail(why: &str, monitors: &[Monitor], cx: &mut App) {
     log::warn!("snip: {why}");

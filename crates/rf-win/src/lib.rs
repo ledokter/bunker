@@ -47,7 +47,7 @@ pub mod engine_guard;
 pub mod fastcopy;
 pub mod fastdelete;
 pub mod fastrecycle;
-// secure deletion: overwrite then remove (the "Kalıcı olarak yok et…" of the menu, and the free-space wipe)
+// secure deletion: overwrite then remove (the "Shred permanently…" of the menu, and the free-space wipe)
 pub mod shred;
 pub mod fileops;
 pub mod foldersize;

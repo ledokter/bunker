@@ -15,9 +15,9 @@ pub struct LocalTime {
     pub second: u16,
 }
 
-/// The file's name: `<stem> YYYY-MM-DD HHmmss.png`, for 13 November 2026 at 02:15:30 and the stem "Ekran alıntısı":
-/// `Ekran alıntısı 2026-11-13 021530.png`. The stem is the word for a snip in the interface's language, which the app passes in:
-/// it used to be the Turkish word whatever the language, so an English interface saved "Ekran alıntısı ..." files.
+/// The file's name: `<stem> YYYY-MM-DD HHmmss.png`, for 13 November 2026 at 02:15:30 and the stem "Screen snip":
+/// `Screen snip 2026-11-13 021530.png`. The stem is the word for a snip in the interface's language, which the app passes in:
+/// it used to be the Turkish word whatever the language, so an English interface saved "Screen snip ..." files.
 pub fn file_name(stem: &str, t: &LocalTime) -> String {
     format!("{stem} {:04}-{:02}-{:02} {:02}{:02}{:02}.png", t.year, t.month, t.day, t.hour, t.minute, t.second)
 }

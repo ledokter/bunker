@@ -1,4 +1,4 @@
-//! Video conversions on the file manager's side: the right-click "Dönüştür" entries for videos, the Shift+click options, and the
+//! Video conversions on the file manager's side: the right-click "Convert" entries for videos, the Shift+click options, and the
 //! start of a helper process per file (`convert_video_helper`, which does the work with Windows' Media Foundation). One file after
 //! another (an encoder fills the PC by itself), progress by time inside the file, a stop kills the helper and removes the half file.
 //!
@@ -164,7 +164,7 @@ pub fn convert_all(
 }
 
 
-/// The targets of the "Dönüştür" menu for a selection; empty unless every item is a video (told by the names alone).
+/// The targets of the "Convert" menu for a selection; empty unless every item is a video (told by the names alone).
 pub fn targets(items: &[PathBuf]) -> Vec<VideoTarget> {
     let exts: Vec<String> = items.iter().map(|p| rf_convert::ext_of(p)).collect();
     // (asked only when a video is there: the question starts a thread the first time)
@@ -193,7 +193,7 @@ fn target_icon(target: VideoTarget) -> MenuIcon {
     })
 }
 
-/// The "Dönüştür" submenu of videos: one row a target. A click converts at the options a plain click uses; with Shift held the
+/// The "Convert" submenu of videos: one row a target. A click converts at the options a plain click uses; with Shift held the
 /// options are asked first.
 pub fn menu(items: &[PathBuf], targets: &[VideoTarget]) -> Vec<Item> {
     let mut rows: Vec<Item> = targets

@@ -1,10 +1,10 @@
-//! Settings > Eklentiler: the add-ons bunker can install (`addons.rs`), each with its version, licence and source, and Install,
-//! Update and Remove. The list is read when the page is first shown (and with "Yeniden dene" after a failure); an install runs on a
+//! Settings > Add-ons: the add-ons BUNKER can install (`addons.rs`), each with its version, licence and source, and Install,
+//! Update and Remove. The list is read when the page is first shown (and with "Try again" after a failure); an install runs on a
 //! thread of its own and says how far it is.
 //!
 //! UPDATES (the user, 2026-12-08: "addons'larda otomatik güncelleme, güncelleme denetleme"). The list is also read in the background,
 //! half a minute after the start and then every six hours ([`start_checks`]). A newer version of an installed add-on is shown in the
-//! status bar, where one click updates it; with "Eklentileri kendiliğinden güncelle" (off by default) it is installed by itself.
+//! status bar, where one click updates it; with "Update add-ons automatically" (off by default) it is installed by itself.
 
 use std::collections::HashMap;
 use std::sync::Arc;

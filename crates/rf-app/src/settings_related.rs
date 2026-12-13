@@ -1,7 +1,7 @@
-//! "İlgili ayarlar" at the end of a Settings sub-page: settings that live on another sub-page but that someone on this one may be
-//! looking for. WHY: the settings people did not find where they looked (Discord, 2026-12-06/07: "Kısayol oluştur" looked for among
-//! the copying settings while its switch was the context menu's; "Dock boyutu" wanted where "Yan adalar…" was switched on). A link
-//! opens the other sub-page with the setting's row marked, as a search result does.
+//! "Related settings" at the end of a Settings sub-page: settings that live on another sub-page but that someone on this one may
+//! be looking for. WHY: the settings people did not find where they looked (Discord, 2026-12-06/07: "Create shortcut" looked
+//! for among the copying settings while its switch was the context menu's; "Dock size" wanted where "Side islands as tall as the Dock" was
+//! switched on). A link opens the other sub-page with the setting's row marked, as a search result does.
 //!
 //! The titles are the Turkish source texts the settings are drawn with (`t!`), the key the search marks a row by.
 

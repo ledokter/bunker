@@ -1,6 +1,6 @@
-//! DirectLook programının girişi: ayrı süreç, kendi tek örnek borusu, kendi bildirim alanı simgesi.
-//! bunker'tan iletiler (`ipc::Msg`) ve isteğe bağlı sistem geneli klavye kancasıyla çalışır.
-//! bunker'ın `settings.toml`'undan yalnız dil ve temayı okur, hiç yazmaz.
+//! DirectLook's entry point: a process of its own, with its own single-instance pipe and its own tray icon.
+//! It works from messages from BUNKER (`ipc::Msg`) and, when asked for, a system-wide keyboard hook.
+//! From BUNKER's `settings.toml` it reads only the language and the theme, and writes nothing.
 
 use gpui_kit::*;
 
@@ -8,8 +8,8 @@ use super::config::LookSettings;
 use super::ipc::{Msg, ToApp, app_name};
 use super::{LookManager, ShowOpts};
 
-/// Açılış argümanları: `--msg <ileti>` (bunker), `--look <yol> [top,pin]` (komut satırı),
-/// `--background` (Windows'la başlama, ön ısıtma).
+/// Start-up arguments: `--msg <message>` (BUNKER), `--look <path> [top,pin]` (the command line),
+/// `--background` (started by Windows, to warm up).
 pub fn parse_args(args: &[&str]) -> Msg {
     match args.first().copied() {
         Some("--msg") => args.get(1).and_then(|m| Msg::decode(m)).unwrap_or(Msg::Wake),
@@ -17,7 +17,7 @@ pub fn parse_args(args: &[&str]) -> Msg {
             Some((p, o)) => Msg::Show(p, o),
             None => Msg::Wake,
         },
-        // yalnız bir yol: göster
+        // only a path: show it
         Some(p) if !p.starts_with("--") => Msg::Show(p.into(), ShowOpts::default()),
         _ => Msg::Wake,
     }
@@ -41,7 +41,7 @@ pub(crate) fn step(forward: bool) {
     });
 }
 
-/// Ayarlar sayfasını bunker'ta açar (çalışmıyorsa başlatır).
+/// Opens the Settings page in BUNKER (starts it if it is not running).
 fn open_settings() {
     std::thread::spawn(|| {
         if rf_win::single_instance::send_to(&rf_win::single_instance::instance_name(), &ToApp::OpenSettings.encode()) {
@@ -212,7 +212,7 @@ pub fn main() {
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         rf_win::shell::mark_ui_thread();
         gpui_kit::init(cx);
-        // bunker'ın ayarları: yalnız dil, tema, tarih biçimi için okunur, asla yazılmaz
+        // BUNKER's settings: read only for the language, the theme and the date format, never written
         cx.set_global(crate::settings::Settings::load());
         if !rf_win::encoding::user_locale_is_turkish() {
             rf_core::textload::set_locale_hint(None);
@@ -220,7 +220,7 @@ pub fn main() {
         crate::settings::apply_component_theme(cx);
         cx.set_global(LookSettings::load());
         sync_tray(cx);
-        // önizleme penceresi kapanınca DirectLook çalışmayı sürdürür (arka planda bekler)
+        // DirectLook keeps running when the preview window closes (waits in the background)
         cx.set_quit_mode(gpui_kit::QuitMode::Explicit);
         cx.on_window_closed(|cx, _| {
             if !LookManager::is_visible(cx) {

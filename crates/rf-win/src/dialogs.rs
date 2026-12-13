@@ -15,7 +15,7 @@ use windows::core::{Interface, PCWSTR};
 use crate::wide::wide;
 
 pub enum Pick<'a> {
-    /// Open an existing file; filters are (label, pattern) pairs like ("Ayar dosyası", "*.toml").
+    /// Open an existing file; filters are (label, pattern) pairs like ("Settings file", "*.toml").
     File { filters: &'a [(&'a str, &'a str)] },
     /// Choose a folder.
     Folder,

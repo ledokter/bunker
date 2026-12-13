@@ -666,7 +666,7 @@ pub fn pane_copy(size: u64) -> PaneCopy {
     }
 }
 
-/// "a.txt" or "3 öğe" for a title.
+/// "a.txt" or "3 items" for a title.
 fn names(paths: &[PathBuf]) -> String {
     match paths {
         [one] => one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),

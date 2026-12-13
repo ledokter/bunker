@@ -541,7 +541,7 @@ impl RightIsland {
     }
 
     /// A left press at `at`: the second of a double click on the empty glass shows the desktop (again: brings the windows back), as
-    /// the island's menu says beside "Masaüstünü göster".
+    /// the island's menu says beside "Show desktop".
     fn left_down(&mut self, at: Point<Pixels>, clicks: usize, cx: &mut Context<Self>) {
         if clicks == 2 && self.spot_at(at, false, cx) == Some(super::island_menu::Spot::Glass) {
             crate::shell::keylayer::toggle_show_desktop();
@@ -829,12 +829,12 @@ fn open_notifications(mon: MonId, cx: &mut App) {
     }
 }
 
-/// The setting "Saatte saniyeleri göster".
+/// The setting "Show seconds in the clock".
 pub fn clock_seconds_on(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_some_and(|s| s.dock_clock_seconds)
 }
 
-/// The setting "Masaüstünü göster şeridi" (issue 127).
+/// The setting "Show desktop strip" (issue 127).
 fn show_desktop_on(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_some_and(|s| s.dock_show_desktop)
 }

@@ -1,4 +1,4 @@
-//! Önizleme için saf Rust oynatıcı: FilmCraft çözücüleriyle açma ve çözme, ses çıkışı, video çizimi.
+//! A pure-Rust player for the preview: opening and decoding with FilmCraft's decoders, sound output, drawing the video.
 
 mod audio_out;
 mod clock;

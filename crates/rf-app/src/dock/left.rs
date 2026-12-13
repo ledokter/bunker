@@ -209,8 +209,8 @@ impl LeftIsland {
     }
 
     /// A left press at `at` (the window's logical px), the `clicks`-th press in a row: the second of a double click on the island's empty
-    /// glass shows the desktop (again: brings the windows back), as the dock's own menu says beside "Masaüstünü göster" - the gesture
-    /// lived only in the right island's strip, so this island's "Çift tık" promised something it never did (issue 1835).
+    /// glass shows the desktop (again: brings the windows back), as the dock's own menu says beside "Show desktop" - the gesture
+    /// lived only in the right island's strip, so this island's "Double click" promised something it never did (issue 1835).
     fn left_down(&mut self, at: Point<Pixels>, clicks: usize, cx: &mut Context<Self>) {
         // While the glass has grown into the Start panel this row is its bottom row, under the panel's own content: a press on its
         // empty glass belongs to the panel, not to the dock.
@@ -394,7 +394,7 @@ pub(super) fn press_start(mon: MonId, cx: &mut App) {
     }
 }
 
-/// Whether the logo and the search field open our own Start panel (the setting "bunker Başlat menüsünü kullan"; on by default).
+/// Whether the logo and the search field open our own Start panel (the setting "Use the BUNKER Start menu"; on by default).
 fn own_start(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_start)
 }

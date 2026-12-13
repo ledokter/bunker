@@ -3,7 +3,7 @@
 //! desktop, the Start menu and the notifications, nothing is injected into anything and nothing needs elevation. Everything it does
 //! is undone when it exits.
 //!
-//! * LEFT: the Windows logo (opens our own Start panel, `panel.rs` / `start.rs`; the Windows key when "bunker Başlat menüsünü kullan" is off), a
+//! * LEFT: the Windows logo (opens our own Start panel, `panel.rs` / `start.rs`; the Windows key when "Use the BUNKER Start menu" is off), a
 //!   search field (the same panel with the keyboard in its field, results from the quick search's sources: `search.rs`) and the
 //!   weather of the city set in Settings. `left.rs`
 //! * MIDDLE: the dock. The apps pinned to the Windows taskbar, the other running apps, a separator, the Recycle Bin and the
@@ -16,7 +16,7 @@
 //!   "bunker takvimi kullan" is off), a bell (our own notification panel, `notif_view.rs`, with a badge carrying the count of
 //!   notifications while there are any; Win+N when "bunker bildirim panelini kullan" is off). `right.rs`
 //!
-//! A DOCK ON EVERY MONITOR (setting "Dock'u her ekranda göster", on by default; see docs/design/dock.md): `host.rs` keeps a list of docks,
+//! A DOCK ON EVERY MONITOR (setting "Show the dock on every monitor", on by default; see docs/design/dock.md): `host.rs` keeps a list of docks,
 //! the home dock (the primary monitor's, the one above) and one for each other monitor, found by the monitor's device name
 //! (`rf_win::dock::monitors`). A secondary dock has the logo and the search, the apps, and the clock and the bell. With one monitor, or
 //! the switch off, there is the home dock only.

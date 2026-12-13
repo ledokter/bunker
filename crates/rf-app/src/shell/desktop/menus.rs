@@ -30,7 +30,7 @@ type Me = WeakEntity<DesktopView>;
 /// Shell verbs shown as our own commands (or that make no sense here), hidden from "Show more options": `ctx_menu.rs`'s list.
 const HIDDEN_VERBS: &[&str] = &[
     "open",
-    // (ours: "Dosya konumunu aç", so the shell's copy would be a second row of the same name)
+    // (ours: "Open file location", so the shell's copy would be a second row of the same name)
     "opencontaining",
     "opennewwindow",
     "opennewtab",

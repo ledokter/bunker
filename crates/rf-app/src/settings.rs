@@ -126,7 +126,7 @@ pub enum TransferProgress {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum DatePref {
-    /// "5 dakika önce" for recent items.
+    /// "5 min ago" for recent items.
     #[default]
     Application,
     System,
@@ -381,7 +381,7 @@ impl MenuMaterial {
     }
 }
 
-/// Hızlı Bakış penceresinin arka planı.
+/// The backdrop of the Quick Look window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum LookBackdrop {
@@ -389,11 +389,11 @@ pub enum LookBackdrop {
     Mica,
     Acrylic,
     Tabbed,
-    /// Düz renk (tema rengi ya da `look_backdrop_color`).
+    /// A plain colour (the theme's colour, or `look_backdrop_color`).
     None,
 }
 
-/// Hızlı Bakış resim görüntüleyicisinin zemini.
+/// The ground of the Quick Look picture viewer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum LookImageTheme {
@@ -536,23 +536,23 @@ pub enum PlainDrag {
     Copy,
 }
 
-/// What a click on "Çıkar" itself does (Discord, 2026-11-29, after hearing that a click on Compress compresses at once: "It'd also be
+/// What a click on "Extract" itself does (Discord, 2026-11-29, after hearing that a click on Compress compresses at once: "It'd also be
 /// cool to do the same with the Extract option").
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickExtract {
     /// A click only opens the submenu.
     Menu,
-    /// Into a new folder named after the archive ("Klasöre çıkar").
+    /// Into a new folder named after the archive ("Extract to a folder").
     #[default]
     Named,
-    /// Its own folder when everything is under one folder, else a new one ("Akıllı çıkar").
+    /// Its own folder when everything is under one folder, else a new one ("Extract smartly").
     Smart,
-    /// Into the archive's own folder ("Buraya çıkar").
+    /// Into the archive's own folder ("Extract here").
     Here,
 }
 
-/// The format a click on "Sıkıştır" compresses in (Discord, 2026-11-20: "a default zipping method setting in settings").
+/// The format a click on "Compress" compresses in (Discord, 2026-11-20: "a default zipping method setting in settings").
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickCompress {
@@ -580,23 +580,23 @@ pub struct MenuPrefs {
     pub create_shortcut: bool,
     pub pin: bool,
     pub compress: bool,
-    /// "Dönüştür": pictures into another format, next to the originals (the converter).
+    /// "Convert": pictures into another format, next to the originals (the converter).
     pub convert: bool,
     /// The convert ring: resting while dragging files over the folder they come from shows their target formats around the
     /// pointer, and letting go on one converts them (the converter's step 1c, Filee-style).
     pub convert_ring: bool,
     pub tags: bool,
-    /// "Seç": select all, none, invert (Discord, 2026-11-29: "a new context sub menu that gives you options to quickly select/de-select
+    /// "Select": select all, none, invert (Discord, 2026-11-29: "a new context sub menu that gives you options to quickly select/de-select
     /// items without having to rely on keyboard shortcuts").
     pub select: bool,
     pub shelf: bool,
     pub terminal: bool,
     /// Explorer's "Send to" (the SendTo folder's entries and the drives) in the first menu. Issue 117.
     pub send_to: bool,
-    /// "Yazdır" in the first menu for files Windows can print (issue 1125: "a print shop"). Off by default: it is otherwise under
+    /// "Print" in the first menu for files Windows can print (issue 1125: "a print shop"). Off by default: it is otherwise under
     /// "Show more options", and most people print from the program.
     pub print: bool,
-    /// "Klasöre taşı": the selection into one of this folder's own folders, or into a new one (pull request 1103). Off by default,
+    /// "Move to folder": the selection into one of this folder's own folders, or into a new one (pull request 1103). Off by default,
     /// as a new row of the item menu is.
     pub move_to: bool,
     /// Shell extensions under "Show more options" (off = listed at the bottom of the menu).
@@ -692,7 +692,7 @@ pub struct ColumnPrefs {
     pub git_date: bool,
     pub git_hash: bool,
     pub git_widths: [u16; 4],
-    /// Columns for Windows properties the user added ("Diğer sütunlar…"): `System.Media.Duration:140`
+    /// Columns for Windows properties the user added ("More columns…"): `System.Media.Duration:140`
     /// (canonical name, width), in the order they show after the fixed columns. Empty = none, and
     /// then nothing of the property columns runs and the file has no such key.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1306,7 +1306,7 @@ pub struct Settings {
     /// The limit of those files in MB; `None` = the default, 512 MB, and no key in the file.
     pub thumb_disk_mb: Option<u32>,
     pub show_libraries: bool,
-    /// A "Kullanıcı klasörleri" section in the sidebar, under the pinned folders: Desktop, Downloads, Documents, Pictures, Music and
+    /// A "User folders" section in the sidebar, under the pinned folders: Desktop, Downloads, Documents, Pictures, Music and
     /// Videos apart from the pins, as Explorer listed them under "This PC" before Windows 11 put them with the pins. Each is where
     /// Windows has it now (a folder moved to another drive or into a sync folder too). Off by default; the pins stay as they are.
     pub sidebar_user_folders: bool,
@@ -1327,13 +1327,13 @@ pub struct Settings {
     pub sidebar_drive_space: bool,
     /// Each drive in the sidebar has its capacity bar under its name (on; discussion 830 asked for a switch to hide them).
     pub sidebar_drive_bars: bool,
-    /// With the numbers on: they say the free space of the total ("120 GB boş / 500 GB", as Home's drive cards and File Explorer do)
+    /// With the numbers on: they say the free space of the total ("120 GB free / 500 GB", as Home's drive cards and File Explorer do)
     /// instead of the used one (off; discussion 1215).
     pub sidebar_drive_free: bool,
     /// Network (mapped) drives are listed in the sidebar's Network section instead of under Drives (off; discussion 1174). Only while
     /// the Network section is shown: hidden, they stay with the other drives.
     pub sidebar_network_drives_apart: bool,
-    /// A "Klasörler" section in the sidebar: the folder tree (drives and the profile folder as roots). Off by default.
+    /// A "Folders" section in the sidebar: the folder tree (drives and the profile folder as roots). Off by default.
     pub sidebar_tree: bool,
     /// The tree opens the branch to the open folder, marks it and scrolls it into view after every navigation.
     pub sidebar_tree_follow: bool,
@@ -1349,9 +1349,9 @@ pub struct Settings {
     /// Where an archive opened like a folder goes (Discord, 2026-11-20: "an option/toggle to make zips open separately from the
     /// normal window").
     pub archives_open_in: ArchiveOpen,
-    /// What a click on "Sıkıştır" in the right-click menu does: compress at once in this format, or (`Menu`) only open its submenu.
+    /// What a click on "Compress" in the right-click menu does: compress at once in this format, or (`Menu`) only open its submenu.
     pub quick_compress: QuickCompress,
-    /// What a click on "Çıkar" in the right-click menu does: extract at once, or (`Menu`) only open its submenu.
+    /// What a click on "Extract" in the right-click menu does: extract at once, or (`Menu`) only open its submenu.
     pub quick_extract: QuickExtract,
     /// What a drag without Ctrl or Shift does (issue 466).
     pub plain_drag: PlainDrag,
@@ -1414,8 +1414,8 @@ pub struct Settings {
     #[serde(default)]
     pub wipe_letters: Vec<String>,
 
-    // ---- DirectLook (Hızlı Bakış, ayrı program): ayarları kendi dosyasında (`look::config`)
-    /// DirectLook kullanılsın mı (kapalıyken bunker onu başlatmaz, Boşluk bir şey yapmaz).
+    // ---- DirectLook (Quick Look, a program of its own): its settings live in their own file (`look::config`)
+    /// Whether DirectLook is used (when off, BUNKER does not start it, and Space does nothing).
     pub directlook_enabled: bool,
     /// Space hands the file to QuickLook (QL-Win) instead of DirectLook (`quicklook`).
     pub space_quicklook: bool,
@@ -1587,7 +1587,7 @@ pub struct Settings {
     pub dock_thin_when_maximized: bool,
     /// Opt-in: contract the middle island horizontally while thin.
     pub dock_compact_when_thin: bool,
-    /// The Start panel shows "Önerilenler" (the documents opened most recently) under the pinned apps (on). Off: the section is not
+    /// The Start panel shows "Recommended" (the documents opened most recently) under the pinned apps (on). Off: the section is not
     /// drawn and the pinned grid takes its room.
     pub dock_start_recommended: bool,
     /// The Start panel grows out of the left island: the island's glass widens upwards into the panel and shrinks back into the island
@@ -1605,7 +1605,7 @@ pub struct Settings {
     // Dock). These five are the parts' own values, kept in the file under their old names as TROUBLESHOOTING OVERRIDES that the page
     // shows no switch for: a part runs when `dock_enabled` is on AND its own value is not false (`dock/parts.rs` is the rule). Their
     // default is true. Files written before the one switch hold `false` here (the old default was written into every saved file):
-    // a false is read as "held off", the Dock page says so in one line and "Hepsini aç" clears it.
+    // a false is read as "held off", the Dock page says so in one line and "Turn all on" clears it.
     /// Our desktop (the wallpaper, the icons) is drawn over Explorer's, one window per monitor, while the shell host runs. Explorer's
     /// desktop stays underneath and is visible again when the host stops.
     pub shell_desktop_cover: bool,
@@ -1628,7 +1628,7 @@ pub struct Settings {
     /// See `shell/taskbar_hide.rs`.
     pub dock_minimize_flight: bool,
     /// Every screen snip is also saved to Pictures\Screenshots without asking (off: it is only copied to the clipboard, and the
-    /// notice's Kaydet button saves it by hand). See `snip/`.
+    /// notice's Save button saves it by hand). See `snip/`.
     pub snip_autosave: bool,
     /// Set once a build with the one switch has read the file (`dock/parts.rs`, FILES FROM BEFORE). While the file does not have it and
     /// has the dock on, the parts it does not name are held off (see [`Settings::migrate`]); the first save writes it, together with the
@@ -1639,7 +1639,7 @@ pub struct Settings {
     #[serde(skip)]
     pub parts_unnamed_in_old_file: Vec<String>,
 
-    // ---- Desktop (shell/desktop/; Settings -> "Masaüstü"; experimental, it only matters while the desktop part runs)
+    // ---- Desktop (shell/desktop/; Settings -> "Desktop"; experimental, it only matters while the desktop part runs)
     // Each system icon of the desktop (and "show desktop icons" as a whole) follows Windows' own setting by default; "show" and "hide"
     // are this app's own choice and are never written to Windows' settings (see `rf_core::desktop::virtuals`).
     pub desktop_icon_this_pc: rf_core::desktop::virtuals::IconChoice,
@@ -2449,7 +2449,7 @@ impl Settings {
         // The one dock switch (`dock/parts.rs`): a file with the dock on that came from before it and does not name a part cannot be
         // told from "the user chose this" (a save writes only what changed, so the old `false` defaults were often never written), and
         // nobody is given a keyboard hook or a hidden taskbar by an update: the parts it does not name are held off, the Dock page
-        // says so, and "Hepsini aç" clears it. The marker makes this happen once; the first save writes it and the held values.
+        // says so, and "Turn all on" clears it. The marker makes this happen once; the first save writes it and the held values.
         if !self.dock_one_switch {
             for field in std::mem::take(&mut self.parts_unnamed_in_old_file) {
                 if let Some(part) = crate::dock::parts::Part::from_field(&field) {

@@ -1097,7 +1097,7 @@ fn table_card(p: &Palette, r: &Results) -> AnyElement {
 fn engines_card(p: &Palette, r: &Results) -> Option<AnyElement> {
     let e = &r.engines;
     let mut rows: Vec<(String, String, String, String)> = Vec::new();
-    // "işlemci süresi: bunker 1.20 s · Windows 3.40 s · bellek: +12 MB · +40 MB"
+    // "CPU time: BUNKER 1.20 s · Windows 3.40 s · memory: +12 MB · +40 MB"
     let cost = |ours: (Option<f64>, Option<f64>), theirs: Option<(Option<f64>, Option<f64>, &str)>| -> String {
         let mb = |m: f64| format!("+{m:.0} MB");
         let mut parts = Vec::new();

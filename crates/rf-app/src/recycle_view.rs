@@ -1,7 +1,7 @@
 //! Recycle Bin page: list deleted items, restore, empty. All shell work off the UI thread.
 //! The list sorts by any column (a click on its header; again for the other direction) and
 //! filters by a text typed in the search box (name or original location).
-//! "Kalıcı olarak sil" removes the selected items from the bin for good (Delete or Shift+Delete, the
+//! "Delete permanently" removes the selected items from the bin for good (Delete or Shift+Delete, the
 //! menu, the button) after a confirmation of ours; the bin's own settings open as a small dialog
 //! (`recycle_settings_view`). Right click opens our menu.
 
@@ -355,7 +355,7 @@ impl RecycleView {
         self.delete_selected(window, cx);
     }
 
-    /// "Kalıcı olarak sil": asks (our dialog: how many items, that it cannot be undone), then deletes exactly the selected, shown items.
+    /// "Delete permanently": asks (our dialog: how many items, that it cannot be undone), then deletes exactly the selected, shown items.
     pub fn delete_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy || self.settings.is_some() {
             return;

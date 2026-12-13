@@ -28,7 +28,7 @@ use crate::theme::{self, Palette};
 
 /// Details columns that are as wide as what they show.
 mod auto_cols;
-/// Columns for any Windows property (the "Diğer sütunlar…" columns).
+/// Columns for any Windows property (the "More columns…" columns).
 pub(crate) mod prop_cols;
 /// The Photos layout: justified rows of pictures under month headers.
 mod photos;
@@ -37,7 +37,7 @@ mod sel_duration;
 pub(crate) use sel_duration::SelectionDuration;
 /// Sorting by tag, by path and by sync state.
 pub(crate) mod sort_ext;
-/// The marks of a compared split tab ("Panelleri karşılaştır").
+/// The marks of a compared split tab ("Compare panes").
 pub(crate) mod compare;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

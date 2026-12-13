@@ -341,7 +341,7 @@ impl FolderView {
     }
 
     /// Ctrl+Shift+C: plain paths, one per line (Ctrl+Alt+C: with quotes, see `copy_path_with`).
-    /// "Kullanan programlar": which programs hold the selected items open (Windows' Restart Manager, see `rf_win::lockers`), told in a
+    /// "Programs using it": which programs hold the selected items open (Windows' Restart Manager, see `rf_win::lockers`), told in a
     /// notice. The usual reason a delete or a move says another program uses a file; asked here, the program is named (a Discord
     /// request, 2026-11-28).
     pub fn show_lockers(&mut self, paths: Vec<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
@@ -807,7 +807,7 @@ impl FolderView {
         );
     }
 
-    /// The menu's "Kalıcı olarak yok et…", one step past Shift+Delete: the selection is overwritten with random data and then
+    /// The menu's "Shred permanently…", one step past Shift+Delete: the selection is overwritten with random data and then
     /// removed, so that nothing of it can be read back afterwards (`rf_win::shred`). Always asked first — this is the one
     /// operation nothing can undo. Local items only: an archive's members have no bytes of their own here, and FTP, SFTP and
     /// network items are on another machine's disks. The question names the SSD case when the disk is one (a device question,
@@ -1535,13 +1535,13 @@ const DRAG_EXTRACT_MAX: u64 = 256 << 20;
 /// What the clipboard held when it had no files: text, or a picture.
 type Pasted = rf_win::clipboard::Content;
 
-/// "Yapıştırılan resim 2026-12-08 143005": the base name of a pasted file, with the time it was pasted (so two pastes do not meet in
+/// "Pasted image 2026-12-08 143005": the base name of a pasted file, with the time it was pasted (so two pastes do not meet in
 /// one name; `fileops::unique_name` adds " (2)" when even that is taken).
 fn pasted_stem(what: &str, now: chrono::NaiveDateTime) -> String {
     format!("{what} {}", now.format("%Y-%m-%d %H%M%S"))
 }
 
-/// Writes the clipboard's text or picture into `dir` as a new file ("Yapıştırılan metin ....txt", "Yapıştırılan resim ....png"; a
+/// Writes the clipboard's text or picture into `dir` as a new file ("Pasted text ....txt", "Pasted image ....png"; a
 /// picture that came as a bitmap is saved as PNG), then selects it with its rename box open, as a new file is.
 fn paste_as_file(what: Pasted, dir: PathBuf, view: WeakEntity<FolderView>, cx: &mut App) {
     let task = cx.background_spawn(async move {

@@ -37,7 +37,7 @@ pub fn session_id() -> u32 {
     if unsafe { ProcessIdToSessionId(GetCurrentProcessId(), &mut id) }.is_ok() { id } else { 0 }
 }
 
-/// (kilit adı, boru adı) bir uygulama için: bunker ve DirectLook ayrı örnek gruplarıdır.
+/// (the lock's name, the pipe's name) for an app: BUNKER and DirectLook are separate instance groups.
 pub(crate) fn names_for(app: &str) -> (String, String) {
     names_in_session(app, session_id())
 }

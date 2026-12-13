@@ -1,10 +1,10 @@
-//! Video ve ses görüntüleyici (rf-player: FilmCraft çözücüleri, WASAPI ses).
-//! Video: kareler pencere boyutuna ölçeklenip arka planda BGRA'ya çevrilir; başlık çubuğu ve
-//! kontroller içeriğin üstünde durur, fare durunca gizlenir. Tıklama oynat/duraklat, çift tık
-//! tam ekran, tekerlek ses düzeyi (0,04). Ses: 500×300 kart (kapak, başlık/sanatçı/albüm,
-//! süre, eşzamanlı şarkı sözü). FilmCraft'ın açamadığı dosyalar Media Foundation ile oynatılır.
-//! İsteğe bağlı: BUNKER_RUSTDECODER=1 ile MP4/MOV (H.264, HEVC) kendi motorumuzla (rd_video.rs) oynatılır;
-//! açılamayan dosyalar yukarıdaki yollara düşer.
+//! The video and audio viewer (rf-player: FilmCraft decoders, WASAPI sound).
+//! Video: the frames are scaled to the window's size and converted to BGRA in the background; the title bar and
+//! the controls sit over the content and hide when the mouse stops. A click plays/pauses, a double click
+//! full screen, the wheel the volume (0.04). Audio: a 500×300 card (cover, title/artist/album,
+//! duration, synchronised lyrics). Files FilmCraft cannot open are played with Media Foundation.
+//! On demand: with BUNKER_RUSTDECODER=1, MP4/MOV (H.264, HEVC) are played by our own engine (rd_video.rs);
+//! files that cannot be opened fall back to the ways above.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -23,9 +23,9 @@ use crate::look::viewer::{Prepared, Probe, Viewer};
 use crate::look::config::LookSettings;
 use crate::t;
 
-/// Kontroller fare durunca bu kadar sonra gizlenir.
+/// The controls hide this long after the mouse stops.
 const HIDE_AFTER: Duration = Duration::from_millis(1500);
-/// Oynatma döngüsünün yoklama aralığı.
+/// How often the playing loop is polled.
 const TICK: Duration = Duration::from_millis(8);
 /// While the timeline is dragged the player is sent a new position at most this often (every
 /// jump makes it decode from a key frame; the bar itself follows the pointer at once).
@@ -173,7 +173,7 @@ impl Viewer for VideoViewer {
         -3
     }
     fn can_handle(&self, f: &Probe) -> bool {
-        // `.ts` çoğunlukla TypeScript: yalnız MPEG-TS paket eşitlemesi varsa video
+        // `.ts` is mostly TypeScript: video only when there is an MPEG-TS packet sync
         if f.ext == "ts" && !is_transport_stream(&f.head) {
             return false;
         }
@@ -186,7 +186,7 @@ impl Viewer for VideoViewer {
         self.opened = loaded.downcast::<Opened>().ok().map(|o| *o);
     }
     fn prepare(&mut self, f: &Probe, cx: &mut App) -> Prepared {
-        // yalnız dizin okunur (hızlı); ilk karenin çözülebildiği arka planda denenir (MediaView::new)
+        // only the index is read (fast); whether the first frame can be decoded is tried in the background (MediaView::new)
         let Opened(kind, prepared) = self.opened.take().unwrap_or_else(|| open_media(&f.path));
         let path = f.path.clone();
         self.view = Some(cx.new(|cx| MediaView::new(path, kind, cx)));
@@ -244,7 +244,7 @@ mod windows_decode_tests {
     }
 }
 
-/// MPEG-TS: 188 baytlık (ya da 4 bayt zaman damgalı 192 baytlık) paketlerin başında 0x47.
+/// MPEG-TS: 0x47 at the head of the packets of 188 bytes (or 192 with a 4-byte time stamp).
 pub(crate) fn is_transport_stream(head: &[u8]) -> bool {
     let synced = |start: usize, step: usize| (0..3).all(|k| head.get(start + k * step) == Some(&0x47));
     synced(0, 188) || synced(4, 192)
@@ -288,11 +288,11 @@ pub struct MediaView {
     player: Option<Player>,
     state: PlayerState,
     image: Option<Arc<RenderImage>>,
-    /// Bir önceki kare: GPU dokusu bir kare sonra bırakılır (o an çizimde olabilir).
+    /// The frame before: its GPU texture is let go a frame later (it may be in the drawing of then).
     previous: Option<Arc<RenderImage>>,
     shown_pts: f64,
     converting: bool,
-    /// Kare çevrilecek boyut (aygıt pikseli).
+    /// The size the frame is converted to (device pixels).
     target: (u32, u32),
     volume: f32,
     muted: bool,
@@ -313,7 +313,7 @@ pub struct MediaView {
     first_frame_logged: bool,
     mf_rect: Option<[i32; 4]>,
     mf_owner: isize,
-    /// Görüntü boyutu (piksel en-boyu uygulanmış).
+    /// The picture's size (the pixel aspect ratio applied).
     dims: (f32, f32),
     mf_state: Option<rf_win::preview_host::MediaState>,
     /// rustdecoder route chosen (its window may still be opening).
@@ -397,7 +397,7 @@ impl MediaView {
         if !v.video && v.failed.is_none() {
             v.load_audio_info(audio, cx);
         }
-        // pencere kapanınca: ses durur, GPU dokuları bırakılır
+        // when the window closes: the sound stops, the GPU textures are let go
         cx.on_release(|v: &mut Self, cx| {
             v.player = None;
             v.rd = None;
@@ -541,8 +541,8 @@ impl MediaView {
         }));
     }
 
-    /// FilmCraft bazı biçimleri (ör. 4:2:2 HEVC) açar ama karesini çözemez: ilk kare arka planda
-    /// denenir, olmazsa Media Foundation'a (o da yoksa açıklamaya) geçilir.
+    /// FilmCraft opens some formats (e.g. 4:2:2 HEVC) but cannot decode their frames: the first frame is tried in the
+    /// background, and when it fails things go to Media Foundation (and to the note when there is none).
     fn probe_first_frame(&mut self, media: rf_player::Media, cx: &mut Context<Self>) {
         let windows_may = media.info().video.as_ref().is_none_or(|i| windows_may_decode(&i.codec, &i.pixel_format));
         let probe = cx.background_spawn(async move { media.frame_at(0.0).err().map(|e| format!("{e:#}")) });
@@ -605,7 +605,7 @@ impl MediaView {
         }));
     }
 
-    /// Oynatma döngüsü: yeni kare varsa arka planda çevrilir; durum güncellenir.
+    /// The playing loop: a new frame is converted in the background; the state is updated.
     fn tick(&mut self, cx: &mut Context<Self>) {
         self._tasks.push(cx.spawn(async move |this, cx| {
             // paused or ended: a slower look (a click or a seek still shows within a few frames)
@@ -701,7 +701,7 @@ impl MediaView {
             let st = rx.await.ok().flatten();
             let gone = this.update(cx, |v, cx| {
                 v.mf_state = st;
-                // Media Foundation de açamadıysa (süre gelmedi): oynatıcı kapanır, açıklama gösterilir
+                // Media Foundation could not open it either (no time came): the player closes, the note is shown
                 if v.failed.is_none() && v.opened_at.elapsed() > v.mf_wait && st.is_none_or(|s| s.duration <= 0.0) {
                     v.failed = Some(t!("This format is not supported (neither FilmCraft nor Windows could decode it)").to_string());
                     v.mf = false;
@@ -983,7 +983,7 @@ impl Render for MediaView {
         if !self.video {
             return self.render_audio(window, cx);
         }
-        // video: alana sığan dikdörtgen (this view's own area as last laid out; the whole
+        // video: the rectangle fitted into the area (this view's own area as last laid out; the whole
         // window until then)
         let (ox, oy, aw, ah) = match self.area.get() {
             Some(b) => (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height)),

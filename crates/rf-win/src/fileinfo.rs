@@ -292,7 +292,7 @@ pub fn volume_caps(path: &Path) -> (bool, bool) {
     (flags & 0x10 != 0, flags & 0x2_0000 != 0)
 }
 
-/// The path a folder is shared as on the network (`\\PC\Paylaşım`), from the LanmanServer share list
+/// The path a folder is shared as on the network (`\\PC\Share`), from the LanmanServer share list
 /// (REG_MULTI_SZ values holding `Path=...`). Case-insensitive; admin shares (ending in `$`) are ignored.
 /// None when not shared or the list is not readable.
 pub fn share_of(dir: &Path) -> Option<String> {

@@ -295,7 +295,7 @@ pub fn hover_duration(animations: bool) -> u32 {
     if animations { magnify::FADE_MS } else { 0 }
 }
 
-/// How far the dock's springs swing past their target with "Canlı animasyonlar" on (`spring::Spring::new`'s bounce: about 14 % of
+/// How far the dock's springs swing past their target with "Lively animations" on (`spring::Spring::new`'s bounce: about 14 % of
 /// the way past it, then back): the icons' growth as the pointer comes in and an icon's slide into its new place. 0 when it is off
 /// (the dock's motions arrive without swinging, as they always have) or when the app's animations are off.
 pub const LIVELY_BOUNCE: f32 = 0.45;

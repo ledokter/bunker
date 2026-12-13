@@ -1,4 +1,4 @@
-//! Comparing the folders of a split tab's two panes ("Panelleri karşılaştır", Shift+F2 as in Total Commander).
+//! Comparing the folders of a split tab's two panes ("Compare panes", Shift+F2 as in Total Commander).
 //!
 //! Each pane of a compared tab keeps a link to the other one, and the marks of both are worked out from the two listings whenever
 //! one of them changed (`entries_gen`), off the UI thread: the marks follow a copy, a delete or a visit to another folder without
@@ -64,7 +64,7 @@ struct SharedMarks {
     done: Option<WorkedOut>,
     /// The piece of work going on (dropping it gives its answer up).
     pending: Option<Task<()>>,
-    /// The tab's left and right pane want what is worth copying selected once the marks are up to date ("Farklı olanları seç"
+    /// The tab's left and right pane want what is worth copying selected once the marks are up to date ("Select what's different"
     /// run while they were being worked out): until then they would select from old marks, or none.
     select_when_ready: [bool; 2],
     /// The tab's left and right pane, told when new marks are there.
@@ -265,11 +265,11 @@ impl FolderView {
         marks.get(&self.entries.get(ei as usize)?.name)
     }
 
-    /// "Farklı olanları seç": selects in this pane what is worth copying to the other one (missing there, newer here, or not the
-    /// same), so that Shift+F5 copies it over. A file against a folder of the same name is left out, as neither can replace the
-    /// other. Only this pane's selection changes, and only when asked for: comparing selects nothing, as a selection the user did
-    /// not make would be what Delete or Shift+F5 acts on. Marks that are not up to date (a listing still being read, or being
-    /// compared in the background) select nothing yet: the selection is made when they are.
+    /// "Select what's different": selects in this pane what is worth copying to the other one (missing there, newer here, or
+    /// not the same), so that Shift+F5 copies it over. A file against a folder of the same name is left out, as neither can
+    /// replace the other. Only this pane's selection changes, and only when asked for: comparing selects nothing, as a selection
+    /// the user did not make would be what Delete or Shift+F5 acts on. Marks that are not up to date (a listing still being
+    /// read, or being compared in the background) select nothing yet: the selection is made when they are.
     pub(crate) fn select_compare_differences(&mut self, cx: &mut Context<Self>) {
         let Some(link) = self.compare.as_ref() else { return };
         let side = link.side();
@@ -285,9 +285,9 @@ impl FolderView {
     }
 }
 
-/// "İçerikleri de karşılaştır": the files of the same name, size and time in both panes are read and compared byte by byte, as a
-/// Status Center job. Those that differ are marked when it ends (also when it was cancelled or failed: what was read is still
-/// true); nothing is selected. `first` is the tab's left (or top) pane.
+/// "Compare the panes' contents too": the files of the same name, size and time in both panes are read and compared byte
+/// by byte, as a Status Center job. Those that differ are marked when it ends (also when it was cancelled or failed: what was
+/// read is still true); nothing is selected. `first` is the tab's left (or top) pane.
 pub(crate) fn check_contents(first: &Entity<FolderView>, second: &Entity<FolderView>, window: &mut Window, cx: &mut App) {
     let (l, r) = (first.read(cx), second.read(cx));
     let Some(checks) = l.compare.as_ref().map(|c| c.checks.clone()) else { return };

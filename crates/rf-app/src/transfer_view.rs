@@ -29,7 +29,7 @@ pub(crate) fn speed_text(bytes_per_sec: f64) -> String {
     format!("{}/{}", format::size(bytes_per_sec as u64), t!("s"))
 }
 
-/// "~34 sn kaldı".
+/// "~34 s left".
 fn eta_text(secs: f64) -> String {
     crate::status_center::time_left(secs as f32)
 }
@@ -66,7 +66,7 @@ pub(crate) fn surface(mode: TransferProgress, status_bar_on: bool, picker: bool)
 }
 
 /// Whether a conflict question opens its dialog at once. With a strip or a card the question
-/// is on them, and the dialog (whose backdrop would cover them) opens only from "Seç…". With
+/// is on them, and the dialog (whose backdrop would cover them) opens only from "Choose for each file…". With
 /// the Status Center only there is nothing else to ask on, and with no window at all the
 /// dialog's code answers for itself.
 pub(crate) fn question_in_dialog(mode: TransferProgress, any_window: bool) -> bool {
@@ -308,8 +308,8 @@ fn answer_buttons(ops: &Entity<Ops>, p: &Palette, v: &OpView) -> Vec<AnyElement>
     v_out
 }
 
-/// "Başka adla…": the name of the item already there, filled in to be changed; the arriving item is kept beside it under the name
-/// given. A name that is not allowed or is taken is said in the dialog, which stays open.
+/// "Under another name…": the name of the item already there, filled in to be changed; the arriving item is kept beside it under
+/// the name given. A name that is not allowed or is taken is said in the dialog, which stays open.
 fn ask_name_for(ops: &Entity<Ops>, id: u64, window: &mut Window, cx: &mut App) {
     let Some(there) = ops.read(cx).single_conflict(id) else { return };
     let dir = there.parent().map(std::path::Path::to_path_buf).unwrap_or_default();

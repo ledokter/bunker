@@ -1,4 +1,4 @@
-//! The condition in words under the dock's temperature ("Çok bulutlu", as Windows' own taskbar shows it): one text for every group of
+//! The condition in words under the dock's temperature ("Overcast", as Windows' own taskbar shows it): one text for every group of
 //! WMO codes `rf_win::weather` knows, Turkish with an English pair. A code outside every group has no text (the picture and the
 //! temperature are shown, as before).
 
@@ -9,7 +9,7 @@ use crate::t;
 /// The words for a condition group; `None` for a code that belongs to none.
 pub fn condition_label(c: Condition) -> Option<&'static str> {
     Some(match c {
-        // ("Açık" is also the word for a switch that is on, so its English is given here and not through the shared table)
+        // ("On" is also the word for a switch that is on, so its English is given here and not through the shared table)
         Condition::Clear => t!("weather\u{4}Clear"),
         Condition::MainlyClear => t!("Mostly clear"),
         Condition::PartlyCloudy => t!("Partly cloudy"),

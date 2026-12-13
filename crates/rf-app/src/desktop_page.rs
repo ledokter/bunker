@@ -1,4 +1,4 @@
-//! Settings -> Masaüstü (deneysel): the settings of the desktop that bunker draws itself, on a page of their own, built the way the
+//! Settings -> Desktop (experimental): the settings of the desktop that BUNKER draws itself, on a page of their own, built the way the
 //! Dock page is (`dock_page.rs`): ONE list, [`entries`], that the page draws and the Settings search reads, so the two cannot drift
 //! apart, and plain data that is tested without a window.
 //!
@@ -419,7 +419,7 @@ mod tests {
         for p in [parts::Part::Taskbar, parts::Part::WinKey, parts::Part::Switcher, parts::Part::TrayHost] {
             assert!(parts::runs(&kept, p), "{p:?}");
         }
-        // it is a choice, not a fault: with nothing else held off the Dock page reports nothing (and so shows no "Hepsini aç")
+        // it is a choice, not a fault: with nothing else held off the Dock page reports nothing (and so shows no "Turn all on")
         assert_eq!(parts::held_off_line(&kept), None);
         set(&mut kept, false);
         assert!(parts::runs(&kept, parts::Part::Desktop), "and off again brings our desktop back");

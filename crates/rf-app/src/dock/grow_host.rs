@@ -1,7 +1,7 @@
 //! An island that grows into its panel: the part that carries the pure motion (`rf_win::dock::grow`) out on windows, glass and the
 //! pointer. The Start panel (out of the left island, `Stays::RowAndField`) and the right island's four panels (the control centre, the
 //! calendar, the notifications and the tray's overflow, out of the right island, `Stays::Row`) use it, all with ONE setting
-//! ("Paneller adalardan büyüyerek açılsın", `dock_start_grow`, on by default); see "The right island's panels" at the end of this
+//! ("Panels grow out of the islands", `dock_start_grow`, on by default); see "The right island's panels" at the end of this
 //! comment.
 //!
 //! WHAT WAS BUILT: THE FALLBACK OF THE BRIEF, AND WHY. The brief preferred hosting the panel's content in the island's own window, so

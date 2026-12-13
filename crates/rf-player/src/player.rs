@@ -1,4 +1,4 @@
-//! Oynatıcı: saat iş parçacığı (ses besleme + konum) ve çözme iş parçacığı (önde 8 karelik kuyruk).
+//! The player: the clock thread (feeding the sound + the position) and the decode thread (a queue of 8 frames ahead).
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,9 +10,9 @@ use crate::audio_out::AudioSink;
 use crate::clock::Clock;
 use crate::source::{Frame, Media};
 
-/// Çözücünün önde tuttuğu kare sayısı.
+/// The frames the decoder holds ahead.
 const AHEAD: usize = 8;
-/// Bir seferde çözülen ses karesi.
+/// The sound frames decoded at once.
 const AUDIO_CHUNK: usize = 1024;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -32,9 +32,9 @@ struct Ctl {
     muted: bool,
     position: f64,
     ended: bool,
-    /// Saat iş parçacığının uygulayacağı atlama.
+    /// The seek the clock thread is to apply.
     seek: Option<f64>,
-    /// Her atlamada artar: çözücü kuyruğunu atıp yeni konumdan başlar.
+    /// Grows with every seek: the decoder drops its queue and starts from the new position.
     generation: u64,
 }
 
@@ -119,7 +119,7 @@ impl Player {
         PlayerState { playing: c.playing, position: c.position, duration: self.shared.duration, ended: c.ended }
     }
 
-    /// Saat konumunda gösterilmesi gereken kare (yoksa en son gösterilen).
+    /// The frame to show at the clock's position (else the last shown).
     pub fn current_frame(&self) -> Option<Arc<Frame>> {
         let pos = lock(&self.shared.ctl).position;
         let eps = self.shared.frame_dur * 0.5;
@@ -136,8 +136,8 @@ impl Player {
 }
 
 impl Drop for Player {
-    /// İş parçacıkları beklenmez (biri büyük bir dosyada uzun bir atlamanın içinde olabilir;
-    /// pencere kapanırken arayüz donmasın): durma işareti verilir, kendi paylaşımlarıyla biterler.
+    /// The threads are not waited for (one might be in the middle of a long seek in a big file;
+    /// the interface must not freeze when the window closes): the stop mark is set, they end with their own shares.
     fn drop(&mut self) {
         self.shared.stop.store(true, Ordering::Relaxed);
         self.threads.clear();
@@ -158,7 +158,7 @@ fn video_loop(s: &Shared, media: &Media) {
             lock(&s.queue).clear();
             next = pos;
         }
-        // Geride kaldıysak geç kareleri hiç çözmeden atla.
+        // When we are behind, skip the later frames without decoding them at all.
         if next + fd < pos {
             next = pos;
         }
@@ -186,7 +186,7 @@ fn video_loop(s: &Shared, media: &Media) {
     }
 }
 
-/// `src` içindeki `from` kanallı araya karışık sesi `to` kanala çevirir.
+/// Turns the interleaved sound with `from` channels in `src` into `to` channels.
 fn map_channels(src: &[f32], from: usize, to: usize) -> Vec<f32> {
     if from == to || from == 0 {
         return src.to_vec();
@@ -213,7 +213,7 @@ fn clock_loop(s: &Shared, media: &Media, mut sink: Box<dyn AudioSink>) {
     let audio_channels = media.info().audio().map(|a| a.channels as usize);
     let rate = sink.sample_rate();
     let out_ch = sink.channels() as usize;
-    // Saat çapası: medya zamanı `anchor` iken ses sayacı `anchor_played` ya da duvar saati `anchor_at`.
+    // The clock's anchor: while the media time is `anchor`, the sound counter is `anchor_played` or the wall clock `anchor_at`.
     let mut anchor = 0.0f64;
     let mut anchor_played = sink.played_frames();
     let mut anchor_at: Option<Instant> = None;

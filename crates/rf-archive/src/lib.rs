@@ -1,4 +1,4 @@
-//! rf-archive: archive reading / extraction / creation / editing for the "Sıkıştır / Çıkar" actions
+//! rf-archive: archive reading / extraction / creation / editing for the "Compress / Extract" actions
 //! and for browsing archives like folders.
 //!
 //! Windows-only (ZIP timestamps go through the Windows time-zone APIs). Every function here is
@@ -1500,7 +1500,7 @@ pub fn convert(
 
 /// [`compress`] with options. With a password zip uses AES-256 and 7z uses AES-256 plus
 /// header encryption (file names hidden); tar.zst cannot be encrypted and fails with
-/// "Bu biçim parolayı desteklemiyor".
+/// "This format does not support a password".
 pub fn compress_with(
     sources: &[PathBuf],
     dest_archive: &Path,

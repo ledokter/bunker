@@ -1,4 +1,4 @@
-//! The Start panel's pages, drawn: the search field, the HOME page (the pinned grid with its dots, "Önerilenler"), the ALL APPS page
+//! The Start panel's pages, drawn: the search field, the HOME page (the pinned grid with its dots, "Recommended"), the ALL APPS page
 //! and the bottom row (the account picture and name, the gear, the power button). A child module of `start.rs`: it draws that view's own
 //! state and shares its private parts. The numbers are `rf_win::dock::startpage`, the choice of the recommended entries is
 //! `rf_win::dock::startrecent`, the account picture is `rf_win::dock::startuser`; none of them is repeated here.
@@ -43,7 +43,7 @@ pub(super) fn avatar_px(scale: f32) -> u32 {
     (AVATAR * scale.max(1.0)).ceil() as u32
 }
 
-/// The second line of a recommended entry: how long ago a document was opened ("5 min ago", "dün", the date), "Son eklenen" for an
+/// The second line of a recommended entry: how long ago a document was opened ("5 min ago", "yesterday", the date), "Recently added" for an
 /// app. `date` is the date already written in the user's own format.
 pub(super) fn rec_line(when: When, date: &str, w: Words) -> String {
     let tr = w.tr;
@@ -80,7 +80,7 @@ fn heading(text: &'static str, color: Hsla) -> Div {
 }
 
 impl StartView {
-    // ------------------------------------------------------------------ "Önerilenler": reading and using
+    // ------------------------------------------------------------------ "Recommended": reading and using
 
     /// When the panel is hidden: the pictures that stay in the cache (see [`keep_icon_on_hide`]).
     pub(super) fn trim_icons_on_hide(&mut self) {
@@ -160,7 +160,7 @@ impl StartView {
 
     // ------------------------------------------------------------------ the buttons that change the page
 
-    /// "Tümü" (home to all apps) or "Geri" (back): a small soft button with a chevron and a keyboard stop.
+    /// "All" (home to all apps) or "Back" (back): a small soft button with a chevron and a keyboard stop.
     fn page_button(&self, id: &'static str, label: &'static str, back: bool, pal: Palette, theme: ThemePalette, cx: &mut Context<Self>) -> Stateful<Div> {
         let (hover, pressed, ring) = (pal.hover_fill().hsla(), pal.pressed_fill().hsla(), theme.accent);
         let secondary = pal.text_secondary().hsla();
@@ -348,7 +348,7 @@ impl StartView {
             grid = grid.child(dots);
         }
 
-        // ---- "Önerilenler"
+        // ---- "Recommended"
         let recommended = (layout.rec_rows > 0).then(|| {
             let block = v_flex().w_full().mt(px(page::SECTION_GAP)).h(px(page::HEAD_H + layout.rec_rows as f32 * page::REC_ROW_H)).flex_shrink_0();
             if !self.recs_loaded {

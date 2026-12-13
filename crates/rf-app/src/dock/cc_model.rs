@@ -760,7 +760,7 @@ pub struct NetRow {
     pub open: Option<String>,
 }
 
-/// Whose the connection's name servers are, in a line: "Modem (İSS)", "Cloudflare", "Cloudflare, Modem (İSS)", or the address of
+/// Whose the connection's name servers are, in a line: "Router (ISP)", "Cloudflare", "Cloudflare, Router (ISP)", or the address
 /// one nobody here knows. The modem counts as the provider's: asked for a name, a modem asks the servers its provider gave it,
 /// unless somebody changed that in the modem itself, which this cannot see.
 pub fn dns_text(servers: &[String], gateway: Option<&str>, w: Words) -> String {

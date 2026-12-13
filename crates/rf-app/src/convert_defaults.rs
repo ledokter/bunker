@@ -1,4 +1,4 @@
-//! The conversion dialogs' own defaults: "Bu ayarlar varsayılan olsun" under a dialog's rows keeps what was chosen in them, for that
+//! The conversion dialogs' own defaults: "Make these the defaults" under a dialog's rows keeps what was chosen in them, for that
 //! format. The next dialog of that format opens with those rows, and a plain click on the format (the menu's row, or a convert ring's
 //! slice) converts with them too.
 //!

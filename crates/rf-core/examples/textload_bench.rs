@@ -1,4 +1,4 @@
-//! Büyük metin dosyasının açılış süresi: `cargo run --release -p rf-core --example textload_bench -- <dosya>`
+//! The opening time of a big text file: `cargo run --release -p rf-core --example textload_bench -- <file>`
 fn main() {
     let p = std::env::args().nth(1).expect("files");
     let t = std::time::Instant::now();

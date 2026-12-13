@@ -1,4 +1,4 @@
-//! The app's own choices for the desktop's system icons (Settings, "Masaüstü" page), as the desktop reads them.
+//! The app's own choices for the desktop's system icons (Settings, "Desktop" page), as the desktop reads them.
 //!
 //! Which of This PC, Recycle Bin, Network, the user's folder and Control Panel are on the desktop used to be Windows' business alone
 //! (`HideDesktopIcons`, which only Windows' own Settings page writes). Now each has a setting of ours with three states, "follow
@@ -6,7 +6,7 @@
 //! `rf_core::desktop::virtuals::apply` (pure, tested there); this file only carries the current choices to where the desktop reads
 //! them: a process-wide cell, because the desktop's item source is built on a worker thread and asks for them at every read.
 //!
-//! Besides the settings there is ONE more way to hide the icons: the desktop's own right-click menu ("Masaüstü simgelerini göster"),
+//! Besides the settings there is ONE more way to hide the icons: the desktop's own right-click menu ("Show desktop icons"),
 //! whose state lives in the layout file (`Store::show_icons`) and is kept here as `menu_hidden`. Either one hiding them hides them.
 //! Nothing here touches the registry.
 

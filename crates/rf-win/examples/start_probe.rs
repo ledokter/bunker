@@ -54,7 +54,7 @@ fn main() {
         }
     }
 
-    // where a few apps live (the "Dosya konumunu aç" item)
+    // where a few apps live (the "Open file location" item)
     let t = Instant::now();
     let sample: Vec<&App> = apps.iter().take(30).collect();
     let found = sample.iter().filter(|a| startapps::location(a).is_some()).count();

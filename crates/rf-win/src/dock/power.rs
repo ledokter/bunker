@@ -2,7 +2,7 @@
 //! user shown beside it.
 //!
 //! Nothing here runs by itself. [`perform`] makes the real call and is reached only from the user's click on the item (restart and
-//! shut down after the "Emin misiniz?" step has been answered with yes); every decision around it is in [`Menu`], which is pure and
+//! shut down after the "Are you sure?" step has been answered with yes); every decision around it is in [`Menu`], which is pure and
 //! tested with no call at all. None of the calls needs administrator rights.
 //!
 //! Notes from the research: `ExitWindowsEx` and `SetSuspendState` need `SeShutdownPrivilege`, which the user's token holds but
@@ -57,7 +57,7 @@ pub enum Menu {
     Closed,
     /// The five items.
     Open,
-    /// "Emin misiniz?" for this action.
+    /// "Are you sure?" for this action.
     Confirming(Action),
 }
 
@@ -70,11 +70,11 @@ pub enum Step {
     Asking,
 }
 
-/// An "Evet" that comes this soon after the question appeared is not an answer. The question appears under the pointer that chose
-/// "Yeniden başlat" or "Bilgisayarı kapat", and the second click of a double click would otherwise answer a question nobody has read.
+/// An "Yes" that comes this soon after the question appeared is not an answer. The question appears under the pointer that chose
+/// "Restart" or "Shut down", and the second click of a double click would otherwise answer a question nobody has read.
 pub const CONFIRM_GRACE_MS: u64 = 600;
 
-/// Whether an "Evet" (a click or Enter on it) counts, `shown_for_ms` after the question appeared. "Hayır" always counts.
+/// Whether a "Yes" (a click or Enter on it) counts, `shown_for_ms` after the question appeared. "No" always counts.
 pub fn yes_counts(shown_for_ms: u64) -> bool {
     shown_for_ms >= CONFIRM_GRACE_MS
 }
@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn a_yes_in_the_moment_after_the_question_appears_is_not_an_answer() {
-        // the second click of a double click on "Yeniden başlat" lands on the question that the first click opened
+        // the second click of a double click on "Restart" lands on the question that the first click opened
         assert!(!yes_counts(0));
         assert!(!yes_counts(120));
         assert!(!yes_counts(CONFIRM_GRACE_MS - 1));

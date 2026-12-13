@@ -1,7 +1,7 @@
 //! Details columns that are as wide as what they show.
 //!
 //! WHY (the header of a list some 900 px wide looked uneven): every column had one width whatever stood in it, 150 px for a
-//! date, 150 for the type, 130 for the tags, 100 for the size. So "Tür" was followed by a hole before the right-aligned size, the tag
+//! date, 150 for the type, 130 for the tags, 100 for the size. So "Type" was followed by a hole before the right-aligned size, the tag
 //! column was a stretch of nothing in a folder without a tagged file, and the name, the one column that never has enough room, was
 //! squeezed to pay for it.
 //!
@@ -244,7 +244,7 @@ mod tests {
     fn a_column_is_as_wide_as_its_text_or_its_heading() {
         // a date of 105 px under a heading of 96: the text decides, with the air and the padding
         assert_eq!(fit(105., 96., AIR), 105. + AIR + PAD);
-        // a type of 40 px ("Dosya") under a wide heading: the heading and its arrow decide
+        // a type of 40 px ("File") under a wide heading: the heading and its arrow decide
         assert_eq!(fit(40., 90., AIR), 90. + ARROW + PAD);
         // the right-aligned size has no air of its own
         assert_eq!(fit(62., 34., 0.), 62. + PAD);

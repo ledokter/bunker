@@ -348,7 +348,7 @@ impl ImageCache {
         self.stats.set(self.thumb_cost, self.thumb_ready);
     }
 
-    /// "Önbelleği temizle": drops every picture held (thumbnails, per-file and generic icons), so the
+    /// "Clear cache": drops every picture held (thumbnails, per-file and generic icons), so the
     /// next draw asks for them again. Pictures still being made stay pending. Returns (pictures
     /// dropped, pixel bytes of the tracked ones). Memory only: no file is touched, and Windows' own
     /// thumbnail cache is not asked about.
