@@ -7486,6 +7486,7 @@ dependencies = [
  "anyhow",
  "blake3",
  "cfb 0.14.0",
+ "chacha20",
  "chrono",
  "crc32fast",
  "crossbeam-channel",

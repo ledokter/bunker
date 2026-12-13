@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows::Win32::Foundation::{CloseHandle, FILETIME, GENERIC_WRITE};
-use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom};
 use windows::Win32::Storage::FileSystem::{
     FILE_ATTRIBUTE_COMPRESSED, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_READONLY, FILE_ATTRIBUTE_REPARSE_POINT, FILE_BEGIN,
     DELETE, FILE_FLAGS_AND_ATTRIBUTES, FILE_FLAG_DELETE_ON_CLOSE, FILE_FLAG_WRITE_THROUGH, FILE_SHARE_NONE, CreateFileW, FlushFileBuffers, GetDiskFreeSpaceExW, GetVolumePathNameW,
@@ -49,21 +48,18 @@ pub fn is_ssd(path: &Path) -> Option<bool> {
     crate::drives::seek_penalty(Path::new(&root)).map(|seeks| !seeks)
 }
 
-/// `buf` filled with the system's own random generator (`BCryptGenRandom` with the system-preferred RNG): unpredictable bytes,
-/// no pattern a flash controller could compress away.
+/// `buf` filled with Oxyplore's own random generator (`crate::rng`): unpredictable bytes, no pattern a flash controller could
+/// compress away.
 fn random_fill(buf: &mut [u8]) -> anyhow::Result<()> {
-    let st = unsafe { BCryptGenRandom(None, buf, BCRYPT_USE_SYSTEM_PREFERRED_RNG) };
-    anyhow::ensure!(st.0 >= 0, "BCryptGenRandom: {st:?}");
+    crate::rng::fill(buf);
     Ok(())
 }
 
 /// A 12-character name of [a-z0-9]: nothing to learn from it about the file it hides.
 fn random_name() -> String {
     const CHARS: &[u8; 36] = b"abcdefghijklmnopqrstuvwxyz0123456789";
-    let mut raw = [0u8; 12];
-    // (a failure leaves the file its old name: better that than a panic while destroying it)
-    let _ = random_fill(&mut raw);
-    raw.iter().map(|b| CHARS[*b as usize % CHARS.len()] as char).collect()
+    // (`below`: every character as likely as the others, where a byte modulo 36 favours the first four)
+    (0..12).map(|_| CHARS[crate::rng::below(CHARS.len() as u64) as usize] as char).collect()
 }
 
 /// A write handle on `path`. Shared with no one: what is being destroyed must not change under the pass.

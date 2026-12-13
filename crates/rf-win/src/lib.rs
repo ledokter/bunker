@@ -141,6 +141,7 @@ pub mod switcher;
 pub mod holders;
 pub mod removal;
 pub mod pane_picture;
+pub mod rng;
 pub mod rotate;
 pub mod thumb_disk;
 pub mod thumbs;
