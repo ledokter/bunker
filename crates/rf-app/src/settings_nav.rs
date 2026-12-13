@@ -155,7 +155,7 @@ pub static SUBS: [SubInfo; 45] = [
     s(Sub::DockLeft, Cat::Shell, L::PanelLeft, "Dock: left island", "Start, search, weather", true),
     s(Sub::DockMiddle, Cat::Shell, L::LayoutGrid, "Dock: middle island", "Apps, previews, icons", true),
     s(Sub::DockRight, Cat::Shell, L::PanelRight, "Dock: right island", "Tray, clock, calendar, notifications", true),
-    s(Sub::Desktop, Cat::Shell, L::Monitor, "Desktop", "The Oxyplore desktop and its icons", true),
+    s(Sub::Desktop, Cat::Shell, L::Monitor, "Desktop", "The BUNKER desktop and its icons", true),
     s(Sub::Integration, Cat::Shell, L::AppWindow, "Windows integration", "Default file manager, Windows shell, Open / Save", true),
     s(Sub::LookWindow, Cat::Look, L::Eye, "Window", "Turning DirectLook on, its window and behaviour", true),
     s(Sub::LookContent, Cat::Look, L::FileText, "Contains", "Picture background, videos, text", true),
@@ -166,7 +166,7 @@ pub static SUBS: [SubInfo; 45] = [
     s(Sub::Admin, Cat::Advanced, L::ShieldCheck, "Administrator rights", "Features that need administrator rights", true),
     s(Sub::Developer, Cat::Advanced, L::Code, "Developer", "Editor, Git status", true),
     s(Sub::Diagnostics, Cat::Advanced, L::FileText, "Diagnostics", "Log file, cache, scripts", true),
-    s(Sub::Speed, Cat::Advanced, L::Gauge, "Speed test", "Measuring Oxyplore's speed on this PC", true),
+    s(Sub::Speed, Cat::Advanced, L::Gauge, "Speed test", "Measuring BUNKER's speed on this PC", true),
     s(Sub::About, Cat::About, L::Info, "About", "Version, updates, licences", true),
 ];
 

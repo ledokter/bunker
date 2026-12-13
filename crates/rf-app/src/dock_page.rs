@@ -93,7 +93,7 @@ impl Needs {
     }
 }
 
-/// "oxyplore as the Windows shell" was turned on: the Dock is the shell from the next sign-in, so its switch goes on too (issue 1085:
+/// "bunker as the Windows shell" was turned on: the Dock is the shell from the next sign-in, so its switch goes on too (issue 1085:
 /// the shell's host ran with the switch off, its parts off). The shell's own dock holds it on whatever the file says
 /// (`dock::parts::hold_on_as_shell`); this keeps the page saying the same.
 pub fn switch_on_for_shell(cx: &mut App) {
@@ -528,8 +528,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Left,
             dock,
             L::Search,
-            t!("Use the Oxyplore Start menu"),
-            Some(t!("The dock's logo and search field open the Oxyplore Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.")),
+            t!("Use the BUNKER Start menu"),
+            Some(t!("The dock's logo and search field open the BUNKER Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.")),
             Control::Switch(|s| s.dock_own_start, |s, v| s.dock_own_start = v),
         ),
         e(
@@ -601,7 +601,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             dock,
             L::Pin,
             t!("Right-click menu on icons"),
-            Some(t!("A right click on an app's icon in the dock opens Oxyplore's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.")),
+            Some(t!("A right click on an app's icon in the dock opens BUNKER's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.")),
             Control::Switch(|s| s.dock_app_menu, |s, v| s.dock_app_menu = v),
         ),
         e(
@@ -693,8 +693,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Right,
             dock,
             L::Volume2,
-            t!("Use the Oxyplore control centre"),
-            Some(t!("The dock's network and volume symbols open the Oxyplore panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.")),
+            t!("Use the BUNKER control centre"),
+            Some(t!("The dock's network and volume symbols open the BUNKER panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.")),
             Control::Switch(|s| s.dock_own_control_centre, |s, v| s.dock_own_control_centre = v),
         ),
         e(
@@ -713,8 +713,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Right,
             dock,
             L::Calendar,
-            t!("Use Oxyplore's calendar"),
-            Some(t!("Clicking the clock in the dock opens Oxyplore's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.")),
+            t!("Use BUNKER's calendar"),
+            Some(t!("Clicking the clock in the dock opens BUNKER's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.")),
             Control::Switch(|s| s.dock_own_calendar, |s, v| s.dock_own_calendar = v),
         ),
         e(
@@ -733,8 +733,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             Right,
             dock,
             L::Bell,
-            t!("Use Oxyplore's notification panel"),
-            Some(t!("Clicking the bell in the dock opens Oxyplore's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.")),
+            t!("Use BUNKER's notification panel"),
+            Some(t!("Clicking the bell in the dock opens BUNKER's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.")),
             Control::Switch(|s| s.dock_own_notifications, |s, v| s.dock_own_notifications = v),
         ),
         e(
@@ -1058,7 +1058,7 @@ fn inert_control(p: &Palette, s: &Settings, e: &Entry) -> AnyElement {
                 )
                 .into_any_element()
         }
-        Control::Size(get, _) => label(get(s).percent_text(crate::i18n::is_tr())),
+        Control::Size(get, _) => label(get(s).percent_text()),
         Control::Magnify(get, _) => label(magnify_choices().into_iter().find(|(v, _)| *v == get(s)).map(|(_, l)| l).unwrap_or_default()),
         Control::MaximizedBackdrop(get, _) => label(maximized_backdrop_choices().into_iter().find(|(v, _)| *v == get(s)).map(|(_, l)| l).unwrap_or_default()),
         Control::Pick(get, _, choices) => label(choices().into_iter().find(|(v, _)| *v == get(s)).map(|(_, l)| l).unwrap_or_else(|| get(s).to_string())),
@@ -1326,16 +1326,16 @@ mod tests {
 
     #[test]
     fn the_switch_says_what_it_does_in_a_few_short_lines_with_the_old_names_in_them() {
-        crate::i18n::in_turkish(|| {
+        in_english(|| {
             let desc = entries().into_iter().find(|e| e.field == "dock_enabled").unwrap().desc.unwrap();
             assert!(desc.lines().count() >= 4);
-            for word in ["Başlat", "arama", "denetim merkezi", "masaüstü", "tepsi simgeleri", "görev çubuğu", "Windows tuşu", "Alt+Tab"] {
+            for word in ["Start", "search", "control centre", "desktop", "tray icons", "taskbar", "Windows key", "Alt+Tab"] {
                 assert!(desc.contains(word), "the description lacks `{word}`");
             }
         });
     }
 
-    /// The ignored apps row once shared the weather city's control, so its button opened the window "Hava durumu şehri" and its line
+    /// The ignored apps row once shared the weather city's control, so its button opened the window "Weather city" and its line
     /// said that no weather is shown.
     #[test]
     fn the_ignored_apps_row_has_a_control_of_its_own_and_not_the_weather_cities() {

@@ -656,7 +656,7 @@ pub fn checkout(root: &Path, branch: &str, mode: CheckoutMode) -> Result<()> {
             if dirty {
                 git_text(
                     root,
-                    &["stash", "push", "--include-untracked", "-m", "oxyplore checkout"],
+                    &["stash", "push", "--include-untracked", "-m", "bunker checkout"],
                     crate::tr::tr("Couldn't stash the changes"),
                 )?;
             }

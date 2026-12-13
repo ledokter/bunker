@@ -1,7 +1,7 @@
 //! Settings -> Dosya türleri: the user's own programs for kinds of files (`rf_core::openrules`). A list per group of extensions; its
 //! first program opens such a file on a double click, all of them stand first under "Open with". Everything is changed in place:
 //! the extensions are asked for in a small dialog, a program is chosen in a file dialog or typed as a path, and the order is changed
-//! with the arrows. Only oxyplore follows the lists; Windows' own defaults are not touched.
+//! with the arrows. Only bunker follows the lists; Windows' own defaults are not touched.
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};
@@ -266,7 +266,7 @@ pub fn page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
                 p,
                 L::AppWindow,
                 t!("Programs by file type").into(),
-                Some(t!("Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only Oxyplore follows these lists; Windows' default programs do not change.").into()),
+                Some(t!("Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only BUNKER follows these lists; Windows' default programs do not change.").into()),
                 Some(button("or-new", p, t!("New type"), |window, cx| ask_exts(None, window, cx))),
             ))
             .into_any_element(),
@@ -315,22 +315,22 @@ mod tests {
     #[test]
     fn the_dialog_takes_extensions_and_says_what_is_wrong_with_the_rest() {
         let rules = [rule(&["dll", "sys"], &[], true), rule(&["js"], &[], true)];
-        crate::i18n::in_turkish(|| {
+        crate::dock_page::in_english(|| {
             assert_eq!(exts_answer(&rules, None, ".bin, DAT"), Ok(vec!["bin".to_string(), "dat".to_string()]));
             assert_eq!(exts_answer(&rules, Some(0), "dll, sys, bin"), Ok(vec!["dll".to_string(), "sys".to_string(), "bin".to_string()]), "a list keeps its own extensions");
-            assert_eq!(exts_answer(&rules, None, "  "), Err("En az bir uzantı yazın.".to_string()));
-            assert_eq!(exts_answer(&rules, None, "tar.gz"), Err("Bu bir uzantı değil: tar.gz".to_string()));
-            assert_eq!(exts_answer(&rules, None, "ts, js, dll"), Err("Bu uzantıların zaten bir listesi var: .js, .dll".to_string()));
-            assert_eq!(exts_answer(&rules, Some(1), "dll"), Err("Bu uzantıların zaten bir listesi var: .dll".to_string()));
+            assert_eq!(exts_answer(&rules, None, "  "), Err("Type at least one extension.".to_string()));
+            assert_eq!(exts_answer(&rules, None, "tar.gz"), Err("This is not an extension: tar.gz".to_string()));
+            assert_eq!(exts_answer(&rules, None, "ts, js, dll"), Err("These extensions already have a list: .js, .dll".to_string()));
+            assert_eq!(exts_answer(&rules, Some(1), "dll"), Err("These extensions already have a list: .dll".to_string()));
         });
     }
 
     #[test]
     fn a_lists_line_says_what_a_double_click_does() {
-        crate::i18n::in_turkish(|| {
-            assert_eq!(rule_line(&rule(&["dll"], &[r"C:\t\dnSpy.exe", r"C:\t\ghidraRun.bat"], true)), "Çift tıklama: dnSpy");
-            assert!(rule_line(&rule(&["exe"], &[r"C:\t\ghidraRun.bat"], false)).starts_with("Çift tıklama Windows'un varsayılanıyla açar"));
-            assert!(rule_line(&rule(&["dll"], &[], true)).starts_with("Henüz program yok"));
+        crate::dock_page::in_english(|| {
+            assert_eq!(rule_line(&rule(&["dll"], &[r"C:\t\dnSpy.exe", r"C:\t\ghidraRun.bat"], true)), "Double click: dnSpy");
+            assert!(rule_line(&rule(&["exe"], &[r"C:\t\ghidraRun.bat"], false)).starts_with("A double click opens with Windows' default"));
+            assert!(rule_line(&rule(&["dll"], &[], true)).starts_with("No program yet"));
         });
     }
 }

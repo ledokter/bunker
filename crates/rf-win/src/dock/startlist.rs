@@ -1,4 +1,4 @@
-//! The Start panel's "Tüm uygulamalar" list: the order of the names (the current language's alphabet, Turkish letters included), the
+//! The Start panel's "All apps" list: the order of the names (the alphabet's order, accents aside), the letter headers between them, the
 //! letter headers between them, the flat rows the virtual list shows, and how the arrow keys move through the pinned grid and the
 //! list. Pure: names in, rows out.
 
@@ -6,24 +6,16 @@ use std::cmp::Ordering;
 
 use crate::apps::App;
 
-/// The Turkish alphabet in the order of CLDR's `tr` collation.
-const TURKISH: &str = "abcçdefgğhıijklmnoöpqrsştuüvwxyz";
-
 /// What a character sorts as, ahead of letters: symbols, then digits, then letters in the alphabet's order.
-fn rank(c: char, turkish: bool) -> u32 {
-    let lower = fold_case(c, turkish);
-    if let Some(i) = if turkish { TURKISH.chars().position(|a| a == lower) } else { None } {
-        return 1_000 + i as u32;
-    }
+fn rank(c: char) -> u32 {
+    let lower = fold_case(c);
     if lower.is_ascii_digit() {
         return 500 + lower as u32 - '0' as u32;
     }
     if lower.is_alphabetic() {
         let base = strip_accent(lower);
         if base.is_ascii_lowercase() {
-            // the same slots as the Turkish letters of the same name, so a Turkish `c` and a Turkish `ç` are neighbours too
-            let i = if turkish { TURKISH.chars().position(|a| a == base).unwrap_or(0) } else { base as usize - 'a' as usize };
-            return 1_000 + i as u32;
+            return 1_000 + base as u32 - 'a' as u32;
         }
         // another alphabet: after the Latin letters, by code point
         return 2_000 + lower as u32;
@@ -32,11 +24,10 @@ fn rank(c: char, turkish: bool) -> u32 {
     (lower as u32).min(499)
 }
 
-/// Lower case by the language's rules: in Turkish `I` is the dotless `ı` and `İ` is the dotted `i`.
-fn fold_case(c: char, turkish: bool) -> char {
-    match (c, turkish) {
-        ('I', true) => 'ı',
-        ('İ', _) => 'i',
+/// Lower case. (`İ` folds straight to `i`: Unicode lower-cases it into an `i` plus a separate combining dot.)
+fn fold_case(c: char) -> char {
+    match c {
+        'İ' => 'i',
         _ => c.to_lowercase().next().unwrap_or(c),
     }
 }
@@ -58,35 +49,34 @@ fn strip_accent(c: char) -> char {
     }
 }
 
-/// The sort key of a name: one rank per character. Names are compared by this first, so `Çalış` comes after `Cep` and before `Dosya`
-/// in Turkish, and `ı` before `i`.
-pub fn key(name: &str, turkish: bool) -> Vec<u32> {
-    name.trim().chars().map(|c| rank(c, turkish)).collect()
+/// The sort key of a name: one rank per character. Names are compared by this first, and an accented letter sorts as its base letter
+/// (`ç` as `c`, `ı` as `i`).
+pub fn key(name: &str) -> Vec<u32> {
+    name.trim().chars().map(|c| rank(c)).collect()
 }
 
 /// The order of two names.
-pub fn compare(a: &str, b: &str, turkish: bool) -> Ordering {
-    key(a, turkish)
-        .cmp(&key(b, turkish))
+pub fn compare(a: &str, b: &str) -> Ordering {
+    key(a)
+        .cmp(&key(b))
         // the same letters in a different case or with different marks: a stable, deterministic order
         .then_with(|| a.to_lowercase().cmp(&b.to_lowercase()))
         .then_with(|| a.cmp(b))
 }
 
-/// Sorts the apps by name in the language's order.
-pub fn sort_apps(apps: &mut [App], turkish: bool) {
+/// Sorts the apps by name in the alphabet's order.
+pub fn sort_apps(apps: &mut [App]) {
     // the keys are worked out once per app, not once per comparison (hundreds of apps, thousands of comparisons)
-    apps.sort_by_cached_key(|a| (key(&a.name, turkish), a.name.to_lowercase(), a.name.clone()));
+    apps.sort_by_cached_key(|a| (key(&a.name), a.name.to_lowercase(), a.name.clone()));
 }
 
-/// The header a name sits under: its first letter in capitals (`İ` and `I` are two headers in Turkish), `#` for digits, `&` for
-/// everything else.
-pub fn header_of(name: &str, turkish: bool) -> String {
+/// The header a name sits under: its first letter in capitals, `#` for digits, `&` for everything else.
+pub fn header_of(name: &str) -> String {
     let Some(c) = name.trim().chars().next() else { return "&".into() };
-    let r = rank(c, turkish);
+    let r = rank(c);
     if (1_000..2_000).contains(&r) {
-        let letter = if turkish { TURKISH.chars().nth((r - 1_000) as usize).unwrap_or(c) } else { char::from_u32('a' as u32 + r - 1_000).unwrap_or(c) };
-        return upper(letter, turkish).to_string();
+        let letter = char::from_u32('a' as u32 + r - 1_000).unwrap_or(c);
+        return upper(letter).to_string();
     }
     if r >= 2_000 {
         return c.to_uppercase().next().unwrap_or(c).to_string();
@@ -94,10 +84,9 @@ pub fn header_of(name: &str, turkish: bool) -> String {
     if (500..510).contains(&r) { "#".into() } else { "&".into() }
 }
 
-fn upper(c: char, turkish: bool) -> char {
-    match (c, turkish) {
-        ('i', true) => 'İ',
-        ('ı', _) => 'I',
+fn upper(c: char) -> char {
+    match c {
+        'ı' => 'I',
         _ => c.to_uppercase().next().unwrap_or(c),
     }
 }
@@ -111,11 +100,11 @@ pub enum Row {
 }
 
 /// The rows for apps that are already sorted: a header before the first app of each letter.
-pub fn rows(sorted: &[App], turkish: bool) -> Vec<Row> {
+pub fn rows(sorted: &[App]) -> Vec<Row> {
     let mut out = Vec::with_capacity(sorted.len() + 32);
     let mut last: Option<String> = None;
     for (i, a) in sorted.iter().enumerate() {
-        let h = header_of(&a.name, turkish);
+        let h = header_of(&a.name);
         if last.as_ref() != Some(&h) {
             out.push(Row::Header(h.clone()));
             last = Some(h);
@@ -240,74 +229,47 @@ mod tests {
         names.iter().enumerate().map(|(i, n)| App { name: (*n).into(), id: format!("id{i}") }).collect()
     }
 
-    fn sorted_names(names: &[&str], turkish: bool) -> Vec<String> {
+    fn sorted_names(names: &[&str]) -> Vec<String> {
         let mut a = apps(names);
-        sort_apps(&mut a, turkish);
+        sort_apps(&mut a);
         a.into_iter().map(|x| x.name).collect()
     }
 
     #[test]
-    fn turkish_letters_sort_where_the_turkish_alphabet_puts_them() {
-        // c < ç < d, g < ğ < h, h < ı < i, o < ö < p, s < ş < t, u < ü < v
-        let got = sorted_names(&["Zip", "Şifre", "Sayaç", "Ürün", "Uygulama", "Çalış", "Cep", "Dosya", "Öğren", "Orman", "Ilık", "İzle", "Hesap", "Gül", "Ğ", "Pano"], true);
-        assert_eq!(got, ["Cep", "Çalış", "Dosya", "Gül", "Ğ", "Hesap", "Ilık", "İzle", "Orman", "Öğren", "Pano", "Sayaç", "Şifre", "Uygulama", "Ürün", "Zip"]);
-    }
-
-    #[test]
-    fn dotted_and_dotless_i_are_different_letters_in_turkish() {
-        // ı (and the capital I) before i (and the capital İ)
-        assert_eq!(compare("Işık", "İzle", true), Ordering::Less);
-        assert_eq!(compare("ılık", "ilik", true), Ordering::Less);
-        assert_eq!(compare("Isı", "İsim", true), Ordering::Less);
-        // ... while in a language without the dotless letter I is just i
-        assert_eq!(key("I", false), key("i", false));
-        assert_ne!(key("I", true), key("i", true));
-        assert_eq!(key("İ", true), key("i", true));
-    }
-
-    #[test]
     fn symbols_come_first_then_digits_then_letters_and_case_does_not_matter() {
-        let got = sorted_names(&["zeta", "7-Zip", "Alpha", "(Beta)", "alpha2", "3D Builder", "Ábaküs"], true);
+        let got = sorted_names(&["zeta", "7-Zip", "Alpha", "(Beta)", "alpha2", "3D Builder", "Ábaküs"]);
         assert_eq!(got, ["(Beta)", "3D Builder", "7-Zip", "Ábaküs", "Alpha", "alpha2", "zeta"]);
-        assert_eq!(compare("alpha", "ALPHA", true), "alpha".cmp("ALPHA"), "only a tie-break by the exact text");
+        assert_eq!(compare("alpha", "ALPHA"), "alpha".cmp("ALPHA"), "only a tie-break by the exact text");
     }
 
     #[test]
-    fn without_the_turkish_alphabet_accents_are_ignored_for_the_order() {
-        let got = sorted_names(&["Zebra", "Çay", "Cep", "Écran", "Eda", "Öl", "Olu"], false);
+    fn accents_are_ignored_for_the_order() {
+        let got = sorted_names(&["Zebra", "Çay", "Cep", "Écran", "Eda", "Öl", "Olu"]);
         // ç sorts as c, é as e, ö as o: "Çay" is c-a-y, ahead of "Cep" (c-e-p)
         assert_eq!(got, ["Çay", "Cep", "Écran", "Eda", "Öl", "Olu", "Zebra"]);
     }
 
     #[test]
-    fn headers_are_the_first_letter_in_capitals_with_the_turkish_ones_kept_apart() {
-        assert_eq!(header_of("çalış", true), "Ç");
-        assert_eq!(header_of("ışık", true), "I");
-        assert_eq!(header_of("izle", true), "İ");
-        assert_eq!(header_of("İzle", true), "İ");
-        assert_eq!(header_of("şifre", true), "Ş");
-        assert_eq!(header_of("ğ", true), "Ğ");
-        assert_eq!(header_of("öğren", true), "Ö");
-        assert_eq!(header_of("ürün", true), "Ü");
-        assert_eq!(header_of("Chrome", true), "C");
-        assert_eq!(header_of("7-Zip", true), "#");
-        assert_eq!(header_of("(Beta)", true), "&");
-        assert_eq!(header_of("  ", true), "&");
-        // in a language without them they fold into the base letter
-        assert_eq!(header_of("çay", false), "C");
-        assert_eq!(header_of("izle", false), "I");
-        assert_eq!(header_of("Éclair", false), "E");
+    fn headers_are_the_first_letter_in_capitals() {
+        assert_eq!(header_of("Chrome"), "C");
+        assert_eq!(header_of("7-Zip"), "#");
+        assert_eq!(header_of("(Beta)"), "&");
+        assert_eq!(header_of("  "), "&");
+        // an accent folds into the base letter
+        assert_eq!(header_of("çay"), "C");
+        assert_eq!(header_of("izle"), "I");
+        assert_eq!(header_of("Éclair"), "E");
         // another script is its own header
-        assert_eq!(header_of("Яндекс", false), "Я");
+        assert_eq!(header_of("Яндекс"), "Я");
     }
 
     #[test]
     fn a_header_comes_before_the_first_app_of_each_letter_and_each_letter_has_one_header() {
-        let mut a = apps(&["Ayarlar", "Arşiv", "Çizim", "Cep", "Hesap Makinesi", "Işık", "İzle", "7-Zip"]);
-        sort_apps(&mut a, true);
-        let r = rows(&a, true);
+        let mut a = apps(&["Ayarlar", "Archive", "Çizim", "Cep", "Hesap Makinesi", "Island", "7-Zip"]);
+        sort_apps(&mut a);
+        let r = rows(&a);
         let headers: Vec<&str> = r.iter().filter_map(|x| if let Row::Header(h) = x { Some(h.as_str()) } else { None }).collect();
-        assert_eq!(headers, ["#", "A", "C", "Ç", "H", "I", "İ"]);
+        assert_eq!(headers, ["#", "A", "C", "H", "I"]);
         // every app appears once, in order, and the first row is a header
         let idx: Vec<usize> = r.iter().filter_map(|x| if let Row::App(i) = x { Some(*i) } else { None }).collect();
         assert_eq!(idx, (0..a.len()).collect::<Vec<_>>());
@@ -317,13 +279,13 @@ mod tests {
         assert_eq!(row_of_app(&r, 99), None);
         // a header never follows a header
         assert!(r.windows(2).all(|w| !(matches!(w[0], Row::Header(_)) && matches!(w[1], Row::Header(_)))));
-        assert!(rows(&[], true).is_empty());
+        assert!(rows(&[]).is_empty());
     }
 
     #[test]
     fn three_hundred_apps_sort_into_contiguous_letters() {
-        // names built from the whole Turkish alphabet and some symbols; a header must never appear twice
-        let letters: Vec<char> = TURKISH.chars().collect();
+        // names built from the whole alphabet and some symbols; a header must never appear twice
+        let letters: Vec<char> = "abcdefghijklmnopqrstuvwxyz".chars().collect();
         let mut names = Vec::new();
         for i in 0..300 {
             let a = letters[(i * 7) % letters.len()];
@@ -331,15 +293,15 @@ mod tests {
             names.push(format!("{}{}{}", a.to_uppercase(), b, i));
         }
         let mut a = apps(&names.iter().map(String::as_str).collect::<Vec<_>>());
-        sort_apps(&mut a, true);
-        let r = rows(&a, true);
+        sort_apps(&mut a);
+        let r = rows(&a);
         let mut seen = std::collections::HashSet::new();
         for row in &r {
             if let Row::Header(h) = row {
                 assert!(seen.insert(h.clone()), "header {h} twice");
             }
         }
-        assert!(a.windows(2).all(|w| compare(&w[0].name, &w[1].name, true) != Ordering::Greater));
+        assert!(a.windows(2).all(|w| compare(&w[0].name, &w[1].name) != Ordering::Greater));
     }
 
     // ---- keyboard

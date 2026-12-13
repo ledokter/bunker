@@ -1,5 +1,5 @@
-//! UI language. English is the source: the English text is the key, `t!("New folder")`, and every other language, Turkish
-//! included, comes from `locales/<code>.json` (embedded at build time, see build.rs). The texts were written in Turkish until 1.4.
+//! UI language. English is the source: the English text is the key, `t!("New folder")`, and every other language comes from
+//! `locales/<code>.json` (embedded at build time, see build.rs). The texts were written in Turkish until 1.4, which removed Turkish.
 //!
 //! `t!("New folder")` returns the string for the active language. Everything is looked up at render time (nothing is cached at
 //! startup), so switching the language only needs a window refresh. Strings produced on worker threads (e.g. date-group labels in
@@ -23,17 +23,15 @@ pub enum Lang {
     /// Follow the Windows UI language.
     #[default]
     System,
-    Tr,
     En,
     Other(u16),
 }
 
 impl Lang {
-    /// "system", "tr", "en" (kept as they were stored before), or a locale code ("de-DE").
+    /// "system", "en" (kept as it was stored before), or a locale code ("de-DE").
     pub fn code(self) -> &'static str {
         match self {
             Lang::System => "system",
-            Lang::Tr => "tr",
             Lang::En => "en",
             Lang::Other(i) => LOCALES.get(i as usize).map_or("en", |l| l.0),
         }
@@ -42,7 +40,7 @@ impl Lang {
     pub fn from_code(code: &str) -> Lang {
         match code {
             "system" => Lang::System,
-            "tr" | "tr-TR" => Lang::Tr,
+            // (Turkish, removed in 1.4, falls back to the Windows language like any other code no file has)
             "en" | "en-US" => Lang::En,
             c => LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(c)).map_or(Lang::System, |i| Lang::Other(i as u16)),
         }
@@ -60,7 +58,6 @@ impl Lang {
     pub fn native_name(self) -> &'static str {
         match self {
             Lang::System => "",
-            Lang::Tr => "Türkçe",
             Lang::En => "English",
             Lang::Other(_) => {
                 let code = self.code();
@@ -69,10 +66,10 @@ impl Lang {
         }
     }
 
-    /// Every language offered: English, Turkish, then the locale files, by name. Right-to-left
+    /// Every language offered: English, then the locale files, by name. Right-to-left
     /// languages are left out until GPUI lays text out right to left (they draw reversed now).
     pub fn all() -> Vec<Lang> {
-        let mut v = vec![Lang::En, Lang::Tr];
+        let mut v = vec![Lang::En];
         let mut others: Vec<Lang> = (0..LOCALES.len() as u16).map(Lang::Other).filter(|l| !l.is_rtl()).collect();
         others.sort_by_key(|l| l.native_name().to_lowercase());
         v.extend(others);
@@ -158,7 +155,6 @@ fn match_tag(tag: &str) -> Lang {
     let lower = tag.to_ascii_lowercase();
     let lang = lower.split('-').next().unwrap_or("");
     match lang {
-        "tr" => return Lang::Tr,
         "en" if lower != "en-gb" => return Lang::En,
         // right to left: English until GPUI can draw it
         "ar" | "he" | "iw" | "fa" => return Lang::En,
@@ -199,8 +195,8 @@ fn system_lang() -> Lang {
     match_tag(&String::from_utf16_lossy(&buf[..n as usize - 1]))
 }
 
-// 0 = Tr, 1 = En, 2 + i = LOCALES[i] (resolved; never System). English until `set` is called.
-static ACTIVE: AtomicU16 = AtomicU16::new(1);
+// 0 = En, 1 + i = LOCALES[i] (resolved; never System). English until `set` is called.
+static ACTIVE: AtomicU16 = AtomicU16::new(0);
 
 // IN A TEST BUILD the language a test sets is its own thread's (every test runs on a thread of its own): one test goes through all
 // the languages and loads every locale file, which takes long enough that tests comparing texts on other threads failed now and
@@ -220,15 +216,13 @@ pub fn set(lang: Lang) {
     rf_archive::tr::set_translator(t);
     let l = lang.resolve();
     let code = match l {
-        Lang::Tr | Lang::System => 0,
-        Lang::En => 1,
-        Lang::Other(i) => 2 + i,
+        Lang::En | Lang::System => 0,
+        Lang::Other(i) => 1 + i,
     };
     #[cfg(test)]
     TEST_ACTIVE.set(Some(code));
     #[cfg(not(test))]
     ACTIVE.store(code, Ordering::Relaxed);
-    rf_core::format::set_english(l != Lang::Tr);
     rf_core::format::set_relative_words(relative_words);
     // (the size names of the language, where it has its own: issue 283, "МБ instead of MB" in Russian)
     rf_core::format::set_units(match l {
@@ -240,7 +234,7 @@ pub fn set(lang: Lang) {
 /// The words of the relative times ("5 minutes ago") in the active language, for `rf-core` (which has no table of its own).
 ///
 /// "Just now" is the Start panel's own text. The three counted ones are templates ("{n} min ago", "vor {n} Min.", "3 分钟前"),
-/// because the place of the number differs: Turkish puts it first ("5 dakika önce"), German and Chinese do not. A language
+/// because the place of the number differs: Japanese puts it first ("5 分前"), German does not. A language
 /// that has not translated them falls back to English, as every other missing text does.
 fn relative_words(kind: rf_core::format::Relative) -> &'static str {
     use rf_core::format::Relative;
@@ -259,18 +253,10 @@ pub fn active() -> Lang {
     #[cfg(not(test))]
     let code = ACTIVE.load(Ordering::Relaxed);
     match code {
-        0 => Lang::Tr,
-        1 => Lang::En,
-        n => Lang::Other(n - 2),
+        0 => Lang::En,
+        n => Lang::Other(n - 1),
     }
 }
-
-pub fn is_tr() -> bool {
-    active() == Lang::Tr
-}
-
-/// The Turkish translation: a locale file like the others, kept out of `LOCALES` because Turkish has its own [`Lang::Tr`].
-static TR_JSON: &str = include_str!("../locales/tr.json");
 
 fn parse(code: &str, json: &str) -> HashMap<u32, &'static str> {
     let raw: HashMap<String, String> = serde_json::from_str(json).unwrap_or_else(|e| {
@@ -284,7 +270,6 @@ fn parse(code: &str, json: &str) -> HashMap<u32, &'static str> {
 
 /// Parsed locale files, each on first use. Texts are leaked once (a few thousand per language).
 static TABLES: LazyLock<Vec<OnceLock<HashMap<u32, &'static str>>>> = LazyLock::new(|| LOCALES.iter().map(|_| OnceLock::new()).collect());
-static TR: LazyLock<HashMap<u32, &'static str>> = LazyLock::new(|| parse("tr", TR_JSON));
 
 fn table(i: u16) -> Option<&'static HashMap<u32, &'static str>> {
     let cell = TABLES.get(i as usize)?;
@@ -295,7 +280,6 @@ fn table(i: u16) -> Option<&'static HashMap<u32, &'static str>> {
 fn active_table() -> Option<&'static HashMap<u32, &'static str>> {
     match active() {
         Lang::En | Lang::System => None,
-        Lang::Tr => Some(&TR),
         Lang::Other(i) => table(i),
     }
 }
@@ -305,19 +289,9 @@ fn english(key: &str) -> &str {
     key.rsplit_once('\u{4}').map_or(key, |(_, s)| s)
 }
 
-/// The key a text stands for: the text itself when it is one, else the key of a text written in Turkish (the language texts were
-/// written in until 1.4: they are still in settings people saved, such as the names of their tags, and may come back from a lower
-/// crate's message).
+/// The key a text stands for: the text itself when it is one (a lower crate's message, a built-in name kept in the settings).
 fn known(s: &str) -> Option<&'static str> {
-    static KNOWN: LazyLock<HashMap<&'static str, &'static str>> = LazyLock::new(|| {
-        let mut m: HashMap<&'static str, &'static str> = crate::i18n_en::EN.iter().map(|k| (*k, *k)).collect();
-        for key in crate::i18n_en::EN {
-            if let Some(tr) = TR.get(&key_id(key)) {
-                m.entry(*tr).or_insert(key);
-            }
-        }
-        m
-    });
+    static KNOWN: LazyLock<std::collections::HashSet<&'static str>> = LazyLock::new(|| crate::i18n_en::EN.iter().copied().collect());
     KNOWN.get(s).copied()
 }
 
@@ -329,7 +303,6 @@ pub fn english_of(shown: &str) -> Option<&'static str> {
         LazyLock::new(|| parking_lot::Mutex::new(HashMap::new()));
     let lang = match active() {
         Lang::En | Lang::System => return None,
-        Lang::Tr => u16::MAX,
         Lang::Other(i) => i,
     };
     let map = *MAPS.lock().entry(lang).or_insert_with(|| {
@@ -351,25 +324,6 @@ pub fn key_id(key: &str) -> u32 {
 /// `key` in the active language other than English (None when English, or when the language lacks it).
 fn lookup(key: &str) -> Option<&'static str> {
     active_table().and_then(|t| t.get(&key_id(key)).copied())
-}
-
-/// Runs a test's body in Turkish on this thread only (the number formats of rf-core, which are one value for the process, are
-/// left alone): for the tests that check the words of a text.
-#[cfg(test)]
-pub(crate) fn in_turkish(body: impl FnOnce()) {
-    let before = TEST_ACTIVE.get();
-    TEST_ACTIVE.set(Some(0));
-    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(body));
-    TEST_ACTIVE.set(before);
-    if let Err(e) = r {
-        std::panic::resume_unwind(e);
-    }
-}
-
-/// A key's Turkish whatever the active language: for the tests of the models that are given their words.
-#[cfg(test)]
-pub fn turkish(key: &'static str) -> &'static str {
-    TR.get(&key_id(key)).copied().unwrap_or_else(|| english(key))
 }
 
 /// Translates an English literal. A missing translation shows the English.
@@ -396,7 +350,7 @@ fn coded(s: &str) -> Option<(&str, &str)> {
 }
 
 /// Translates a dynamic string that may be a known text (error messages from the lower crates, group labels, built-in tag
-/// names...), or one written in Turkish before 1.4. `"Folder not found: C:\x"` is handled by translating each part around
+/// names...). `"Folder not found: C:\x"` is handled by translating each part around
 /// `": "`. Unknown strings are returned unchanged.
 pub fn td(s: &str) -> String {
     if let Some(k) = known(s) {
@@ -418,7 +372,7 @@ pub fn td(s: &str) -> String {
     s.to_string()
 }
 
-/// Percentage in the UI language's order: English "53%", Turkish "%53", French "53 %".
+/// Percentage in the UI language's order: English "53%", French "53 %".
 pub fn pct(v: f32) -> String {
     let v = format!("{v:.0}");
     lookup("@percent").unwrap_or("{v}%").replace("{v}", &v)
@@ -429,7 +383,7 @@ fn counted(n: usize, one: &str, other: &str, en_one: &str, en_other: &str) -> St
     lookup(if n == 1 { one } else { other }).unwrap_or(fallback).replace("{n}", &n.to_string())
 }
 
-/// "1 item" / "5 items" (En), "1 öğe" / "5 öğe" (Tr).
+/// "1 item" / "5 items" (En), "1 élément" / "5 éléments" (French).
 pub fn items(n: usize) -> String {
     counted(n, "@items_one", "@items_other", "{n} item", "{n} items")
 }
@@ -462,7 +416,6 @@ mod tests {
     #[test]
     fn ids_match_the_tools() {
         // python: fnv1a32("Text to find") in scripts
-        assert_eq!(format!("{:08x}", key_id("Aranacak metin")), "29b4f21c");
         assert_eq!(format!("{:08x}", key_id("Text to find")), python_fnv("Text to find"));
     }
 
@@ -477,11 +430,11 @@ mod tests {
 
     #[test]
     fn codes_round_trip_and_windows_tags_match() {
-        assert_eq!(Lang::from_code("tr"), Lang::Tr);
+        assert_eq!(Lang::from_code("tr"), Lang::System, "Turkish, removed in 1.4: the Windows language");
         assert_eq!(Lang::from_code("en"), Lang::En);
         assert_eq!(Lang::from_code("system"), Lang::System);
         assert_eq!(Lang::from_code("xx-YY"), Lang::System);
-        assert_eq!(match_tag("tr-TR"), Lang::Tr);
+        assert_eq!(match_tag("tr-TR"), Lang::En);
         assert_eq!(match_tag("en-US"), Lang::En);
         for l in Lang::all() {
             assert_eq!(Lang::from_code(l.code()), l);
@@ -498,11 +451,11 @@ mod tests {
         if let Some(i) = LOCALES.iter().position(|l| l.0 == "es-419") {
             assert_eq!(match_tag("es-MX"), Lang::Other(i as u16));
         }
-        assert!(LOCALES.iter().all(|l| l.0 != "tr"), "Turkish has its own Lang::Tr");
+        assert!(LOCALES.iter().all(|l| !l.0.starts_with("tr")), "Turkish was removed in 1.4");
     }
 
     #[test]
-    fn english_is_the_source_and_turkish_a_translation() {
+    fn english_is_the_source_and_the_others_translations() {
         // One test mutates the language; keep everything in it.
         set(Lang::En);
         for key in crate::i18n_en::EN {
@@ -514,9 +467,6 @@ mod tests {
         assert_eq!(items_selected(2), "2 items selected");
         assert_eq!(pct(53.), "53%");
         assert_eq!(td("Folder not found: C:/x"), "Folder not found: C:/x");
-        // a text written in Turkish before 1.4 (a saved tag's name, an old message) still finds its key
-        assert_eq!(td("Yeni klasör"), "New folder");
-        assert_eq!(td("Klasör bulunamadı: C:/x"), "Folder not found: C:/x");
         assert_eq!(td("Listing error (code 87)"), "Listing error (code 87)");
         // issue 376: every part of "<step>: <reason>" (FTP's errors), a name that is not listed kept as it is
         assert_eq!(td("InternetConnect: timed out"), "InternetConnect: timed out");
@@ -530,21 +480,6 @@ mod tests {
         assert_eq!(relative_words(rf_core::format::Relative::Minute), "{n} min ago");
         assert_eq!(relative_words(rf_core::format::Relative::Day), "{n} d ago");
         assert_eq!(english_of("New folder"), None);
-
-        set(Lang::Tr);
-        assert_eq!(t("New folder"), "Yeni klasör");
-        assert_eq!(t("weather\u{4}Clear"), "Açık");
-        assert_eq!(t("Clear"), "Temizle", "the other meaning keeps its own word");
-        assert_eq!(items(1), "1 öğe");
-        assert_eq!(pct(53.), "%53");
-        assert_eq!(td("Listing error (code 87)"), "Listeleme hatası (kod 87)");
-        assert_eq!(td("FTP connection: timed out"), "FTP bağlantısı: zaman aşımı");
-        assert_eq!(td("an unlisted text (code 3)"), "an unlisted text (kod 3)");
-        assert_eq!(english_of("Yeni klasör"), Some("New folder"));
-        assert_eq!(english_of("bambaşka bir metin"), None);
-        assert_eq!(rf_core::format::size(1536), "1,50 KB");
-        assert_eq!(relative_words(rf_core::format::Relative::Now), "Az önce");
-        assert_eq!(relative_words(rf_core::format::Relative::Minute), "{n} dakika önce");
 
         // every locale file: readable, and a missing text falls back to English
         for i in 0..LOCALES.len() as u16 {
@@ -570,7 +505,15 @@ mod tests {
         if let Some(i) = LOCALES.iter().position(|l| l.0 == "fr-FR") {
             set(Lang::Other(i as u16));
             assert_eq!(t("New folder"), "Nouveau dossier");
-            assert_eq!(td("Yeni klasör"), "Nouveau dossier", "a Turkish text saved before 1.4 is translated too");
+            assert_eq!(t("weather\u{4}Clear"), "Dégagé");
+            assert_eq!(t("Clear"), "Effacer", "the other meaning keeps its own word");
+            assert_eq!(items(1), "1 élément");
+            assert_eq!(pct(53.), "53 %");
+            assert_eq!(td("Listing error (code 87)"), "Erreur de liste (code 87)");
+            assert_eq!(td("FTP connection: timed out"), "Connexion FTP: délai dépassé");
+            assert_eq!(td("New folder"), "Nouveau dossier", "a built-in name kept in the settings is translated");
+            assert_eq!(english_of("Nouveau dossier"), Some("New folder"));
+            assert_eq!(english_of("un tout autre texte"), None);
         }
         set(Lang::En);
     }

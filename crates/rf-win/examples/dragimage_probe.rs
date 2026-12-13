@@ -83,10 +83,10 @@ fn main() -> anyhow::Result<()> {
     unsafe {
         OleInitialize(None)?;
         let hinst = GetModuleHandleW(None)?;
-        let wc = WNDCLASSW { lpfnWndProc: Some(proc_), hInstance: hinst.into(), lpszClassName: w!("oxyplore.DragImageProbe"), ..Default::default() };
+        let wc = WNDCLASSW { lpfnWndProc: Some(proc_), hInstance: hinst.into(), lpszClassName: w!("bunker.DragImageProbe"), ..Default::default() };
         RegisterClassW(&wc);
         let make = || {
-            let h = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("oxyplore.DragImageProbe"), w!(""), WS_POPUP, x, y, 300, 200, None, None, Some(hinst.into()), None).unwrap();
+            let h = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("bunker.DragImageProbe"), w!(""), WS_POPUP, x, y, 300, 200, None, None, Some(hinst.into()), None).unwrap();
             let _ = ShowWindow(h, SW_SHOWNOACTIVATE);
             h
         };

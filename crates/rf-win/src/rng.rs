@@ -1,4 +1,4 @@
-//! Oxyplore's own random generator, built the way Bitcoin Core builds its own (`src/random.cpp`): no single source is trusted.
+//! BUNKER's own random generator, built the way Bitcoin Core builds its own (`src/random.cpp`): no single source is trusted.
 //!
 //! WHY NOT THE SYSTEM'S GENERATOR ALONE: if one source is weak, broken or watched (a flawed processor instruction, a compromised
 //! system library), the others still make the output unpredictable. The system's generator stays one of the sources, beside the

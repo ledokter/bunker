@@ -3,10 +3,10 @@
 /.claude/
 .superpowers/
 /notes/
-/oxyplorecom/
+/bunkercom/
 /macos/.build/
 /macos/build/
-/macos/Sources/Oxyplore/Generated/
+/macos/Sources/BUNKER/Generated/
 /macos/Sources/rf_macFFI/include/
 /crates/rf-mac/target/
 /.agent-screenshots/

@@ -1,5 +1,5 @@
 // App icon: id 1 is what GPUI loads for its windows (platform.rs load_icon).
-1 ICON "assets/oxyplore.ico"
+1 ICON "assets/bunker.ico"
 
 // The name Windows shows (Open with, Default apps, Task Manager).
 1 VERSIONINFO
@@ -12,13 +12,13 @@ BEGIN
   BEGIN
     BLOCK "041F04B0"
     BEGIN
-      VALUE "FileDescription", "Oxyplore"
+      VALUE "FileDescription", "BUNKER"
       VALUE "CompanyName", "Gelen Medya"
-      VALUE "ProductName", "Oxyplore"
+      VALUE "ProductName", "BUNKER"
       VALUE "FileVersion", "0.1.0"
       VALUE "ProductVersion", "0.1.0"
-      VALUE "OriginalFilename", "oxyplore.exe"
-      VALUE "InternalName", "oxyplore"
+      VALUE "OriginalFilename", "bunker.exe"
+      VALUE "InternalName", "bunker"
     END
   END
   BLOCK "VarFileInfo"

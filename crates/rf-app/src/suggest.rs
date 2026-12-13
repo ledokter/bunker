@@ -15,7 +15,7 @@ pub enum Tip {
     FileManager,
     /// Folders open here, but the Explorer windows other programs open do not.
     CatchExplorer,
-    /// An archive was browsed here: Windows' default app for archives can be oxyplore too.
+    /// An archive was browsed here: Windows' default app for archives can be bunker too.
     Archives,
     /// Disk usage walked a hard disk whose file table the administrator switch would have read.
     Admin,
@@ -49,7 +49,7 @@ impl Tip {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Facts {
     pub now_ms: i64,
-    /// oxyplore is the default file manager.
+    /// bunker is the default file manager.
     pub file_manager: bool,
     /// The administrator switch is on.
     pub admin: bool,
@@ -245,7 +245,7 @@ struct Now {
     admin: bool,
 }
 
-/// What is read from the disk and the registry for Quick setup: whether the dialogs' DLL is beside the program, whether oxyplore
+/// What is read from the disk and the registry for Quick setup: whether the dialogs' DLL is beside the program, whether bunker
 /// starts with Windows. Read off the interface's thread and kept for a few seconds: Home is drawn often, and each read was a file
 /// look and a registry read on every frame.
 static SLOW: std::sync::Mutex<Option<(std::time::Instant, bool, bool)>> = std::sync::Mutex::new(None);
@@ -287,22 +287,22 @@ impl Item {
         match self {
             Item::FileManager => (
                 L::AppWindow,
-                t!("Open folders in Oxyplore"),
+                t!("Open folders in BUNKER"),
                 t!("Win+E, folders on the desktop and other programs' \"Show in folder\""),
             ),
             Item::CatchExplorer => (
                 L::ExternalLink,
                 t!("Catch Explorer windows"),
-                t!("A folder opened in File Explorer opens in Oxyplore, whoever opened it"),
+                t!("A folder opened in File Explorer opens in BUNKER, whoever opened it"),
             ),
             Item::Dock => (L::PanelBottom, t!("Dock"), t!("Start, apps, tray and clock in place of the taskbar; one switch turns it off")),
             Item::Glass => (L::Sparkles, "HyperGlass", t!("The windows' background looks like frosted glass")),
             Item::Archives => (
                 L::FileArchive,
-                t!("Open archives in Oxyplore"),
-                t!("Zip, 7z and rar open with a double-click; pick Oxyplore on Windows' page"),
+                t!("Open archives in BUNKER"),
+                t!("Zip, 7z and rar open with a double-click; pick BUNKER on Windows' page"),
             ),
-            Item::Dialogs => (L::FolderOpen, t!("Open / Save dialogs"), t!("Other programs' open and save dialogs open with Oxyplore")),
+            Item::Dialogs => (L::FolderOpen, t!("Open / Save dialogs"), t!("Other programs' open and save dialogs open with BUNKER")),
             Item::Background => (L::Zap, t!("Keep running in the background"), t!("Stays ready after the window closes; folders open several times faster")),
             Item::StartWithWindows => (L::Power, t!("Start with Windows"), t!("Starts in the background when you sign in")),
             Item::Admin => (
@@ -351,7 +351,7 @@ fn in_background(cx: &mut App, job: impl FnOnce() + Send + 'static) {
     .detach();
 }
 
-/// Windows' Default apps page for oxyplore: only the user can pick the default app for archives there.
+/// Windows' Default apps page for bunker: only the user can pick the default app for archives there.
 fn open_default_apps() {
     let page = format!("ms-settings:defaultapps?registeredAppUser={}", rf_win::default_fm::APP_NAME);
     if let Err(e) = rf_win::shell::open(std::path::Path::new(&page)) {
@@ -418,7 +418,7 @@ pub fn quick_setup_shown(cx: &App) -> bool {
     !cx.global::<Settings>().quick_setup_closed
 }
 
-/// Quick setup, at the top of Home: what makes the most of oxyplore, each a click away; closed with its ✕.
+/// Quick setup, at the top of Home: what makes the most of bunker, each a click away; closed with its ✕.
 pub fn quick_setup(p: &Palette, width: f32, cx: &App) -> AnyElement {
     let s = cx.global::<Settings>();
     let n = now();
@@ -484,7 +484,7 @@ pub fn quick_setup(p: &Palette, width: f32, cx: &App) -> AnyElement {
                 ),
         )
         .child(div().text_xs().text_color(p.text_secondary).child(t!(
-            "What we suggest to get the most out of Oxyplore. Nothing turns on unless you turn it on; everything can be undone in Settings."
+            "What we suggest to get the most out of BUNKER. Nothing turns on unless you turn it on; everything can be undone in Settings."
         )))
         .child(grid)
         .into_any_element()
@@ -493,15 +493,15 @@ pub fn quick_setup(p: &Palette, width: f32, cx: &App) -> AnyElement {
 impl Tip {
     fn texts(self) -> (L, &'static str, &'static str) {
         match self {
-            Tip::FileManager => (L::AppWindow, t!("Win+E and the folders on the desktop still open Explorer. Open them in Oxyplore?"), t!("Open")),
+            Tip::FileManager => (L::AppWindow, t!("Win+E and the folders on the desktop still open Explorer. Open them in BUNKER?"), t!("Open")),
             Tip::CatchExplorer => (
                 L::ExternalLink,
-                t!("Some programs open Explorer themselves. Open those windows in Oxyplore too?"),
+                t!("Some programs open Explorer themselves. Open those windows in BUNKER too?"),
                 t!("Open"),
             ),
             Tip::Archives => (
                 L::FileArchive,
-                t!("Archives can open in Oxyplore with a double-click too: pick Oxyplore on Windows' page."),
+                t!("Archives can open in BUNKER with a double-click too: pick BUNKER on Windows' page."),
                 t!("Select"),
             ),
             Tip::Admin => (
@@ -509,10 +509,10 @@ impl Tip {
                 t!("Disk usage could be much faster on this hard disk. Turn on the features that need administrator rights and Windows asks once."),
                 t!("Open"),
             ),
-            Tip::Dock => (L::PanelBottom, t!("Would you like to try the Oxyplore Dock? It takes the taskbar's place, and one switch turns it off."), t!("Try it")),
+            Tip::Dock => (L::PanelBottom, t!("Would you like to try the BUNKER Dock? It takes the taskbar's place, and one switch turns it off."), t!("Try it")),
             Tip::Background => (
                 L::Zap,
-                t!("Running in the background is off, so Oxyplore starts from scratch for every window. Turn it on and folders open several times faster."),
+                t!("Running in the background is off, so BUNKER starts from scratch for every window. Turn it on and folders open several times faster."),
                 t!("Open"),
             ),
         }

@@ -10,8 +10,6 @@ use rf_win::apps::App;
 use rf_win::dock::{power, startapps, startlist, startpins};
 
 fn main() {
-    let turkish = rf_win::encoding::user_locale_is_turkish();
-    println!("user locale is Turkish: {turkish}");
 
     // the app list, on the shell thread like the dock does it
     let t = Instant::now();
@@ -34,14 +32,14 @@ fn main() {
 
     // the order and the headers
     let t = Instant::now();
-    startlist::sort_apps(&mut apps, turkish);
+    startlist::sort_apps(&mut apps);
     let sort_us = t.elapsed().as_micros();
     let t = Instant::now();
-    let rows = startlist::rows(&apps, turkish);
+    let rows = startlist::rows(&apps);
     let rows_us = t.elapsed().as_micros();
     let headers: Vec<String> = rows.iter().filter_map(|r| if let startlist::Row::Header(h) = r { Some(h.clone()) } else { None }).collect();
     println!("sort: {sort_us} us, rows: {} ({} headers: {}) in {rows_us} us", rows.len(), headers.len(), headers.join(" "));
-    let sorted = apps.windows(2).all(|w| startlist::compare(&w[0].name, &w[1].name, turkish) != std::cmp::Ordering::Greater);
+    let sorted = apps.windows(2).all(|w| startlist::compare(&w[0].name, &w[1].name) != std::cmp::Ordering::Greater);
     println!("list is in order: {sorted}");
 
     // the taskbar's pins and what seeding the Start panel from them gives

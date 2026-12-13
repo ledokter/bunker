@@ -7,7 +7,7 @@ Run it after texts were added or changed and before the translators (scripts/i18
 not in it is missing in no locale, and is shown in English everywhere).
 
 Where the texts come from:
-  * the list of crates/rf-app/src/i18n_en.rs: every text in English, the source language (Turkish is a translation, tr.json, since
+  * the list of crates/rf-app/src/i18n_en.rs: every text in English, the source language (since
     1.4). A word with two meanings carries its context before a U+0004 ("weather\\u{4}Clear"): "en" is the part after it;
   * the counted and templated texts of i18n.rs, whose keys begin with "@": they are kept as _source.json has them.
 An entry is {"id", "key", "en"} (and a "note" when a person wrote one); the id is FNV-1a 32 of the key, as `i18n::key_id`.

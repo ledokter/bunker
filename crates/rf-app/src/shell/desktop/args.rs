@@ -1,22 +1,22 @@
-//! The command line of `oxyplore --desktop-preview`. Pure.
+//! The command line of `bunker --desktop-preview`. Pure.
 //!
 //! ```text
-//! oxyplore --desktop-preview                       the real Desktop, READ-ONLY (selecting, opening and menus work; no file of the
+//! bunker --desktop-preview                       the real Desktop, READ-ONLY (selecting, opening and menus work; no file of the
 //!                                                    Desktop changes. The only thing written is our own layout file, and only after
 //!                                                    an icon was moved or the size / sort / alignment was changed)
-//! oxyplore --desktop-preview --writable            the real Desktop, operations enabled (NOT when a --folder was given and could
+//! bunker --desktop-preview --writable            the real Desktop, operations enabled (NOT when a --folder was given and could
 //!                                                    not be used: then the real Desktop is shown and stays read-only)
-//! oxyplore --desktop-preview --folder <path>       SCRATCH: that folder pretends to be the Desktop (only its contents, no Public
+//! bunker --desktop-preview --folder <path>       SCRATCH: that folder pretends to be the Desktop (only its contents, no Public
 //!                                                    Desktop, no system icons unless Settings -> Masaüstü says "Göster" for them), its own
 //!                                                    layout file, every operation acts on it
-//! OXYPLORE_DESKTOP_DIR=<path>                      the same as --folder (the argument wins)
-//! oxyplore --desktop-preview ... --monitor <n>     show the n-th monitor (1 = primary, the default)
+//! BUNKER_DESKTOP_DIR=<path>                      the same as --folder (the argument wins)
+//! bunker --desktop-preview ... --monitor <n>     show the n-th monitor (1 = primary, the default)
 //! ```
 
 use std::path::PathBuf;
 
 pub const ARG: &str = "--desktop-preview";
-pub const ENV_DIR: &str = "OXYPLORE_DESKTOP_DIR";
+pub const ENV_DIR: &str = "BUNKER_DESKTOP_DIR";
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PreviewArgs {
@@ -41,7 +41,7 @@ impl PreviewArgs {
     }
 }
 
-/// `args`: the command line after the program name; `env_dir`: the value of `OXYPLORE_DESKTOP_DIR`.
+/// `args`: the command line after the program name; `env_dir`: the value of `BUNKER_DESKTOP_DIR`.
 pub fn parse(args: &[String], env_dir: Option<&str>) -> PreviewArgs {
     let mut out = PreviewArgs::default();
     let mut it = args.iter().peekable();

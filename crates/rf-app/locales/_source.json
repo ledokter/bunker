@@ -1209,14 +1209,14 @@
   "en": "Default file manager (experimental)"
  },
  {
-  "id": "8e3bbdc4",
-  "key": "Folders and Win+E open in Oxyplore. Install it first with scripts\\install.ps1 (currently running from the build folder).",
-  "en": "Folders and Win+E open in Oxyplore. Install it first with scripts\\install.ps1 (currently running from the build folder)."
+  "id": "5af99823",
+  "key": "Folders and Win+E open in BUNKER. Install it first with scripts\\install.ps1 (currently running from the build folder).",
+  "en": "Folders and Win+E open in BUNKER. Install it first with scripts\\install.ps1 (currently running from the build folder)."
  },
  {
-  "id": "7eab98dd",
-  "key": "Folders and Win+E open in Oxyplore. Applies to this user only and can be reverted at any time.",
-  "en": "Folders and Win+E open in Oxyplore. Applies to this user only and can be reverted at any time."
+  "id": "adda0346",
+  "key": "Folders and Win+E open in BUNKER. Applies to this user only and can be reverted at any time.",
+  "en": "Folders and Win+E open in BUNKER. Applies to this user only and can be reverted at any time."
  },
  {
   "id": "18fe739b",
@@ -1304,14 +1304,14 @@
   "en": "Copying from archive:"
  },
  {
-  "id": "e1cf23ca",
-  "key": "Open archives with Oxyplore",
-  "en": "Open archives with Oxyplore"
+  "id": "d21dda05",
+  "key": "Open archives with BUNKER",
+  "en": "Open archives with BUNKER"
  },
  {
-  "id": "3d7942f1",
-  "key": "The default app for zip, 7z, rar and tar is chosen in Windows. Make Oxyplore the default on the page that opens.",
-  "en": "The default app for zip, 7z, rar and tar is chosen in Windows. Make Oxyplore the default on the page that opens."
+  "id": "9f4c8a96",
+  "key": "The default app for zip, 7z, rar and tar is chosen in Windows. Make BUNKER the default on the page that opens.",
+  "en": "The default app for zip, 7z, rar and tar is chosen in Windows. Make BUNKER the default on the page that opens."
  },
  {
   "id": "9a3135ee",
@@ -2620,9 +2620,9 @@
   "note": "Settings card title: right-click menu commands that the user chose to hide."
  },
  {
-  "id": "9a0044d0",
-  "key": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since Oxyplore started, and the hidden ones.",
-  "en": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since Oxyplore started, and the hidden ones."
+  "id": "1a6ac00b",
+  "key": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since BUNKER started, and the hidden ones.",
+  "en": "Click a command to leave it out of the right-click menu, and again to show it. Listed: the commands seen in menus since BUNKER started, and the hidden ones."
  },
  {
   "id": "9e7dc6e8",
@@ -2815,9 +2815,9 @@
   "en": "Add-ons"
  },
  {
-  "id": "e1001c67",
-  "key": "Add-ons join Oxyplore as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in Oxyplore's list, and can be removed at any time.",
-  "en": "Add-ons join Oxyplore as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in Oxyplore's list, and can be removed at any time."
+  "id": "9daa63cf",
+  "key": "Add-ons join BUNKER as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in BUNKER's list, and can be removed at any time.",
+  "en": "Add-ons join BUNKER as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in BUNKER's list, and can be removed at any time."
  },
  {
   "id": "00a7755b",
@@ -3325,14 +3325,14 @@
   "en": "Self-reported result · free and open source · Windows"
  },
  {
-  "id": "7a3421af",
-  "key": "Downloading Oxyplore {v}",
-  "en": "Downloading Oxyplore {v}"
+  "id": "fd02a778",
+  "key": "Downloading BUNKER {v}",
+  "en": "Downloading BUNKER {v}"
  },
  {
-  "id": "be7c3c76",
-  "key": "Oxyplore {v} is ready",
-  "en": "Oxyplore {v} is ready"
+  "id": "86613c77",
+  "key": "BUNKER {v} is ready",
+  "en": "BUNKER {v} is ready"
  },
  {
   "id": "af2c94df",
@@ -3631,24 +3631,24 @@
   "en": "Couldn't copy to the clipboard"
  },
  {
-  "id": "30bf4882",
-  "key": "Oxyplore opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}.",
-  "en": "Oxyplore opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}."
+  "id": "86992969",
+  "key": "BUNKER opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}.",
+  "en": "BUNKER opened a 100,000-file folder on my PC in {ours}. File Explorer took {theirs}."
  },
  {
-  "id": "ce7b6cae",
-  "key": "On this PC, Oxyplore opened the big folder {x} faster than File Explorer.",
-  "en": "On this PC, Oxyplore opened the big folder {x} faster than File Explorer."
+  "id": "abeb76fb",
+  "key": "On this PC, BUNKER opened the big folder {x} faster than File Explorer.",
+  "en": "On this PC, BUNKER opened the big folder {x} faster than File Explorer."
  },
  {
-  "id": "3d079e8b",
-  "key": "Oxyplore's engines and Windows'",
-  "en": "Oxyplore's engines and Windows'"
+  "id": "fe742836",
+  "key": "BUNKER's engines and Windows'",
+  "en": "BUNKER's engines and Windows'"
  },
  {
-  "id": "f4b97d70",
-  "key": "Oxyplore: a fast, free and open-source file manager for Windows.",
-  "en": "Oxyplore: a fast, free and open-source file manager for Windows."
+  "id": "aab9074b",
+  "key": "BUNKER: a fast, free and open-source file manager for Windows.",
+  "en": "BUNKER: a fast, free and open-source file manager for Windows."
  },
  {
   "id": "020d5f14",
@@ -3741,9 +3741,9 @@
   "en": "Medians of 3 runs (a warm-up run isn't counted). Time: from starting the app until its window stops changing for 500 ms. * The app was already running: CPU counts from when the window appeared, memory is the whole process. Memory is the figure Task Manager shows."
  },
  {
-  "id": "174e5a3a",
-  "key": "Oxyplore is free and made by one person. If you like it, star it on GitHub: it helps others find it.",
-  "en": "Oxyplore is free and made by one person. If you like it, star it on GitHub: it helps others find it."
+  "id": "cc90683d",
+  "key": "BUNKER is free and made by one person. If you like it, star it on GitHub: it helps others find it.",
+  "en": "BUNKER is free and made by one person. If you like it, star it on GitHub: it helps others find it."
  },
  {
   "id": "2eb91597",
@@ -4368,9 +4368,9 @@
   "en": "Checking…"
  },
  {
-  "id": "b7725b65",
-  "key": "Oxyplore is up to date.",
-  "en": "Oxyplore is up to date."
+  "id": "d14050bc",
+  "key": "BUNKER is up to date.",
+  "en": "BUNKER is up to date."
  },
  {
   "id": "7dce12c7",
@@ -4428,9 +4428,9 @@
   "en": "Star it on GitHub"
  },
  {
-  "id": "b123273e",
-  "key": "If Oxyplore is useful to you, it helps others find it.",
-  "en": "If Oxyplore is useful to you, it helps others find it."
+  "id": "6b2ec597",
+  "key": "If BUNKER is useful to you, it helps others find it.",
+  "en": "If BUNKER is useful to you, it helps others find it."
  },
  {
   "id": "5007d995",
@@ -4448,9 +4448,9 @@
   "en": "Update ready"
  },
  {
-  "id": "6d2cebc3",
-  "key": "Enjoying Oxyplore? A star on GitHub helps others find it.",
-  "en": "Enjoying Oxyplore? A star on GitHub helps others find it."
+  "id": "5dc07ef0",
+  "key": "Enjoying BUNKER? A star on GitHub helps others find it.",
+  "en": "Enjoying BUNKER? A star on GitHub helps others find it."
  },
  {
   "id": "51677b91",
@@ -4464,19 +4464,19 @@
   "en": "Don't show again"
  },
  {
-  "id": "12bccbf1",
-  "key": "Oxyplore in Open / Save dialogs",
-  "en": "Oxyplore in Open / Save dialogs"
+  "id": "dd47ea5c",
+  "key": "BUNKER in Open / Save dialogs",
+  "en": "BUNKER in Open / Save dialogs"
  },
  {
-  "id": "b9b83b37",
-  "key": "Apps' open, save and select-folder dialogs open in Oxyplore. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted.",
-  "en": "Apps' open, save and select-folder dialogs open in Oxyplore. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted."
+  "id": "40c9f3c4",
+  "key": "Apps' open, save and select-folder dialogs open in BUNKER. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted.",
+  "en": "Apps' open, save and select-folder dialogs open in BUNKER. Apps that add their own options to the dialog keep Windows' one. Apps already running pick it up once restarted."
  },
  {
-  "id": "702b7112",
-  "key": "oxyplore_dialog.dll is missing: install Oxyplore with the install script.",
-  "en": "oxyplore_dialog.dll is missing: install Oxyplore with the install script."
+  "id": "57162682",
+  "key": "bunker_dialog.dll is missing: install BUNKER with the install script.",
+  "en": "bunker_dialog.dll is missing: install BUNKER with the install script."
  },
  {
   "id": "da5ac4f8",
@@ -4639,9 +4639,9 @@
   "en": "DirectLook icon in the notification area"
  },
  {
-  "id": "a89ac76d",
-  "key": "Not shown while Oxyplore runs in the background: then Oxyplore's icon is the only one",
-  "en": "Not shown while Oxyplore runs in the background: then Oxyplore's icon is the only one"
+  "id": "cab837dd",
+  "key": "Not shown while BUNKER runs in the background: then BUNKER's icon is the only one",
+  "en": "Not shown while BUNKER runs in the background: then BUNKER's icon is the only one"
  },
  {
   "id": "b13c71bc",
@@ -4936,14 +4936,14 @@
   "en": "Solid"
  },
  {
-  "id": "acfd937c",
-  "key": "Oxyplore's menu on Recent items",
-  "en": "Oxyplore's menu on Recent items"
+  "id": "bca6668d",
+  "key": "BUNKER's menu on Recent items",
+  "en": "BUNKER's menu on Recent items"
  },
  {
-  "id": "79c017b2",
-  "key": "A right click on Home's recent items opens Oxyplore's menu instead of Windows' own",
-  "en": "A right click on Home's recent items opens Oxyplore's menu instead of Windows' own"
+  "id": "b8852f57",
+  "key": "A right click on Home's recent items opens BUNKER's menu instead of Windows' own",
+  "en": "A right click on Home's recent items opens BUNKER's menu instead of Windows' own"
  },
  {
   "id": "c63e3401",
@@ -4951,9 +4951,9 @@
   "en": "Windows' icons while pictures load"
  },
  {
-  "id": "8826db3b",
-  "key": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of Oxyplore's own",
-  "en": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of Oxyplore's own"
+  "id": "79c2996c",
+  "key": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of BUNKER's own",
+  "en": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of BUNKER's own"
  },
  {
   "id": "c56fca85",
@@ -5779,9 +5779,9 @@
   "en": "Always show"
  },
  {
-  "id": "0fb3a08f",
-  "key": "Oxyplore is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open Oxyplore again.",
-  "en": "Oxyplore is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open Oxyplore again."
+  "id": "f5c373eb",
+  "key": "BUNKER is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open BUNKER again.",
+  "en": "BUNKER is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open BUNKER again."
  },
  {
   "id": "7238c5ea",
@@ -5900,9 +5900,9 @@
   "en": "settings.toml opens in a text editor"
  },
  {
-  "id": "9c48a463",
-  "key": "Open Oxyplore when Windows starts",
-  "en": "Open Oxyplore when Windows starts"
+  "id": "0adf57a8",
+  "key": "Open BUNKER when Windows starts",
+  "en": "Open BUNKER when Windows starts"
  },
  {
   "id": "de49995f",
@@ -5915,9 +5915,9 @@
   "en": "Features that need administrator rights"
  },
  {
-  "id": "e83bc06d",
-  "key": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, Oxyplore never asks for administrator rights. Turning it off undoes everything it did.",
-  "en": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, Oxyplore never asks for administrator rights. Turning it off undoes everything it did."
+  "id": "67c7d486",
+  "key": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, BUNKER never asks for administrator rights. Turning it off undoes everything it did.",
+  "en": "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, BUNKER never asks for administrator rights. Turning it off undoes everything it did."
  },
  {
   "id": "1adeb46b",
@@ -5980,9 +5980,9 @@
   "en": "Set as default file manager"
  },
  {
-  "id": "c1f0d1a9",
-  "key": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in Oxyplore. Applies to this user only and can be reverted at any time.",
-  "en": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in Oxyplore. Applies to this user only and can be reverted at any time."
+  "id": "2f8720ca",
+  "key": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in BUNKER. Applies to this user only and can be reverted at any time.",
+  "en": "Folders, Win+E and File Explorer itself (also when started from search or its shortcut) open in BUNKER. Applies to this user only and can be reverted at any time."
  },
  {
   "id": "2c662706",
@@ -6491,14 +6491,14 @@
   "en": "Notify when long operations finish"
  },
  {
-  "id": "d8a63642",
-  "key": "When copying, moving or compressing took over 10 seconds and Oxyplore isn't in front",
-  "en": "When copying, moving or compressing took over 10 seconds and Oxyplore isn't in front"
+  "id": "790c398b",
+  "key": "When copying, moving or compressing took over 10 seconds and BUNKER isn't in front",
+  "en": "When copying, moving or compressing took over 10 seconds and BUNKER isn't in front"
  },
  {
-  "id": "57efc7e5",
-  "key": "Open Oxyplore",
-  "en": "Open Oxyplore"
+  "id": "b87b30a6",
+  "key": "Open BUNKER",
+  "en": "Open BUNKER"
  },
  {
   "id": "34ce44a5",
@@ -6656,9 +6656,9 @@
   "en": "Folder windows opened in File Explorer"
  },
  {
-  "id": "0b234d7b",
-  "key": "A new File Explorer window that shows a folder on disk is closed and the same place opens in Oxyplore, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while Oxyplore is running.",
-  "en": "A new File Explorer window that shows a folder on disk is closed and the same place opens in Oxyplore, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while Oxyplore is running."
+  "id": "d7ec98f9",
+  "key": "A new File Explorer window that shows a folder on disk is closed and the same place opens in BUNKER, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while BUNKER is running.",
+  "en": "A new File Explorer window that shows a folder on disk is closed and the same place opens in BUNKER, whoever opened it (a program or you). Places that are not on disk, such as This PC and Control Panel, stay in File Explorer. Works while BUNKER is running."
  },
  {
   "id": "e119bddb",
@@ -6791,9 +6791,9 @@
   "en": "Map network drive…"
  },
  {
-  "id": "3d156fc6",
-  "key": "Restart Oxyplore",
-  "en": "Restart Oxyplore"
+  "id": "2ea11379",
+  "key": "Restart BUNKER",
+  "en": "Restart BUNKER"
  },
  {
   "id": "ff8d6ad8",
@@ -6949,9 +6949,9 @@
   "en": "File and folder result limit"
  },
  {
-  "id": "2612697e",
-  "key": "Important update: Oxyplore {v}",
-  "en": "Important update: Oxyplore {v}"
+  "id": "a85a1c3d",
+  "key": "Important update: BUNKER {v}",
+  "en": "Important update: BUNKER {v}"
  },
  {
   "id": "316b164d",
@@ -7114,9 +7114,9 @@
   "en": "This image could not be opened"
  },
  {
-  "id": "a68dfeca",
-  "key": "Open in Oxyplore",
-  "en": "Open in Oxyplore"
+  "id": "d6bc7d05",
+  "key": "Open in BUNKER",
+  "en": "Open in BUNKER"
  },
  {
   "id": "37430bc5",
@@ -7165,9 +7165,9 @@
   "en": "Preview with Space in Explorer and on the desktop too"
  },
  {
-  "id": "ba5e16fd",
-  "key": "When on, Oxyplore keeps running in the background and opens when Windows starts (icon in the notification area)",
-  "en": "When on, Oxyplore keeps running in the background and opens when Windows starts (icon in the notification area)"
+  "id": "ebd6a72e",
+  "key": "When on, BUNKER keeps running in the background and opens when Windows starts (icon in the notification area)",
+  "en": "When on, BUNKER keeps running in the background and opens when Windows starts (icon in the notification area)"
  },
  {
   "id": "1f16c35e",
@@ -7295,14 +7295,14 @@
   "en": "Use DirectLook"
  },
  {
-  "id": "74d5ecd2",
-  "key": "Preview with Space. Runs as a separate program: it doesn't slow Oxyplore down, and if one closes the other is unaffected.",
-  "en": "Preview with Space. Runs as a separate program: it doesn't slow Oxyplore down, and if one closes the other is unaffected."
+  "id": "393dcda7",
+  "key": "Preview with Space. Runs as a separate program: it doesn't slow BUNKER down, and if one closes the other is unaffected.",
+  "en": "Preview with Space. Runs as a separate program: it doesn't slow BUNKER down, and if one closes the other is unaffected."
  },
  {
-  "id": "42bad62f",
-  "key": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while Oxyplore is closed",
-  "en": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while Oxyplore is closed"
+  "id": "16273010",
+  "key": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while BUNKER is closed",
+  "en": "DirectLook keeps running in the background and opens when Windows starts (icon in the notification area), even while BUNKER is closed"
  },
  {
   "id": "dbf0cddf",
@@ -7939,19 +7939,19 @@
   "en": "the certificate is not valid for code signing"
  },
  {
-  "id": "b88ca899",
-  "key": "Hi, I'm Özer. I build Oxyplore on my own, in my spare time. If it helps you, would you buy me a coffee?",
-  "en": "Hi, I'm Özer. I build Oxyplore on my own, in my spare time. If it helps you, would you buy me a coffee?"
+  "id": "c0f82ce8",
+  "key": "Hi, I'm Özer. I build BUNKER on my own, in my spare time. If it helps you, would you buy me a coffee?",
+  "en": "Hi, I'm Özer. I build BUNKER on my own, in my spare time. If it helps you, would you buy me a coffee?"
  },
  {
-  "id": "bfd58c7d",
-  "key": "You've opened Oxyplore {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner.",
-  "en": "You've opened Oxyplore {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner."
+  "id": "b47056be",
+  "key": "You've opened BUNKER {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner.",
+  "en": "You've opened BUNKER {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner."
  },
  {
-  "id": "d95886cc",
-  "key": "Oxyplore is free, ad-free and open source, and it will stay that way. It lives on small support from people like you.",
-  "en": "Oxyplore is free, ad-free and open source, and it will stay that way. It lives on small support from people like you."
+  "id": "d3bdea1d",
+  "key": "BUNKER is free, ad-free and open source, and it will stay that way. It lives on small support from people like you.",
+  "en": "BUNKER is free, ad-free and open source, and it will stay that way. It lives on small support from people like you."
  },
  {
   "id": "520dc98b",
@@ -7974,9 +7974,9 @@
   "en": "Buy a coffee for the developer"
  },
  {
-  "id": "f9f8f3e7",
-  "key": "I build Oxyplore on my own; every bit of support helps me keep going.",
-  "en": "I build Oxyplore on my own; every bit of support helps me keep going."
+  "id": "ab768b32",
+  "key": "I build BUNKER on my own; every bit of support helps me keep going.",
+  "en": "I build BUNKER on my own; every bit of support helps me keep going."
  },
  {
   "id": "cf351535",
@@ -7984,29 +7984,29 @@
   "en": "Would you support me with a coffee so I can keep building it?"
  },
  {
-  "id": "981ee85c",
-  "key": "In the speed test on this PC, Oxyplore opened a folder of {files} files {x}× faster than File Explorer.",
-  "en": "In the speed test on this PC, Oxyplore opened a folder of {files} files {x}× faster than File Explorer."
+  "id": "3a17ec33",
+  "key": "In the speed test on this PC, BUNKER opened a folder of {files} files {x}× faster than File Explorer.",
+  "en": "In the speed test on this PC, BUNKER opened a folder of {files} files {x}× faster than File Explorer."
  },
  {
-  "id": "5a4bee6c",
-  "key": "In the speed test on this PC, showing the same folder, Oxyplore used {x}× less memory than File Explorer, as Task Manager counts it.",
-  "en": "In the speed test on this PC, showing the same folder, Oxyplore used {x}× less memory than File Explorer, as Task Manager counts it."
+  "id": "950515bf",
+  "key": "In the speed test on this PC, showing the same folder, BUNKER used {x}× less memory than File Explorer, as Task Manager counts it.",
+  "en": "In the speed test on this PC, showing the same folder, BUNKER used {x}× less memory than File Explorer, as Task Manager counts it."
  },
  {
-  "id": "4c1609a4",
-  "key": "In the speed test on this PC, Oxyplore copied files {x}× faster than Windows.",
-  "en": "In the speed test on this PC, Oxyplore copied files {x}× faster than Windows."
+  "id": "ed1adaa7",
+  "key": "In the speed test on this PC, BUNKER copied files {x}× faster than Windows.",
+  "en": "In the speed test on this PC, BUNKER copied files {x}× faster than Windows."
  },
  {
-  "id": "2e93421f",
-  "key": "In the speed test on this PC, Oxyplore extracted a ZIP archive {x}× faster than Windows.",
-  "en": "In the speed test on this PC, Oxyplore extracted a ZIP archive {x}× faster than Windows."
+  "id": "a54cc4b2",
+  "key": "In the speed test on this PC, BUNKER extracted a ZIP archive {x}× faster than Windows.",
+  "en": "In the speed test on this PC, BUNKER extracted a ZIP archive {x}× faster than Windows."
  },
  {
-  "id": "7c2b8dbc",
-  "key": "In the speed test on this PC, Oxyplore searched {entries} items by name in {ms} ms.",
-  "en": "In the speed test on this PC, Oxyplore searched {entries} items by name in {ms} ms."
+  "id": "7e6e6921",
+  "key": "In the speed test on this PC, BUNKER searched {entries} items by name in {ms} ms.",
+  "en": "In the speed test on this PC, BUNKER searched {entries} items by name in {ms} ms."
  },
  {
   "id": "e3014911",
@@ -8349,9 +8349,9 @@
   "en": "Log file"
  },
  {
-  "id": "b66e824b",
-  "key": "Warnings and errors are written to oxyplore.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem.",
-  "en": "Warnings and errors are written to oxyplore.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem."
+  "id": "f7070480",
+  "key": "Warnings and errors are written to bunker.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem.",
+  "en": "Warnings and errors are written to bunker.log (1 MB at most; a full one becomes .old). It can be attached when reporting a problem."
  },
  {
   "id": "c790b064",
@@ -8580,9 +8580,9 @@
   "en": "Show the dock (experimental)"
  },
  {
-  "id": "a4a40fb9",
-  "key": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when Oxyplore closes; the Windows taskbar is left as it is.",
-  "en": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when Oxyplore closes; the Windows taskbar is left as it is."
+  "id": "6c62f1ae",
+  "key": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when BUNKER closes; the Windows taskbar is left as it is.",
+  "en": "Three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It runs as a process of its own and stays open when BUNKER closes; the Windows taskbar is left as it is."
  },
  {
   "id": "a86b832b",
@@ -8734,9 +8734,9 @@
   "en": "Bends and frosts what is behind the window like real glass. It watches the screen live and redraws on every change, so it uses more GPU and battery than Mica."
  },
  {
-  "id": "1b3cdcc6",
-  "key": "On this version of Windows, or while the screenshot border permission is off, Oxyplore windows do not appear in screenshots, recordings or screen sharing.",
-  "en": "On this version of Windows, or while the screenshot border permission is off, Oxyplore windows do not appear in screenshots, recordings or screen sharing."
+  "id": "6a91460d",
+  "key": "On this version of Windows, or while the screenshot border permission is off, BUNKER windows do not appear in screenshots, recordings or screen sharing.",
+  "en": "On this version of Windows, or while the screenshot border permission is off, BUNKER windows do not appear in screenshots, recordings or screen sharing."
  },
  {
   "id": "31d8ec43",
@@ -8749,9 +8749,9 @@
   "en": "All apps"
  },
  {
-  "id": "c965c87b",
-  "key": "Start Oxyplore in the background to search files",
-  "en": "Start Oxyplore in the background to search files"
+  "id": "93643534",
+  "key": "Start BUNKER in the background to search files",
+  "en": "Start BUNKER in the background to search files"
  },
  {
   "id": "d1ed3c08",
@@ -8884,24 +8884,24 @@
   "en": "Brightness"
  },
  {
-  "id": "ca3e5056",
-  "key": "Use the Oxyplore Start menu",
-  "en": "Use the Oxyplore Start menu"
+  "id": "b6fc5773",
+  "key": "Use the BUNKER Start menu",
+  "en": "Use the BUNKER Start menu"
  },
  {
-  "id": "3e17d91d",
-  "key": "The dock's logo and search field open the Oxyplore Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.",
-  "en": "The dock's logo and search field open the Oxyplore Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open."
+  "id": "65110e50",
+  "key": "The dock's logo and search field open the BUNKER Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open.",
+  "en": "The dock's logo and search field open the BUNKER Start panel instead of Windows' Start menu. When off, Windows' Start menu and the quick search open."
  },
  {
-  "id": "8d003b8d",
-  "key": "Use the Oxyplore control centre",
-  "en": "Use the Oxyplore control centre"
+  "id": "e1c36fd4",
+  "key": "Use the BUNKER control centre",
+  "en": "Use the BUNKER control centre"
  },
  {
-  "id": "e1447900",
-  "key": "The dock's network and volume symbols open the Oxyplore panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.",
-  "en": "The dock's network and volume symbols open the Oxyplore panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open."
+  "id": "a4fd341b",
+  "key": "The dock's network and volume symbols open the BUNKER panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open.",
+  "en": "The dock's network and volume symbols open the BUNKER panel instead of Windows' quick settings: sound, network, Bluetooth, now playing, brightness. When off, Windows' quick settings open."
  },
  {
   "id": "653f5425",
@@ -9507,14 +9507,14 @@
   "en": "Rules start with an empty list."
  },
  {
-  "id": "8cbe06b9",
-  "key": "The rules file could not be read or set aside; rules will not be saved. Restart Oxyplore.",
-  "en": "The rules file could not be read or set aside; rules will not be saved. Restart Oxyplore."
+  "id": "7d439cd0",
+  "key": "The rules file could not be read or set aside; rules will not be saved. Restart BUNKER.",
+  "en": "The rules file could not be read or set aside; rules will not be saved. Restart BUNKER."
  },
  {
-  "id": "14acbb0e",
-  "key": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart Oxyplore.",
-  "en": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart Oxyplore."
+  "id": "bcc0c50f",
+  "key": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart BUNKER.",
+  "en": "The rules file cannot be read right now; writing could overwrite it, so rules will not be saved. Restart BUNKER."
  },
  {
   "id": "3cdb7ee4",
@@ -9692,9 +9692,9 @@
   "en": "The AppData folder cannot be organized: apps keep their settings there"
  },
  {
-  "id": "f33acdac",
-  "key": "Oxyplore's own settings and data folder cannot be organized",
-  "en": "Oxyplore's own settings and data folder cannot be organized"
+  "id": "79cd699d",
+  "key": "BUNKER's own settings and data folder cannot be organized",
+  "en": "BUNKER's own settings and data folder cannot be organized"
  },
  {
   "id": "b35135fa",
@@ -10019,9 +10019,9 @@
   "en": "Use Windows' own desktop"
  },
  {
-  "id": "bd15f502",
-  "key": "While the Dock runs, Oxyplore does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing.",
-  "en": "While the Dock runs, Oxyplore does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing."
+  "id": "28adbf3d",
+  "key": "While the Dock runs, BUNKER does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing.",
+  "en": "While the Dock runs, BUNKER does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing."
  },
  {
   "id": "9dc3aa14",
@@ -10079,9 +10079,9 @@
   "en": "Programs by file type"
  },
  {
-  "id": "09c033e6",
-  "key": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only Oxyplore follows these lists; Windows' default programs do not change.",
-  "en": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only Oxyplore follows these lists; Windows' default programs do not change."
+  "id": "6e9871c9",
+  "key": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only BUNKER follows these lists; Windows' default programs do not change.",
+  "en": "Make your own list of programs for a file type: the first program in the list opens that type on a double click, and all of them stand at the top of \"Open with\" in the right-click menu. Programs are given by their paths, so a program Windows does not know works too. Only BUNKER follows these lists; Windows' default programs do not change."
  },
  {
   "id": "0133067b",
@@ -10219,9 +10219,9 @@
   "en": "The program could not be started"
  },
  {
-  "id": "f7e59fb9",
-  "key": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart Oxyplore.",
-  "en": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart Oxyplore."
+  "id": "8b014dd0",
+  "key": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart BUNKER.",
+  "en": "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart BUNKER."
  },
  {
   "id": "3bb34f8c",
@@ -10514,14 +10514,14 @@
   "en": "Not available for these items"
  },
  {
-  "id": "b9ee26a6",
-  "key": "Oxyplore desktop (preview, scratch folder)",
-  "en": "Oxyplore desktop (preview, scratch folder)"
+  "id": "4f01ff7d",
+  "key": "BUNKER desktop (preview, scratch folder)",
+  "en": "BUNKER desktop (preview, scratch folder)"
  },
  {
-  "id": "dc2c3a58",
-  "key": "Oxyplore desktop (preview)",
-  "en": "Oxyplore desktop (preview)"
+  "id": "45594707",
+  "key": "BUNKER desktop (preview)",
+  "en": "BUNKER desktop (preview)"
  },
  {
   "id": "41e55a63",
@@ -10584,9 +10584,9 @@
   "en": "Medium"
  },
  {
-  "id": "7d18534e",
-  "key": "Let Oxyplore draw the desktop (experimental)",
-  "en": "Let Oxyplore draw the desktop (experimental)"
+  "id": "c577b9e9",
+  "key": "Let BUNKER draw the desktop (experimental)",
+  "en": "Let BUNKER draw the desktop (experimental)"
  },
  {
   "id": "b667d590",
@@ -10594,9 +10594,9 @@
   "en": "Explorer's desktop stays underneath and is visible again when the dock stops."
  },
  {
-  "id": "0aba704d",
-  "key": "The real Desktop is protected: this test copy was not given OXYPLORE_DESKTOP_DIR",
-  "en": "The real Desktop is protected: this test copy was not given OXYPLORE_DESKTOP_DIR"
+  "id": "4962a132",
+  "key": "The real Desktop is protected: this test copy was not given BUNKER_DESKTOP_DIR",
+  "en": "The real Desktop is protected: this test copy was not given BUNKER_DESKTOP_DIR"
  },
  {
   "id": "381d190f",
@@ -10669,24 +10669,24 @@
   "en": "Notification access is off. Allow it in Windows."
  },
  {
-  "id": "5bd4512e",
-  "key": "Use Oxyplore's calendar",
-  "en": "Use Oxyplore's calendar"
+  "id": "d52b4b83",
+  "key": "Use BUNKER's calendar",
+  "en": "Use BUNKER's calendar"
  },
  {
-  "id": "6f8239c5",
-  "key": "Use Oxyplore's notification panel",
-  "en": "Use Oxyplore's notification panel"
+  "id": "5c17e524",
+  "key": "Use BUNKER's notification panel",
+  "en": "Use BUNKER's notification panel"
  },
  {
-  "id": "02ffbc22",
-  "key": "Clicking the clock in the dock opens Oxyplore's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.",
-  "en": "Clicking the clock in the dock opens Oxyplore's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open."
+  "id": "1656d583",
+  "key": "Clicking the clock in the dock opens BUNKER's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open.",
+  "en": "Clicking the clock in the dock opens BUNKER's own panel instead of Windows' calendar: the month, a grid of days without week numbers, the time with seconds. When off, Windows' notification centre and calendar open."
  },
  {
-  "id": "d40c5c2f",
-  "key": "Clicking the bell in the dock opens Oxyplore's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.",
-  "en": "Clicking the bell in the dock opens Oxyplore's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens."
+  "id": "7d7b7798",
+  "key": "Clicking the bell in the dock opens BUNKER's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens.",
+  "en": "Clicking the bell in the dock opens BUNKER's own panel instead of Windows' notification centre: other apps' notifications grouped by app, and an accent-coloured badge with the number of notifications on the bell while there are any. When off, Windows' notification centre opens."
  },
  {
   "id": "ecbf35af",
@@ -10699,24 +10699,24 @@
   "en": "(untitled)"
  },
  {
-  "id": "df74fc45",
-  "key": "Windows key opens Oxyplore's Start (experimental)",
-  "en": "Windows key opens Oxyplore's Start (experimental)"
+  "id": "8240ba88",
+  "key": "Windows key opens BUNKER's Start (experimental)",
+  "en": "Windows key opens BUNKER's Start (experimental)"
  },
  {
-  "id": "a0858948",
-  "key": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour.",
-  "en": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour."
+  "id": "22f64ea8",
+  "key": "While on, BUNKER listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If BUNKER stops or stalls, Windows goes back to its own behaviour.",
+  "en": "While on, BUNKER listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself; it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. Shortcuts that use the Windows key are left alone. If BUNKER stops or stalls, Windows goes back to its own behaviour."
  },
  {
-  "id": "910ef845",
-  "key": "Alt+Tab opens Oxyplore's window switcher (experimental)",
-  "en": "Alt+Tab opens Oxyplore's window switcher (experimental)"
+  "id": "dc626584",
+  "key": "Alt+Tab opens BUNKER's window switcher (experimental)",
+  "en": "Alt+Tab opens BUNKER's window switcher (experimental)"
  },
  {
-  "id": "77e17a38",
-  "key": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If Oxyplore stops or stalls, Windows' own Alt+Tab comes back.",
-  "en": "While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If Oxyplore stops or stalls, Windows' own Alt+Tab comes back."
+  "id": "ee9762c0",
+  "key": "While on, BUNKER listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If BUNKER stops or stalls, Windows' own Alt+Tab comes back.",
+  "en": "While on, BUNKER listens to the keyboard with a system-wide hook and looks only at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and letting go of Alt); it does not store, record or forward any other key. To keep the menu bar of the program in front from activating when Alt is released it sends one invisible key that does nothing. If BUNKER stops or stalls, Windows' own Alt+Tab comes back."
  },
  {
   "id": "5a5c7acf",
@@ -10780,9 +10780,9 @@
   "en": "Right-click menu on icons"
  },
  {
-  "id": "c9c9c8a8",
-  "key": "A right click on an app's icon in the dock opens Oxyplore's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.",
-  "en": "A right click on an app's icon in the dock opens Oxyplore's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written."
+  "id": "81e1bfed",
+  "key": "A right click on an app's icon in the dock opens BUNKER's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written.",
+  "en": "A right click on an app's icon in the dock opens BUNKER's own menu: the app's name, pin to / remove from the dock, and close windows. The dock keeps its own list of pins; the Windows taskbar's pins are never written."
  },
  {
   "id": "cb48a5f3",
@@ -11010,14 +11010,14 @@
   "en": "Not specified"
  },
  {
-  "id": "7c31b127",
-  "key": "Let Oxyplore collect tray icons too (experimental)",
-  "en": "Let Oxyplore collect tray icons too (experimental)"
+  "id": "31a48348",
+  "key": "Let BUNKER collect tray icons too (experimental)",
+  "en": "Let BUNKER collect tray icons too (experimental)"
  },
  {
-  "id": "b69fecb0",
-  "key": "When on, Oxyplore receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when Oxyplore stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete.",
-  "en": "When on, Oxyplore receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when Oxyplore stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete."
+  "id": "b5cc4472",
+  "key": "When on, BUNKER receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when BUNKER stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete.",
+  "en": "When on, BUNKER receives the icon messages that programs send to the notification area with a window placed in front of the Explorer taskbar's window, keeps them, and also passes every message on to Explorer unchanged; Explorer's own tray works exactly as before. The dock does not show the icons yet. When you turn it off, or when BUNKER stops, this window is removed and programs are asked to add their icons again. Because every message also goes to Explorer, Explorer's own list stays complete."
  },
  {
   "id": "407d9c72",
@@ -11025,9 +11025,9 @@
   "en": "Hide the Windows taskbar (experimental)"
  },
  {
-  "id": "2ca5fe7d",
-  "key": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If Oxyplore stops unexpectedly, a small helper program (oxyplore-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the Oxyplore Start panel, turn on the Windows key switch below as well.",
-  "en": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If Oxyplore stops unexpectedly, a small helper program (oxyplore-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the Oxyplore Start panel, turn on the Windows key switch below as well."
+  "id": "188e026e",
+  "key": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If BUNKER stops unexpectedly, a small helper program (bunker-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the BUNKER Start panel, turn on the Windows key switch below as well.",
+  "en": "While the dock runs, the Windows taskbar and its notification-area icons are hidden; they come back when the dock stops. None of Windows' taskbar settings is changed. If BUNKER stops unexpectedly, a small helper program (bunker-shellguard.exe) brings the taskbar back within a second or two; if the helper is not running, the taskbar is not hidden. The Windows key and Windows' own flyouts (Start, quick settings, clock) still open where the hidden taskbar was; to have the Windows key open the BUNKER Start panel, turn on the Windows key switch below as well."
  },
  {
   "id": "09954a5e",
@@ -11110,9 +11110,9 @@
   "en": "Also keep thumbnails on disk"
  },
  {
-  "id": "1bcafe1c",
-  "key": "Thumbnails that are made are also written to Oxyplore's own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes.",
-  "en": "Thumbnails that are made are also written to Oxyplore's own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes."
+  "id": "cf9ff253",
+  "key": "Thumbnails that are made are also written to BUNKER's own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes.",
+  "en": "Thumbnails that are made are also written to BUNKER's own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes."
  },
  {
   "id": "25e556b4",
@@ -11344,9 +11344,9 @@
   "en": "Shift+right-click opens Windows' classic menu"
  },
  {
-  "id": "2455c420",
-  "key": "Off, Shift+right-click opens Oxyplore's menu with every command.",
-  "en": "Off, Shift+right-click opens Oxyplore's menu with every command."
+  "id": "1358d03d",
+  "key": "Off, Shift+right-click opens BUNKER's menu with every command.",
+  "en": "Off, Shift+right-click opens BUNKER's menu with every command."
  },
  {
   "id": "745f7bc4",
@@ -11354,9 +11354,9 @@
   "en": "Another program opens folders"
  },
  {
-  "id": "5691474f",
-  "key": "{program} is registered as the program that opens folders: Windows opens them with it, and Oxyplore's default file manager setting has no effect.",
-  "en": "{program} is registered as the program that opens folders: Windows opens them with it, and Oxyplore's default file manager setting has no effect."
+  "id": "41648cb4",
+  "key": "{program} is registered as the program that opens folders: Windows opens them with it, and BUNKER's default file manager setting has no effect.",
+  "en": "{program} is registered as the program that opens folders: Windows opens them with it, and BUNKER's default file manager setting has no effect."
  },
  {
   "id": "7cafee9a",
@@ -11364,9 +11364,9 @@
   "en": "That program can't be found anymore, so folders may not open at all (\"Application not found\")."
  },
  {
-  "id": "2bf32e2b",
-  "key": "Use Oxyplore anyway",
-  "en": "Use Oxyplore anyway"
+  "id": "66cfe82a",
+  "key": "Use BUNKER anyway",
+  "en": "Use BUNKER anyway"
  },
  {
   "id": "a038e50d",
@@ -11466,34 +11466,34 @@
   "en": "Yes, turn it on"
  },
  {
-  "id": "c924a016",
-  "key": "Oxyplore as the Windows shell (experimental)",
-  "en": "Oxyplore as the Windows shell (experimental)"
+  "id": "8c04d959",
+  "key": "BUNKER as the Windows shell (experimental)",
+  "en": "BUNKER as the Windows shell (experimental)"
  },
  {
-  "id": "44cae68a",
-  "key": "From the next sign-in, Oxyplore's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself.",
-  "en": "From the next sign-in, Oxyplore's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself."
+  "id": "decae189",
+  "key": "From the next sign-in, BUNKER's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself.",
+  "en": "From the next sign-in, BUNKER's desktop, dock and Start open instead of Explorer. Turn it off and sign in again to get Explorer back. If something goes wrong, or Shift is held while signing in, Explorer opens by itself."
  },
  {
-  "id": "bc16cba4",
-  "key": "Make Oxyplore the Windows shell?",
-  "en": "Make Oxyplore the Windows shell?"
+  "id": "de2fd6f9",
+  "key": "Make BUNKER the Windows shell?",
+  "en": "Make BUNKER the Windows shell?"
  },
  {
-  "id": "db63abf1",
-  "key": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from Oxyplore. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once.",
-  "en": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from Oxyplore. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once."
+  "id": "fecdf290",
+  "key": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from BUNKER. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once.",
+  "en": "At the next sign-in Explorer does not start; the desktop, taskbar and Start come from BUNKER. Experimental: some parts of Windows (notifications, starting some apps) may be missing. To go back, turn this switch off and sign in again; holding Shift while signing in also opens Explorer that once."
  },
  {
-  "id": "e376806e",
-  "key": "Oxyplore's Open / Save windows",
-  "en": "Oxyplore's Open / Save windows"
+  "id": "82f2fd15",
+  "key": "BUNKER's Open / Save windows",
+  "en": "BUNKER's Open / Save windows"
  },
  {
-  "id": "7486a815",
-  "key": "This file also changes programs Oxyplore starts. Take them only if you trust the file:",
-  "en": "This file also changes programs Oxyplore starts. Take them only if you trust the file:"
+  "id": "ca486b56",
+  "key": "This file also changes programs BUNKER starts. Take them only if you trust the file:",
+  "en": "This file also changes programs BUNKER starts. Take them only if you trust the file:"
  },
  {
   "id": "07fdde4b",
@@ -11600,9 +11600,9 @@
   "en": "Let scripts read the open folders"
  },
  {
-  "id": "372977ce",
-  "key": "\"Oxyplore --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.",
-  "en": "\"Oxyplore --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it."
+  "id": "a51e12d9",
+  "key": "\"BUNKER --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.",
+  "en": "\"BUNKER --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it."
  },
  {
   "id": "0434e324",
@@ -11752,9 +11752,9 @@
   "en": "A click on Extract in the right-click menu extracts the archive this way at once; the other ways open when you hover over it"
  },
  {
-  "id": "30b84bb2",
-  "key": "A right click opens Windows' classic menu instead of Oxyplore's menu",
-  "en": "A right click opens Windows' classic menu instead of Oxyplore's menu"
+  "id": "b25234c7",
+  "key": "A right click opens Windows' classic menu instead of BUNKER's menu",
+  "en": "A right click opens Windows' classic menu instead of BUNKER's menu"
  },
  {
   "id": "e118d1b3",
@@ -12094,14 +12094,14 @@
   "en": "Follow Windows' setting"
  },
  {
-  "id": "01e57acc",
-  "key": "The desktop is the one Oxyplore draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.",
-  "en": "The desktop is the one Oxyplore draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default."
+  "id": "755e2603",
+  "key": "The desktop is the one BUNKER draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.",
+  "en": "The desktop is the one BUNKER draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default."
  },
  {
-  "id": "cd82e449",
-  "key": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the Oxyplore desktop and leave Explorer's desktop alone.",
-  "en": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the Oxyplore desktop and leave Explorer's desktop alone."
+  "id": "5420e696",
+  "key": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the BUNKER desktop and leave Explorer's desktop alone.",
+  "en": "Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the BUNKER desktop and leave Explorer's desktop alone."
  },
  {
   "id": "bc4a2045",
@@ -12109,9 +12109,9 @@
   "en": "Icon size, align to grid, auto arrange and sorting belong to the desktop's layout: change them from the menu that opens when you right-click the desktop."
  },
  {
-  "id": "18cf8ec5",
-  "key": "The Oxyplore desktop is off: your choices are saved and applied when the desktop is turned on.",
-  "en": "The Oxyplore desktop is off: your choices are saved and applied when the desktop is turned on."
+  "id": "1965f772",
+  "key": "The BUNKER desktop is off: your choices are saved and applied when the desktop is turned on.",
+  "en": "The BUNKER desktop is off: your choices are saved and applied when the desktop is turned on."
  },
  {
   "id": "ae5321ea",
@@ -12129,9 +12129,9 @@
   "en": "This PC"
  },
  {
-  "id": "3e8c12e4",
-  "key": "A double click opens it in Oxyplore; its right-click menu has Properties (System).",
-  "en": "A double click opens it in Oxyplore; its right-click menu has Properties (System)."
+  "id": "444320f5",
+  "key": "A double click opens it in BUNKER; its right-click menu has Properties (System).",
+  "en": "A double click opens it in BUNKER; its right-click menu has Properties (System)."
  },
  {
   "id": "fa2398bb",
@@ -12384,9 +12384,9 @@
   "en": "The dock is off: this setting does nothing now and can only be turned off. To turn it on again, first turn on the dock switch on the Dock page."
  },
  {
-  "id": "407fbb5b",
-  "key": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the Oxyplore Start panel (with Explorer running, Oxyplore's Start opens instead of Windows'). While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour.",
-  "en": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the Oxyplore Start panel (with Explorer running, Oxyplore's Start opens instead of Windows'). While on, Oxyplore listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If Oxyplore stops or stalls, Windows goes back to its own behaviour."
+  "id": "d0c7bdd0",
+  "key": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the BUNKER Start panel (with Explorer running, BUNKER's Start opens instead of Windows'). While on, BUNKER listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a BUNKER window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If BUNKER stops or stalls, Windows goes back to its own behaviour.",
+  "en": "While Explorer is not the shell, the Windows key opens nothing: this switch is NEEDED for the Windows key to open the BUNKER Start panel (with Explorer running, BUNKER's Start opens instead of Windows'). While on, BUNKER listens to the keyboard with a system-wide hook and looks only at a tap of the Windows key by itself (and at the Windows key with E or D); it does not store, record or forward any other key. To keep Windows' own Start menu from opening it sends one invisible key that does nothing. While Explorer is not the shell, Win+E opens a BUNKER window and Win+D shows the desktop; other shortcuts that use the Windows key are left alone. If BUNKER stops or stalls, Windows goes back to its own behaviour."
  },
  {
   "id": "35d49c8c",
@@ -12524,9 +12524,9 @@
   "en": "Save every snip to Pictures > Screenshots"
  },
  {
-  "id": "f758c58b",
-  "key": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with oxyplore.exe --snip.",
-  "en": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with oxyplore.exe --snip."
+  "id": "32ef16d8",
+  "key": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with bunker.exe --snip.",
+  "en": "When off, a snip is only copied to the clipboard; the Save button in the notice saves it by hand. When on, every snip is also saved as Screen snip YYYY-MM-DD HHmmss.png. The snip starts with Win+Shift+S while Explorer is not running (with the Windows key switch on), with the button in the dock's control centre, or with bunker.exe --snip."
  },
  {
   "id": "3d9e67f7",
@@ -12614,14 +12614,14 @@
   "en": "The settings file holds these off, so they are not running:"
  },
  {
-  "id": "fa93f25e",
-  "key": "Use the Oxyplore Dock",
-  "en": "Use the Oxyplore Dock"
+  "id": "20e17c27",
+  "key": "Use the BUNKER Dock",
+  "en": "Use the BUNKER Dock"
  },
  {
-  "id": "52d47373",
-  "key": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open Oxyplore's Start and switcher, not Windows'.",
-  "en": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open Oxyplore's Start and switcher, not Windows'."
+  "id": "0dafcbac",
+  "key": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open BUNKER's Start and switcher, not Windows'.",
+  "en": "Three floating islands at the bottom of the screen, with Start, search and the control centre.\nOur own desktop (wallpaper and icons), over Explorer's.\nThe programs' tray icons are in the Dock.\nWhile the Dock runs, Windows' taskbar is hidden; it comes back when the Dock stops.\nThe Windows key and Alt+Tab open BUNKER's Start and switcher, not Windows'."
  },
  {
   "id": "c73bd1ad",
@@ -12634,19 +12634,19 @@
   "en": "Turn all on"
  },
  {
-  "id": "6cb8fd42",
-  "key": "The taskbar could not be hidden: oxyplore-shellguard.exe was not found next to the program.",
-  "en": "The taskbar could not be hidden: oxyplore-shellguard.exe was not found next to the program."
+  "id": "8e3419cd",
+  "key": "The taskbar could not be hidden: bunker-shellguard.exe was not found next to the program.",
+  "en": "The taskbar could not be hidden: bunker-shellguard.exe was not found next to the program."
  },
  {
-  "id": "4df95eac",
-  "key": "The taskbar could not be hidden: the helper program (oxyplore-shellguard.exe) did not confirm that it is running.",
-  "en": "The taskbar could not be hidden: the helper program (oxyplore-shellguard.exe) did not confirm that it is running."
+  "id": "33abe777",
+  "key": "The taskbar could not be hidden: the helper program (bunker-shellguard.exe) did not confirm that it is running.",
+  "en": "The taskbar could not be hidden: the helper program (bunker-shellguard.exe) did not confirm that it is running."
  },
  {
-  "id": "80584ad2",
-  "key": "The taskbar was brought back: the helper program (oxyplore-shellguard.exe) stopped.",
-  "en": "The taskbar was brought back: the helper program (oxyplore-shellguard.exe) stopped."
+  "id": "f2a67497",
+  "key": "The taskbar was brought back: the helper program (bunker-shellguard.exe) stopped.",
+  "en": "The taskbar was brought back: the helper program (bunker-shellguard.exe) stopped."
  },
  {
   "id": "f8ef61c8",
@@ -12689,14 +12689,14 @@
   "en": "The dock is three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. One switch turns it on and brings everything it needs. It is off by default."
  },
  {
-  "id": "1c8be323",
-  "key": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If Oxyplore stops or hangs, Windows goes back to its old behaviour.",
-  "en": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a Oxyplore window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If Oxyplore stops or hangs, Windows goes back to its old behaviour."
+  "id": "21c79865",
+  "key": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a BUNKER window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If BUNKER stops or hangs, Windows goes back to its old behaviour.",
+  "en": "For the Windows key and Alt+Tab the keyboard is listened to with a system-wide hook; it only looks at the Windows key pressed alone (and the Windows key with E or D) and at Alt+Tab (and, while the switcher is open, Tab, the arrows, Enter, Esc and releasing Alt), and does not keep, record or forward any other key. So that Windows' own Start menu and the foreground program's menu bar do not open, one invisible key that does nothing is sent. While Explorer is not the shell, Win+E opens a BUNKER window and Win+D shows the desktop; other shortcuts with the Windows key are left alone. If BUNKER stops or hangs, Windows goes back to its old behaviour."
  },
  {
-  "id": "2674c58d",
-  "key": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (oxyplore-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all.",
-  "en": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (oxyplore-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all."
+  "id": "80512594",
+  "key": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (bunker-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all.",
+  "en": "No Windows taskbar setting is changed. The taskbar comes back when the Dock stops. If the Dock dies unexpectedly, a small helper program (bunker-shellguard.exe) brings it back within a second or two; if the helper is not running, the taskbar is not hidden at all."
  },
  {
   "id": "c67c8f52",
@@ -12799,9 +12799,9 @@
   "en": "Windows Settings"
  },
  {
-  "id": "449802cc",
-  "key": "Oxyplore settings",
-  "en": "Oxyplore settings"
+  "id": "9763ccad",
+  "key": "BUNKER settings",
+  "en": "BUNKER settings"
  },
  {
   "id": "4bcdba78",
@@ -13056,9 +13056,9 @@
   "note": "a switch; 'Ferry' is the feature's name and stays as it is"
  },
  {
-  "id": "9a028169",
-  "key": "Oxyplore on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let Oxyplore use the network: allow it for private networks.",
-  "en": "Oxyplore on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let Oxyplore use the network: allow it for private networks."
+  "id": "3110ff9b",
+  "key": "BUNKER on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let BUNKER use the network: allow it for private networks.",
+  "en": "BUNKER on the same network find each other; files go encrypted straight from device to device, with no server or account. When you turn it on, Windows Firewall may ask you to let BUNKER use the network: allow it for private networks."
  },
  {
   "id": "fc66e5d6",
@@ -13221,9 +13221,9 @@
   "en": "No devices yet"
  },
  {
-  "id": "2ed7befb",
-  "key": "Oxyplore must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone.",
-  "en": "Oxyplore must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone."
+  "id": "fdcfcc56",
+  "key": "BUNKER must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone.",
+  "en": "BUNKER must be open on the other device, with Ferry on. A device you haven't paired with is listed only while its visibility is Everyone."
  },
  {
   "id": "102c70dc",
@@ -13285,9 +13285,9 @@
   "en": "Show to everyone for 10 minutes"
  },
  {
-  "id": "2e4ffe54",
-  "key": "Oxyplore must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone.",
-  "en": "Oxyplore must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone."
+  "id": "915c3e47",
+  "key": "BUNKER must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone.",
+  "en": "BUNKER must be open on the other device, with Ferry on. If the two haven't paired yet, at least one must be visible to Everyone."
  },
  {
   "id": "6657e654",
@@ -13406,9 +13406,9 @@
   "en": "App icon"
  },
  {
-  "id": "8cbd94a0",
-  "key": "The icon of Oxyplore's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates.",
-  "en": "The icon of Oxyplore's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates."
+  "id": "b993b3ed",
+  "key": "The icon of BUNKER's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates.",
+  "en": "The icon of BUNKER's shortcuts in the Start menu, on the desktop and pinned to the taskbar. It stays after updates."
  },
  {
   "id": "59287ab0",
@@ -13637,9 +13637,9 @@
   "en": "Copy the Windows desktop layout"
  },
  {
-  "id": "9e41e75c",
-  "key": "The next time the Oxyplore desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the Oxyplore desktop has now.",
-  "en": "The next time the Oxyplore desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the Oxyplore desktop has now."
+  "id": "a2872290",
+  "key": "The next time the BUNKER desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the BUNKER desktop has now.",
+  "en": "The next time the BUNKER desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the BUNKER desktop has now."
  },
  {
   "id": "07082f2b",
@@ -13899,9 +13899,9 @@
   "en": "This file is not an archive, or its start is damaged."
  },
  {
-  "id": "deb507fe",
-  "key": "This is a very old archive in RAR 1.3/1.4 format (1990s); Oxyplore does not open this format. WinRAR or 7-Zip can.",
-  "en": "This is a very old archive in RAR 1.3/1.4 format (1990s); Oxyplore does not open this format. WinRAR or 7-Zip can."
+  "id": "8c6f7145",
+  "key": "This is a very old archive in RAR 1.3/1.4 format (1990s); BUNKER does not open this format. WinRAR or 7-Zip can.",
+  "en": "This is a very old archive in RAR 1.3/1.4 format (1990s); BUNKER does not open this format. WinRAR or 7-Zip can."
  },
  {
   "id": "545cb1bc",
@@ -13919,9 +13919,9 @@
   "en": "Wrong password."
  },
  {
-  "id": "cfe9be12",
-  "key": "This archive uses the old encryption of RAR 1.5/2.0; Oxyplore does not open it. WinRAR or 7-Zip can.",
-  "en": "This archive uses the old encryption of RAR 1.5/2.0; Oxyplore does not open it. WinRAR or 7-Zip can."
+  "id": "d563ba7b",
+  "key": "This archive uses the old encryption of RAR 1.5/2.0; BUNKER does not open it. WinRAR or 7-Zip can.",
+  "en": "This archive uses the old encryption of RAR 1.5/2.0; BUNKER does not open it. WinRAR or 7-Zip can."
  },
  {
   "id": "60837bcc",
@@ -14590,9 +14590,9 @@
   "en": "Tray, clock, calendar, notifications"
  },
  {
-  "id": "1b2255f3",
-  "key": "The Oxyplore desktop and its icons",
-  "en": "The Oxyplore desktop and its icons"
+  "id": "c8595e3c",
+  "key": "The BUNKER desktop and its icons",
+  "en": "The BUNKER desktop and its icons"
  },
  {
   "id": "3ea12d6c",
@@ -14668,9 +14668,9 @@
   "en": "Log file, cache, scripts"
  },
  {
-  "id": "1249f17d",
-  "key": "Measuring Oxyplore's speed on this PC",
-  "en": "Measuring Oxyplore's speed on this PC"
+  "id": "e1ac1e60",
+  "key": "Measuring BUNKER's speed on this PC",
+  "en": "Measuring BUNKER's speed on this PC"
  },
  {
   "id": "7f541d07",
@@ -14689,9 +14689,9 @@
   "en": "To make the whole Dock bigger, use Dock size."
  },
  {
-  "id": "b02e9d0f",
-  "key": "Open folders in Oxyplore",
-  "en": "Open folders in Oxyplore"
+  "id": "9781574c",
+  "key": "Open folders in BUNKER",
+  "en": "Open folders in BUNKER"
  },
  {
   "id": "9bc64533",
@@ -14704,9 +14704,9 @@
   "en": "Catch Explorer windows"
  },
  {
-  "id": "f592742b",
-  "key": "A folder opened in File Explorer opens in Oxyplore, whoever opened it",
-  "en": "A folder opened in File Explorer opens in Oxyplore, whoever opened it"
+  "id": "c446db7a",
+  "key": "A folder opened in File Explorer opens in BUNKER, whoever opened it",
+  "en": "A folder opened in File Explorer opens in BUNKER, whoever opened it"
  },
  {
   "id": "60d345c5",
@@ -14719,14 +14719,14 @@
   "en": "The windows' background looks like frosted glass"
  },
  {
-  "id": "c6423cd3",
-  "key": "Open archives in Oxyplore",
-  "en": "Open archives in Oxyplore"
+  "id": "939961a8",
+  "key": "Open archives in BUNKER",
+  "en": "Open archives in BUNKER"
  },
  {
-  "id": "bc7306fa",
-  "key": "Zip, 7z and rar open with a double-click; pick Oxyplore on Windows' page",
-  "en": "Zip, 7z and rar open with a double-click; pick Oxyplore on Windows' page"
+  "id": "d4e9c8fb",
+  "key": "Zip, 7z and rar open with a double-click; pick BUNKER on Windows' page",
+  "en": "Zip, 7z and rar open with a double-click; pick BUNKER on Windows' page"
  },
  {
   "id": "9dcc03c4",
@@ -14734,9 +14734,9 @@
   "en": "Open / Save dialogs"
  },
  {
-  "id": "f2b56e1a",
-  "key": "Other programs' open and save dialogs open with Oxyplore",
-  "en": "Other programs' open and save dialogs open with Oxyplore"
+  "id": "67b0da15",
+  "key": "Other programs' open and save dialogs open with BUNKER",
+  "en": "Other programs' open and save dialogs open with BUNKER"
  },
  {
   "id": "e0114747",
@@ -14749,9 +14749,9 @@
   "en": "Stays ready after the window closes; folders open several times faster"
  },
  {
-  "id": "1f890d65",
-  "key": "Oxyplore, in the background",
-  "en": "Oxyplore, in the background"
+  "id": "e1d8bddc",
+  "key": "BUNKER, in the background",
+  "en": "BUNKER, in the background"
  },
  {
   "id": "04874b67",
@@ -14759,14 +14759,14 @@
   "en": "in the background"
  },
  {
-  "id": "051f04d2",
-  "key": "Running in the background is off for you, so your Oxyplore opens folders slower than the \"Oxyplore, in the background\" row of this test. Turn it on and it opens them at that speed.",
-  "en": "Running in the background is off for you, so your Oxyplore opens folders slower than the \"Oxyplore, in the background\" row of this test. Turn it on and it opens them at that speed."
+  "id": "3e0c896a",
+  "key": "Running in the background is off for you, so your BUNKER opens folders slower than the \"BUNKER, in the background\" row of this test. Turn it on and it opens them at that speed.",
+  "en": "Running in the background is off for you, so your BUNKER opens folders slower than the \"BUNKER, in the background\" row of this test. Turn it on and it opens them at that speed."
  },
  {
-  "id": "47907478",
-  "key": "Running in the background is off, so Oxyplore starts from scratch for every window. Turn it on and folders open several times faster.",
-  "en": "Running in the background is off, so Oxyplore starts from scratch for every window. Turn it on and folders open several times faster."
+  "id": "177a6627",
+  "key": "Running in the background is off, so BUNKER starts from scratch for every window. Turn it on and folders open several times faster.",
+  "en": "Running in the background is off, so BUNKER starts from scratch for every window. Turn it on and folders open several times faster."
  },
  {
   "id": "bf2098b8",
@@ -14795,24 +14795,24 @@
   "en": "Close; it can be shown again from Settings › General"
  },
  {
-  "id": "4afa1ed5",
-  "key": "What we suggest to get the most out of Oxyplore. Nothing turns on unless you turn it on; everything can be undone in Settings.",
-  "en": "What we suggest to get the most out of Oxyplore. Nothing turns on unless you turn it on; everything can be undone in Settings."
+  "id": "e3127dbc",
+  "key": "What we suggest to get the most out of BUNKER. Nothing turns on unless you turn it on; everything can be undone in Settings.",
+  "en": "What we suggest to get the most out of BUNKER. Nothing turns on unless you turn it on; everything can be undone in Settings."
  },
  {
-  "id": "54713b5d",
-  "key": "Win+E and the folders on the desktop still open Explorer. Open them in Oxyplore?",
-  "en": "Win+E and the folders on the desktop still open Explorer. Open them in Oxyplore?"
+  "id": "6028c4e0",
+  "key": "Win+E and the folders on the desktop still open Explorer. Open them in BUNKER?",
+  "en": "Win+E and the folders on the desktop still open Explorer. Open them in BUNKER?"
  },
  {
-  "id": "001b10b5",
-  "key": "Some programs open Explorer themselves. Open those windows in Oxyplore too?",
-  "en": "Some programs open Explorer themselves. Open those windows in Oxyplore too?"
+  "id": "fe9403bc",
+  "key": "Some programs open Explorer themselves. Open those windows in BUNKER too?",
+  "en": "Some programs open Explorer themselves. Open those windows in BUNKER too?"
  },
  {
-  "id": "c41bb9a5",
-  "key": "Archives can open in Oxyplore with a double-click too: pick Oxyplore on Windows' page.",
-  "en": "Archives can open in Oxyplore with a double-click too: pick Oxyplore on Windows' page."
+  "id": "fd686b1f",
+  "key": "Archives can open in BUNKER with a double-click too: pick BUNKER on Windows' page.",
+  "en": "Archives can open in BUNKER with a double-click too: pick BUNKER on Windows' page."
  },
  {
   "id": "79e99bac",
@@ -14820,9 +14820,9 @@
   "en": "Disk usage could be much faster on this hard disk. Turn on the features that need administrator rights and Windows asks once."
  },
  {
-  "id": "dbd1f235",
-  "key": "Would you like to try the Oxyplore Dock? It takes the taskbar's place, and one switch turns it off.",
-  "en": "Would you like to try the Oxyplore Dock? It takes the taskbar's place, and one switch turns it off."
+  "id": "bd5763d8",
+  "key": "Would you like to try the BUNKER Dock? It takes the taskbar's place, and one switch turns it off.",
+  "en": "Would you like to try the BUNKER Dock? It takes the taskbar's place, and one switch turns it off."
  },
  {
   "id": "adc589d7",
@@ -14831,9 +14831,9 @@
   "note": "a button: try the Dock (a taskbar replacement)"
  },
  {
-  "id": "7587e1a0",
-  "key": "At the top of Home, what we suggest to get the most out of Oxyplore",
-  "en": "At the top of Home, what we suggest to get the most out of Oxyplore"
+  "id": "0994f18f",
+  "key": "At the top of Home, what we suggest to get the most out of BUNKER",
+  "en": "At the top of Home, what we suggest to get the most out of BUNKER"
  },
  {
   "id": "50e48ccc",
@@ -15304,9 +15304,9 @@
   "en": "Opening, copying and changing files on an SFTP server come in a later version."
  },
  {
-  "id": "edb79676",
-  "key": "Oxyplore has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:",
-  "en": "Oxyplore has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:"
+  "id": "c81aab9b",
+  "key": "BUNKER has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:",
+  "en": "BUNKER has not connected to {server} before and cannot tell that it is the server it claims to be. Its key:"
  },
  {
   "id": "c6287eb4",

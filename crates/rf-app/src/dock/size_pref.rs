@@ -61,9 +61,9 @@ impl DockSizePref {
         DockSizePref(live::at_position(position))
     }
 
-    /// "%100" or "100%".
-    pub fn percent_text(self, turkish: bool) -> String {
-        live::percent_text(self.0, turkish)
+    /// "100%".
+    pub fn percent_text(self) -> String {
+        live::percent_text(self.0)
     }
 }
 
@@ -205,9 +205,8 @@ mod tests {
     #[test]
     fn the_percent_text_follows_the_value_in_both_languages() {
         let v = DockSizePref::default();
-        assert_eq!(v.percent_text(true), "%85");
-        assert_eq!(v.percent_text(false), "85%");
-        assert_eq!(DockSizePref::from_permille(1250).percent_text(true), "%125");
+        assert_eq!(v.percent_text(), "85%");
+        assert_eq!(DockSizePref::from_permille(1250).percent_text(), "125%");
     }
 
     #[test]

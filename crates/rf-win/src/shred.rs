@@ -48,7 +48,7 @@ pub fn is_ssd(path: &Path) -> Option<bool> {
     crate::drives::seek_penalty(Path::new(&root)).map(|seeks| !seeks)
 }
 
-/// `buf` filled with Oxyplore's own random generator (`crate::rng`): unpredictable bytes, no pattern a flash controller could
+/// `buf` filled with BUNKER's own random generator (`crate::rng`): unpredictable bytes, no pattern a flash controller could
 /// compress away.
 fn random_fill(buf: &mut [u8]) -> anyhow::Result<()> {
     crate::rng::fill(buf);
@@ -302,7 +302,7 @@ pub fn wipe_free_space_hdd(volume_root: &Path, cancel: &AtomicBool, progress: &d
     use std::os::windows::fs::OpenOptionsExt;
     // what the pass can write at most (a guide for the bar: other programs move the line while it runs)
     let total = free_space(volume_root)?.free_bytes.saturating_sub(KEEP_FREE);
-    let folder = volume_root.join(".oxyplore-wipe");
+    let folder = volume_root.join(".bunker-wipe");
     // a run that was killed left its files behind: they are cleared first, or the space they took would be missing from the pass
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).map_err(|e| anyhow::anyhow!("{}: {e}", folder.display()))?;

@@ -1,8 +1,8 @@
 //! The right island: a network and a volume symbol (they show the real state and open our own control centre, `control_centre.rs`;
-//! with "oxyplore denetim merkezini kullan" off they open Windows' quick settings as before), a thin separator, the time and the date in two
-//! lines (they open our own calendar panel, `cal_view.rs`; Windows' notification centre and calendar with "oxyplore takvimini kullan"
+//! with "bunker denetim merkezini kullan" off they open Windows' quick settings as before), a thin separator, the time and the date in two
+//! lines (they open our own calendar panel, `cal_view.rs`; Windows' notification centre and calendar with "bunker takvimini kullan"
 //! off) and a bell (our own notification panel, `notif_view.rs`, with a badge carrying the count of notifications while there are
-//! any; Windows' notification centre with "oxyplore bildirim panelini kullan" off). All of it is the user's
+//! any; Windows' notification centre with "bunker bildirim panelini kullan" off). All of it is the user's
 //! own click on that element; nothing here ever presses a key by itself.
 //!
 //! THE SYMBOLS follow the system: the volume symbol is the level in steps, muted, or no sound device; the network symbol is Ethernet,
@@ -741,11 +741,11 @@ fn battery_button(cx: &App, pal: Palette, k: f32) -> gpui::AnyElement {
     b.into_any_element()
 }
 
-/// The input language as the island reads it. `OXYPLORE_DOCK_LANG=ENG` stands in for a second keyboard layout on a PC that has one,
+/// The input language as the island reads it. `BUNKER_DOCK_LANG=ENG` stands in for a second keyboard layout on a PC that has one,
 /// so that the button can be looked at there (a developer's switch: a click still asks the window in front, which then has nothing
 /// to switch to).
 fn read_language() -> rf_win::inputlang::Current {
-    match std::env::var("OXYPLORE_DOCK_LANG") {
+    match std::env::var("BUNKER_DOCK_LANG") {
         Ok(code) if !code.trim().is_empty() => rf_win::inputlang::Current { layouts: 2, methods: 2, code: rf_win::inputlang::short_code(&code, ""), ..Default::default() },
         _ => rf_win::inputlang::current(),
     }
@@ -796,17 +796,17 @@ fn ime_button(icon: Option<std::sync::Arc<RenderImage>>, pal: Palette, k: f32) -
         .into_any_element()
 }
 
-/// Whether the symbols open our own control centre (the setting "oxyplore denetim merkezini kullan"; on by default).
+/// Whether the symbols open our own control centre (the setting "bunker denetim merkezini kullan"; on by default).
 fn own_control_centre(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_control_centre)
 }
 
-/// Whether the clock opens our own calendar (the setting "oxyplore takvimini kullan"; on by default).
+/// Whether the clock opens our own calendar (the setting "bunker takvimini kullan"; on by default).
 fn own_calendar(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_calendar)
 }
 
-/// Whether the bell opens our own notification panel (the setting "oxyplore bildirim panelini kullan"; on by default).
+/// Whether the bell opens our own notification panel (the setting "bunker bildirim panelini kullan"; on by default).
 fn own_notifications(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_notifications)
 }

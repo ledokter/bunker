@@ -1,4 +1,4 @@
-//! Settings -> Masaüstü (deneysel): the settings of the desktop that oxyplore draws itself, on a page of their own, built the way the
+//! Settings -> Masaüstü (deneysel): the settings of the desktop that bunker draws itself, on a page of their own, built the way the
 //! Dock page is (`dock_page.rs`): ONE list, [`entries`], that the page draws and the Settings search reads, so the two cannot drift
 //! apart, and plain data that is tested without a window.
 //!
@@ -88,12 +88,12 @@ pub(crate) fn choice_labels() -> Vec<(IconChoice, String)> {
 
 /// The intro at the top of the page.
 pub(crate) fn intro() -> &'static str {
-    t!("The desktop is the one Oxyplore draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.")
+    t!("The desktop is the one BUNKER draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.")
 }
 
 /// What is Explorer's (Windows') and what is ours.
 pub(crate) fn whose_line() -> &'static str {
-    t!("Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the Oxyplore desktop and leave Explorer's desktop alone.")
+    t!("Windows' settings are only read and never changed. With \"Follow Windows' setting\" an icon appears as Windows' own setting says; \"Show\" and \"Hide\" affect only the BUNKER desktop and leave Explorer's desktop alone.")
 }
 
 /// Where the settings that are not on this page are.
@@ -103,7 +103,7 @@ pub(crate) fn layout_line() -> &'static str {
 
 /// The line under the icons while the desktop itself is off.
 pub(crate) fn kept_line() -> &'static str {
-    t!("The Oxyplore desktop is off: your choices are saved and applied when the desktop is turned on.")
+    t!("The BUNKER desktop is off: your choices are saved and applied when the desktop is turned on.")
 }
 
 /// Every setting of the page, in the order of the page.
@@ -122,7 +122,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             General,
             L::Monitor,
             t!("Use Windows' own desktop"),
-            t!("While the Dock runs, Oxyplore does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing."),
+            t!("While the Dock runs, BUNKER does not draw its own desktop: Windows' desktop, its icons and any other program that arranges the desktop stay as they are. While this is on, the other choices on this page do nothing."),
             None,
             Control::Switch(|s| !s.shell_desktop_cover, |s, v| s.shell_desktop_cover = !v),
         ),
@@ -165,7 +165,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             General,
             L::Copy,
             t!("Copy the Windows desktop layout"),
-            t!("The next time the Oxyplore desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the Oxyplore desktop has now."),
+            t!("The next time the BUNKER desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the BUNKER desktop has now."),
             None,
             Control::Switch(|s| s.desktop_copy_windows, |s, v| s.desktop_copy_windows = v),
         ),
@@ -175,7 +175,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             Icons,
             L::Monitor,
             t!("This PC"),
-            t!("A double click opens it in Oxyplore; its right-click menu has Properties (System)."),
+            t!("A double click opens it in BUNKER; its right-click menu has Properties (System)."),
             Some(VirtualKind::ThisPc),
             Control::Choice(|s| s.desktop_icon_this_pc, |s, v| s.desktop_icon_this_pc = v),
         ),
@@ -448,21 +448,21 @@ mod tests {
 
     #[test]
     fn the_page_says_what_is_not_on_it_and_where_it_is() {
-        crate::i18n::in_turkish(|| {
-            assert!(layout_line().contains("sağ tıklayınca"));
-            for word in ["Simge boyutu", "ızgaraya hizalama", "otomatik düzenleme", "sıralama"] {
+        in_english(|| {
+            assert!(layout_line().contains("right-click the desktop"));
+            for word in ["Icon size", "align to grid", "auto arrange", "sorting"] {
                 assert!(layout_line().contains(word), "{word}");
             }
-            assert!(whose_line().contains("hiçbir zaman değiştirilmez"));
+            assert!(whose_line().contains("never changed"));
         });
     }
 
     #[test]
     fn the_page_says_the_desktop_comes_with_the_dock_and_where_its_switch_is() {
-        crate::i18n::in_turkish(|| {
+        in_english(|| {
             let line = parts::desktop_comes_with_the_dock();
-            assert!(line.contains("Dock'la birlikte gelir") && line.contains("Dock sayfasındaki Dock anahtarı"), "{line}");
-            assert!(!line.contains("sayfanın başındaki"), "the Dock switch is not at the top of THIS page: {line}");
+            assert!(line.contains("comes with the Dock") && line.contains("the Dock switch on the Dock page"), "{line}");
+            assert!(!line.contains("top of the page"), "the Dock switch is not at the top of THIS page: {line}");
         });
     }
 

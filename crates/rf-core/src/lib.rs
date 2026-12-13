@@ -1,4 +1,4 @@
-//! rf-core: platform-independent model for oxyplore (entries, sorting, filtering, navigation).
+//! rf-core: platform-independent model for bunker (entries, sorting, filtering, navigation).
 
 pub mod ical;
 pub mod addrcmd;

@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-//! DirectLook: Hızlı Bakış, oxyplore'tan ayrı süreç.
+//! DirectLook: Quick Look, a process apart from BUNKER.
 
 fn main() {
     rf_app::look::app::main();

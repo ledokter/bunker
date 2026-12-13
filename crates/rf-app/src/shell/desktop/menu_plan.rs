@@ -173,7 +173,7 @@ pub enum BgCmd {
     NextBackground,
     OpenTerminal,
     /// Ours, but NOT at the top level: the first entry inside "more options" (see [`more_prefix`]).
-    OpenInOxyplore,
+    OpenInBunker,
 }
 
 /// The menu of the empty desktop, as Windows 11's own is (a picture of it was the model):
@@ -195,7 +195,7 @@ pub enum BgCmd {
 /// Daha fazla seçenek göster >
 /// ```
 ///
-/// Nothing else is at the top level: size, arrangement and the icons' switch are in Görünüm, "open in oxyplore" is the first entry of
+/// Nothing else is at the top level: size, arrangement and the icons' switch are in Görünüm, "open in bunker" is the first entry of
 /// "more options".
 pub fn background_menu(ctx: &BgCtx) -> Vec<Row<BgCmd>> {
     use BgCmd::*;
@@ -226,7 +226,7 @@ pub fn background_menu(ctx: &BgCtx) -> Vec<Row<BgCmd>> {
 
 /// Ours, put at the head of "more options" so that the top level stays Windows 11's: empty without a folder to open.
 pub fn more_prefix(ctx: &BgCtx) -> Vec<BgCmd> {
-    if ctx.has_folder { vec![BgCmd::OpenInOxyplore] } else { Vec::new() }
+    if ctx.has_folder { vec![BgCmd::OpenInBunker] } else { Vec::new() }
 }
 
 /// Whether the paste rows are offered (Windows 11's desktop menu has no paste button above it; ours are rows, [`BgCmd::Paste`]).
@@ -558,12 +558,12 @@ mod tests {
     }
 
     #[test]
-    fn open_in_oxyplore_is_the_first_of_more_options_and_only_with_a_folder() {
+    fn open_in_bunker_is_the_first_of_more_options_and_only_with_a_folder() {
         let with = BgCtx { has_folder: true, ..Default::default() };
         let without = BgCtx { has_folder: false, ..Default::default() };
-        assert_eq!(more_prefix(&with), [BgCmd::OpenInOxyplore]);
+        assert_eq!(more_prefix(&with), [BgCmd::OpenInBunker]);
         assert!(more_prefix(&without).is_empty());
-        assert!(!bg_cmds(&background_menu(&with)).iter().any(|(c, _)| *c == BgCmd::OpenInOxyplore));
+        assert!(!bg_cmds(&background_menu(&with)).iter().any(|(c, _)| *c == BgCmd::OpenInBunker));
     }
 
     #[test]

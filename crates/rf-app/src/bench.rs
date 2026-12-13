@@ -1,9 +1,9 @@
-//! The speed test in Settings: oxyplore against the other file managers on this machine, and
+//! The speed test in Settings: bunker against the other file managers on this machine, and
 //! its own engines against Windows'. Blocking: run [`run`] on a background thread.
 //!
 //! Test folders live in `<app dir>/bench` and are kept between runs (making 100 000 files takes a
 //! while); copies and extractions go to a scratch folder that is emptied after each run.
-//! oxyplore is measured as a fresh process with its own settings folder, the way the others
+//! bunker is measured as a fresh process with its own settings folder, the way the others
 //! start: the user's settings are neither read nor changed.
 
 use std::path::{Path, PathBuf};
@@ -46,7 +46,7 @@ impl OpenTest {
 /// What to run.
 #[derive(Debug, Clone)]
 pub struct Plan {
-    /// oxyplore first, then the apps to compare with.
+    /// bunker first, then the apps to compare with.
     pub apps: Vec<App>,
     pub open: Vec<OpenTest>,
     pub copy: bool,
@@ -136,37 +136,37 @@ pub enum Progress {
     Step { i: usize, n: usize, label: String },
 }
 
-/// `%LOCALAPPDATA%/oxyplore/bench`: local, never the roaming settings folder (a roaming
+/// `%LOCALAPPDATA%/bunker/bench`: local, never the roaming settings folder (a roaming
 /// profile would carry 100 000 test files around).
 pub fn bench_dir() -> PathBuf {
-    std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from).join("oxyplore").join("bench")
+    std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from).join("bunker").join("bench")
 }
 
-/// oxyplore kept running in the background between its runs, as it is for everyone who has that setting on (the default of a new
-/// install): a copy with the test's own settings and an instance group of its own (`OXYPLORE_INSTANCE`), so each start hands the
-/// folder to that copy and never to the user's running oxyplore. Its first start is the warm-up run; [`run`] ends it afterwards.
-/// Until 1.2.0 the speed test measured oxyplore only from scratch, so a card put a cold oxyplore beside an Arke or Files that
-/// was already running (a card shared on 2026-12-10: Arke 300 ms *, oxyplore 509 ms).
-pub fn oxyplore_warm_app() -> App {
-    let exe = std::env::current_exe().map(|p| p.with_file_name("oxyplore.exe")).unwrap_or_default();
-    let cfg = bench_dir().join("oxyplore-warm");
+/// bunker kept running in the background between its runs, as it is for everyone who has that setting on (the default of a new
+/// install): a copy with the test's own settings and an instance group of its own (`BUNKER_INSTANCE`), so each start hands the
+/// folder to that copy and never to the user's running bunker. Its first start is the warm-up run; [`run`] ends it afterwards.
+/// Until 1.2.0 the speed test measured bunker only from scratch, so a card put a cold bunker beside an Arke or Files that
+/// was already running (a card shared on 2026-12-10: Arke 300 ms *, bunker 509 ms).
+pub fn bunker_warm_app() -> App {
+    let exe = std::env::current_exe().map(|p| p.with_file_name("bunker.exe")).unwrap_or_default();
+    let cfg = bench_dir().join("bunker-warm");
     App {
-        kind: AppKind::Oxyplore,
+        kind: AppKind::Bunker,
         exe,
         env: vec![
-            ("OXYPLORE_INSTANCE".into(), format!("speedtest{}", std::process::id())),
-            ("OXYPLORE_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()),
-            ("OXYPLORE_MUTE".into(), "1".into()),
+            ("BUNKER_INSTANCE".into(), format!("speedtest{}", std::process::id())),
+            ("BUNKER_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()),
+            ("BUNKER_MUTE".into(), "1".into()),
         ],
     }
 }
 
-/// Whether `app` is [`oxyplore_warm_app`]'s copy.
+/// Whether `app` is [`bunker_warm_app`]'s copy.
 pub fn is_warm_copy(app: &App) -> bool {
-    app.kind == AppKind::Oxyplore && app.env.iter().any(|(k, _)| k == "OXYPLORE_INSTANCE")
+    app.kind == AppKind::Bunker && app.env.iter().any(|(k, _)| k == "BUNKER_INSTANCE")
 }
 
-/// The speed test's background copy of oxyplore, ended when the open tests are done (or the run stops on an error or a cancel).
+/// The speed test's background copy of bunker, ended when the open tests are done (or the run stops on an error or a cancel).
 struct WarmCopy {
     pid: u32,
     exe: PathBuf,
@@ -181,17 +181,17 @@ impl Drop for WarmCopy {
     }
 }
 
-/// oxyplore itself, started fresh with its own settings folder.
-pub fn oxyplore_app() -> App {
-    let exe = std::env::current_exe().map(|p| p.with_file_name("oxyplore.exe")).unwrap_or_default();
-    let cfg = bench_dir().join("oxyplore-settings");
+/// bunker itself, started fresh with its own settings folder.
+pub fn bunker_app() -> App {
+    let exe = std::env::current_exe().map(|p| p.with_file_name("bunker.exe")).unwrap_or_default();
+    let cfg = bench_dir().join("bunker-settings");
     App {
-        kind: AppKind::Oxyplore,
+        kind: AppKind::Bunker,
         exe,
         env: vec![
-            ("OXYPLORE_MULTI_INSTANCE".into(), "1".into()),
-            ("OXYPLORE_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()),
-            ("OXYPLORE_MUTE".into(), "1".into()),
+            ("BUNKER_MULTI_INSTANCE".into(), "1".into()),
+            ("BUNKER_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()),
+            ("BUNKER_MUTE".into(), "1".into()),
         ],
     }
 }
@@ -303,15 +303,15 @@ fn make_open_folder(dir: &Path, t: OpenTest, report: &dyn Fn(f32)) -> anyhow::Re
     Ok(())
 }
 
-fn prepare_oxyplore_settings() -> std::io::Result<()> {
-    let cfg = bench_dir().join("oxyplore-settings");
+fn prepare_bunker_settings() -> std::io::Result<()> {
+    let cfg = bench_dir().join("bunker-settings");
     std::fs::create_dir_all(&cfg)?;
     std::fs::write(
         cfg.join("settings.toml"),
         "restore_session = false\nrun_in_background = false\nauto_update = false\nstar_asked = true\nstarts = 1\n",
     )?;
     // the background copy: kept running, and nothing of its own to do between the runs (no index walk, no DirectLook, no tips)
-    let warm = bench_dir().join("oxyplore-warm");
+    let warm = bench_dir().join("bunker-warm");
     std::fs::create_dir_all(&warm)?;
     std::fs::write(
         warm.join("settings.toml"),
@@ -478,7 +478,7 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
     let _files_session = if plan.apps.iter().any(|a| a.kind == AppKind::Files) { FilesSession::begin() } else { None };
     let root = bench_dir();
     std::fs::create_dir_all(&root)?;
-    prepare_oxyplore_settings()?;
+    prepare_bunker_settings()?;
     let machine = rf_win::bench::machine(&root);
 
     // test folders
@@ -621,7 +621,7 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
 /// others' from their program file.
 fn app_version(app: &App) -> Option<String> {
     match app.kind {
-        AppKind::Oxyplore => Some(crate::installer::version()),
+        AppKind::Bunker => Some(crate::installer::version()),
         AppKind::Explorer => None,
         _ => rf_win::bench::exe_version(&app.exe),
     }
@@ -719,20 +719,20 @@ mod files_live {
 
 #[cfg(test)]
 mod live_100k {
-    /// The 100 000-file folder: oxyplore from scratch, oxyplore already running (a copy with
+    /// The 100 000-file folder: bunker from scratch, bunker already running (a copy with
     /// the test's own settings, kept running in the background: its first start is the warm-up
     /// run, then each start hands the folder to it, as README measures), Explorer and Files.
-    /// Never touches the user's copy: skipped while any other oxyplore runs. Opens windows: run
+    /// Never touches the user's copy: skipped while any other bunker runs. Opens windows: run
     /// by hand (`cargo test -p rf-app --lib live_100k -- --ignored --nocapture`), then end the
     /// test's copy (it stays in the background).
     #[test]
     #[ignore]
     fn open_100k() {
         use rf_win::bench::{App, AppKind};
-        let fresh = super::oxyplore_app();
-        let others = std::process::Command::new("tasklist").args(["/FI", "IMAGENAME eq oxyplore.exe", "/NH"]).output().map(|o| String::from_utf8_lossy(&o.stdout).contains("oxyplore.exe")).unwrap_or(true);
-        assert!(!others, "a oxyplore is running: the warm runs would go to it");
-        let cfg = super::bench_dir().join("oxyplore-warm");
+        let fresh = super::bunker_app();
+        let others = std::process::Command::new("tasklist").args(["/FI", "IMAGENAME eq bunker.exe", "/NH"]).output().map(|o| String::from_utf8_lossy(&o.stdout).contains("bunker.exe")).unwrap_or(true);
+        assert!(!others, "a bunker is running: the warm runs would go to it");
+        let cfg = super::bench_dir().join("bunker-warm");
         std::fs::create_dir_all(&cfg).unwrap();
         std::fs::write(cfg.join("settings.toml"), "restore_session = false
 run_in_background = true
@@ -744,13 +744,13 @@ name_index = false
 directlook_enabled = false
 ").unwrap();
         let warm = App {
-            kind: AppKind::Oxyplore,
+            kind: AppKind::Bunker,
             exe: fresh.exe.clone(),
-            env: vec![("OXYPLORE_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()), ("OXYPLORE_MUTE".into(), "1".into())],
+            env: vec![("BUNKER_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()), ("BUNKER_MUTE".into(), "1".into())],
         };
         let mut apps = vec![fresh, warm];
         apps.extend(rf_win::bench::detect().into_iter().filter(|a| matches!(a.kind, AppKind::Explorer | AppKind::Files)));
-        let names = ["oxyplore, from scratch", "oxyplore, already running", "File Explorer", "Files"];
+        let names = ["bunker, from scratch", "bunker, already running", "File Explorer", "Files"];
         let plan = super::Plan { apps, open: vec![super::OpenTest::Files100k], copy: false, engines: false };
         let r = super::run(&plan, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
         for (name, a) in names.iter().zip(&r.open[0].apps) {
@@ -762,11 +762,11 @@ directlook_enabled = false
 
 #[cfg(test)]
 mod live_arke {
-    /// oxyplore against Arke (and File Explorer) on every folder of the speed test, the way README measures: oxyplore started
+    /// bunker against Arke (and File Explorer) on every folder of the speed test, the way README measures: bunker started
     /// from scratch with the test's settings; Arke from scratch (no Arke process left before the start) and Arke already running
     /// (it keeps running in the background by default, so its next start hands the folder to it). Ending Arke between its cold runs
     /// is why this is a test run by hand and not part of Settings › Speed test, which never ends another app's process:
-    /// `RF_BENCH_OXYPLORE=<oxyplore.exe> RF_BENCH_ARKE=<arke.exe> cargo test -p rf-app --lib live_arke -- --ignored --nocapture`.
+    /// `RF_BENCH_BUNKER=<bunker.exe> RF_BENCH_ARKE=<arke.exe> cargo test -p rf-app --lib live_arke -- --ignored --nocapture`.
     /// Opens windows on top for a few minutes; the test folders must exist (one run of the speed test makes them).
     #[test]
     #[ignore]
@@ -775,8 +775,8 @@ mod live_arke {
         use std::path::PathBuf;
         use std::time::Duration;
         let cancel = std::sync::atomic::AtomicBool::new(false);
-        let mut ours = super::oxyplore_app();
-        if let Some(exe) = std::env::var_os("RF_BENCH_OXYPLORE") {
+        let mut ours = super::bunker_app();
+        if let Some(exe) = std::env::var_os("RF_BENCH_BUNKER") {
             ours.exe = PathBuf::from(exe);
         }
         let arke_exe = std::env::var_os("RF_BENCH_ARKE")
@@ -785,10 +785,10 @@ mod live_arke {
             .expect("no Arke: set RF_BENCH_ARKE");
         let arke = App { kind: AppKind::Arke, exe: arke_exe.clone(), env: Vec::new() };
         let explorer = rf_win::bench::detect().into_iter().find(|a| a.kind == AppKind::Explorer).unwrap();
-        super::prepare_oxyplore_settings().unwrap();
-        // oxyplore kept running in the background with settings of its own (its pipe is named after its settings folder, so a
+        super::prepare_bunker_settings().unwrap();
+        // bunker kept running in the background with settings of its own (its pipe is named after its settings folder, so a
         // start hands the folder to this copy, never to the user's), as `live_100k`
-        let cfg = super::bench_dir().join("oxyplore-warm");
+        let cfg = super::bench_dir().join("bunker-warm");
         std::fs::create_dir_all(&cfg).unwrap();
         std::fs::write(cfg.join("settings.toml"), "restore_session = false
 run_in_background = true
@@ -800,11 +800,11 @@ name_index = false
 directlook_enabled = false
 ").unwrap();
         let warm = App {
-            kind: AppKind::Oxyplore,
+            kind: AppKind::Bunker,
             exe: ours.exe.clone(),
-            env: vec![("OXYPLORE_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()), ("OXYPLORE_MUTE".into(), "1".into())],
+            env: vec![("BUNKER_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()), ("BUNKER_MUTE".into(), "1".into())],
         };
-        // every process of one program (Arke's window and its shell host; the warm oxyplore copy)
+        // every process of one program (Arke's window and its shell host; the warm bunker copy)
         let end_all = |exe: &std::path::Path| {
             let image = exe.to_string_lossy().replace('/', "\\").to_lowercase();
             let list = std::process::Command::new("powershell")
@@ -823,7 +823,7 @@ directlook_enabled = false
         };
         let folders = [super::OpenTest::Start, super::OpenTest::Files1k, super::OpenTest::Files10k, super::OpenTest::Files100k, super::OpenTest::Images];
         let end_arke = || end_all(&arke_exe);
-        let names = ["oxyplore, from scratch", "oxyplore, already running", "File Explorer", "Arke, from scratch", "Arke, already running"];
+        let names = ["bunker, from scratch", "bunker, already running", "File Explorer", "Arke, from scratch", "Arke, already running"];
         for t in folders {
             let dir = super::bench_dir().join(t.folder());
             // (Settings › Speed test removes its folders when it is done: they are made again here)
@@ -867,8 +867,8 @@ directlook_enabled = false
 mod live_all {
     /// The README's comparison, by hand: every file manager found opening every folder of the speed test, each two ways where it
     /// can be: FROM SCRATCH (no process of it left before the start: every one is ended first) and ALREADY RUNNING (its process
-    /// kept in the background, as oxyplore, Arke, Files and Sigma do in everyday use, so a start hands the folder to it). Then
-    /// the copy, ZIP and search engines against Windows'. Portable copies are named by `RF_BENCH_OXYPLORE`, `RF_BENCH_ARKE`,
+    /// kept in the background, as bunker, Arke, Files and Sigma do in everyday use, so a start hands the folder to it). Then
+    /// the copy, ZIP and search engines against Windows'. Portable copies are named by `RF_BENCH_BUNKER`, `RF_BENCH_ARKE`,
     /// `RF_BENCH_EXPLORERPP`, `RF_BENCH_DOUBLECMD`, `RF_BENCH_SIGMA`:
     /// `cargo test --release -p rf-app --lib live_all -- --ignored --nocapture`. Ends those apps' processes, so it is never part of
     /// Settings › Speed test. Opens windows on top for a while; writes `%TEMP%\rf-bench-everyone.json`.
@@ -879,14 +879,14 @@ mod live_all {
         use std::path::{Path, PathBuf};
         use std::time::Duration;
         let cancel = std::sync::atomic::AtomicBool::new(false);
-        let mut ours = super::oxyplore_app();
-        if let Some(exe) = std::env::var_os("RF_BENCH_OXYPLORE") {
+        let mut ours = super::bunker_app();
+        if let Some(exe) = std::env::var_os("RF_BENCH_BUNKER") {
             ours.exe = PathBuf::from(exe);
         }
-        super::prepare_oxyplore_settings().unwrap();
-        // oxyplore kept running in the background with settings of its own (its pipe is named after its settings folder, so a
+        super::prepare_bunker_settings().unwrap();
+        // bunker kept running in the background with settings of its own (its pipe is named after its settings folder, so a
         // start hands the folder to this copy, never to the user's), as `live_arke`
-        let cfg = super::bench_dir().join("oxyplore-warm");
+        let cfg = super::bench_dir().join("bunker-warm");
         std::fs::create_dir_all(&cfg).unwrap();
         std::fs::write(
             cfg.join("settings.toml"),
@@ -894,9 +894,9 @@ mod live_all {
         )
         .unwrap();
         let warm = App {
-            kind: AppKind::Oxyplore,
+            kind: AppKind::Bunker,
             exe: ours.exe.clone(),
-            env: vec![("OXYPLORE_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()), ("OXYPLORE_MUTE".into(), "1".into())],
+            env: vec![("BUNKER_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()), ("BUNKER_MUTE".into(), "1".into())],
         };
         let mut found = rf_win::bench::detect();
         if let Some(exe) = std::env::var_os("RF_BENCH_ARKE").map(PathBuf::from)
@@ -925,7 +925,7 @@ mod live_all {
         };
 
         // (name, app, ended before each run, only the start)
-        let mut entries: Vec<(&str, App, bool, bool)> = vec![("oxyplore, from scratch", ours.clone(), false, false), ("oxyplore, already running", warm.clone(), false, false)];
+        let mut entries: Vec<(&str, App, bool, bool)> = vec![("bunker, from scratch", ours.clone(), false, false), ("bunker, already running", warm.clone(), false, false)];
         if let Some(a) = get(AppKind::Explorer) {
             entries.push(("File Explorer", a, false, false));
         }
@@ -1009,7 +1009,7 @@ mod live_all {
         if left > 0 {
             eprintln!("closed {left} test window(s) left open");
         }
-        // the running copies the test made are ended: Arke's, Sigma's and the warm oxyplore
+        // the running copies the test made are ended: Arke's, Sigma's and the warm bunker
         for (_, app, ..) in &entries {
             if app.kind != AppKind::Explorer && app.kind != AppKind::Files {
                 end_all(&app.exe);

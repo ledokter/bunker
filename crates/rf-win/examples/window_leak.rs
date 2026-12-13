@@ -1,7 +1,7 @@
-//! Issue #3: memory left behind by each closed window while oxyplore keeps running in the
+//! Issue #3: memory left behind by each closed window while bunker keeps running in the
 //! background. Opens a window on `<folder>` through a second launch, closes it with WM_CLOSE,
 //! and prints the primary process' private bytes / working set / handles after every close.
-//! `cargo run --release -p rf-win --example window_leak -- <oxyplore.exe> <folder> <windows>`
+//! `cargo run --release -p rf-win --example window_leak -- <bunker.exe> <folder> <windows>`
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -11,7 +11,7 @@ use rf_win::bench::{post_close, process_memory, windows_of};
 
 fn main() -> anyhow::Result<()> {
     let mut a = std::env::args().skip(1);
-    let exe = PathBuf::from(a.next().expect("oxyplore.exe"));
+    let exe = PathBuf::from(a.next().expect("bunker.exe"));
     let folder = PathBuf::from(a.next().expect("folder"));
     let count: usize = a.next().map_or(12, |s| s.parse().unwrap());
     let cfg = std::env::temp_dir().join("rf-window-leak-cfg");
@@ -24,7 +24,7 @@ fn main() -> anyhow::Result<()> {
     let log = std::env::temp_dir().join("rf-window-leak.log");
     let launch = |first: bool| -> anyhow::Result<std::process::Child> {
         let mut c = Command::new(&exe);
-        c.arg(&folder).env("OXYPLORE_CONFIG_DIR", &cfg).env("OXYPLORE_MUTE", "1");
+        c.arg(&folder).env("BUNKER_CONFIG_DIR", &cfg).env("BUNKER_MUTE", "1");
         if first {
             c.env("RUST_LOG", "info").stderr(std::fs::File::create(&log)?);
         }

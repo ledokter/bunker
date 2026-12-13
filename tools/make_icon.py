@@ -1,9 +1,9 @@
-"""Builds crates/rf-app/assets/oxyplore.ico (and oxyplore.png) from the SVG logo.
+"""Builds crates/rf-app/assets/bunker.ico (and bunker.png) from the SVG logo.
 
-Every icon size is rendered from vector (no downscaling): oxyplore.svg for 32 px and up,
-oxyplore-small.svg (no glow / rim light, larger bolt) for 16–24 px, which is what the
-taskbar and Explorer show. Rendering uses headless Chrome or Edge (transparent background);
-packing uses Pillow. Usage: python tools/make_icon.py
+Every icon size is rendered from vector (no downscaling): bunker.svg for 32 px and up,
+bunker-small.svg (a thicker outline) for 16–24 px, which is what the taskbar and Explorer show.
+Rendering uses rsvg-convert when it is on the PATH, else headless Chrome or Edge (transparent
+background); packing uses Pillow. Usage: python tools/make_icon.py
 """
 import os
 import shutil
@@ -13,8 +13,8 @@ import tempfile
 from PIL import Image
 
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "crates", "rf-app", "assets")
-BIG = os.path.join(ASSETS, "oxyplore.svg")
-SMALL = os.path.join(ASSETS, "oxyplore-small.svg")
+BIG = os.path.join(ASSETS, "bunker.svg")
+SMALL = os.path.join(ASSETS, "bunker-small.svg")
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 SMALL_MAX = 24
 
@@ -31,7 +31,11 @@ def browser():
 
 
 def render(svg_path, size, work, exe):
-    """One size, rendered by the browser at exactly size x size, transparent."""
+    """One size, rendered at exactly size x size, transparent."""
+    if exe == "rsvg-convert":
+        out = os.path.join(work, f"icon-{size}.png")
+        subprocess.run([exe, "-w", str(size), "-h", str(size), svg_path, "-o", out], check=True)
+        return Image.open(out).convert("RGBA")
     page = os.path.join(work, f"icon-{size}.html")
     with open(svg_path, encoding="utf-8") as f:
         svg = f.read()
@@ -59,16 +63,16 @@ def render(svg_path, size, work, exe):
 
 
 def main():
-    exe = browser()
+    exe = "rsvg-convert" if shutil.which("rsvg-convert") else browser()
     work = tempfile.mkdtemp(prefix="rf-icon-")
     try:
         images = [render(SMALL if s <= SMALL_MAX else BIG, s, work, exe) for s in SIZES]
         biggest = images[-1]
-        out = os.path.join(ASSETS, "oxyplore.ico")
+        out = os.path.join(ASSETS, "bunker.ico")
         # each size is its own rendering (Pillow keeps appended images whose size matches)
         # plain BMP frames: every Windows API and tool reads them (some choke on PNG frames)
         biggest.save(out, sizes=[(s, s) for s in SIZES], append_images=images[:-1], bitmap_format="bmp")
-        biggest.save(os.path.join(ASSETS, "oxyplore.png"))
+        biggest.save(os.path.join(ASSETS, "bunker.png"))
         print("wrote", os.path.abspath(out))
     finally:
         shutil.rmtree(work, ignore_errors=True)

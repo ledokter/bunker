@@ -404,14 +404,9 @@ enum Row {
     Item(usize),
 }
 
-/// A name's group under Group by › Name: its first letter as a capital. "i" is "İ" only in Turkish, where "ı" is "I" (issue 1372:
-/// "india.vhdx" went under "İ" in every language). Pure.
-fn name_initial(c: char, turkish: bool) -> String {
-    match (c, turkish) {
-        ('i', true) => "İ".into(),
-        ('ı', true) => "I".into(),
-        _ => c.to_uppercase().collect(),
-    }
+/// A name's group under Group by › Name: its first letter as a capital ("india.vhdx" under "I", issue 1372). Pure.
+fn name_initial(c: char) -> String {
+    c.to_uppercase().collect()
 }
 
 /// A file's size group: the ranks Explorer's "Group by › Size" has. Its limits are inclusive
@@ -448,7 +443,7 @@ fn group_key(g: GroupBy, e: &Entry, now: chrono::DateTime<chrono::Local>) -> (u3
         GroupBy::Name => {
             let c = e.name.chars().next().unwrap_or('#');
             if c.is_alphabetic() {
-                (1, name_initial(c, crate::i18n::is_tr()))
+                (1, name_initial(c))
             } else {
                 (0, "#".into())
             }
@@ -638,11 +633,9 @@ mod name_group_tests {
     /// "ı" is a Turkish letter whose capital is "I".
     #[test]
     fn the_dotted_capital_i_is_turkish_only() {
-        assert_eq!(name_initial('i', false), "I");
-        assert_eq!(name_initial('I', false), "I");
-        assert_eq!(name_initial('i', true), "İ");
-        assert_eq!(name_initial('ı', true), "I");
-        assert_eq!(name_initial('ñ', false), "Ñ");
+        assert_eq!(name_initial('i'), "I");
+        assert_eq!(name_initial('I'), "I");
+        assert_eq!(name_initial('ñ'), "Ñ");
     }
 }
 
@@ -807,7 +800,7 @@ enum Msg {
 /// The step a search is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SearchStage {
-    /// oxyplore' own name index.
+    /// BUNKER's own name index.
     Index,
     /// Windows Search (names and contents) is asked.
     Windows,
@@ -1047,7 +1040,7 @@ pub struct FolderView {
     /// Tagged paths → (order, name) of their first tag, as of the last grouping by tag.
     tag_snap: Arc<std::collections::HashMap<PathBuf, (u32, String)>>,
     /// The folders of this listing that have Windows tags (from their `desktop.ini`), with the first of them: what Group by Tag uses
-    /// for a folder without a tag of oxyplore' own (issue 655). Read off the UI thread when grouping by tag.
+    /// for a folder without a tag of BUNKER's own (issue 655). Read off the UI thread when grouping by tag.
     win_tags: Arc<std::collections::HashMap<PathBuf, String>>,
     /// Details rows (headers + items) when grouping; empty = identity with `visible`.
     rows: Vec<Row>,
@@ -1584,7 +1577,7 @@ impl FolderView {
             self.recycle = None; // fresh listing each visit
             self._bin_sub = None;
         }
-        // an archive browsed here: Windows' default app for archives can be oxyplore too (a tip, once; suggest.rs)
+        // an archive browsed here: Windows' default app for archives can be bunker too (a tip, once; suggest.rs)
         if let Location::Path(path) = &to {
             if crate::archive_view::may_be_archive_name(path) {
                 crate::suggest::wanted(crate::suggest::Tip::Archives, cx);
@@ -2157,7 +2150,7 @@ impl FolderView {
     }
 
     /// Asks for the overlays of the current folder's items in the background (`rf_win::overlays`), after a listing. Only plain folders
-    /// on a disk or a share; links are left out (oxyplore draws their arrow itself), and a huge folder's first items only.
+    /// on a disk or a share; links are left out (bunker draws their arrow itself), and a huge folder's first items only.
     fn refresh_overlays(&mut self, cx: &mut Context<Self>) {
         const MOST: usize = 5_000;
         self.overlay_cancel.store(true, Ordering::Relaxed);
@@ -2496,7 +2489,7 @@ impl FolderView {
     }
 
     pub(crate) fn selected_is_single_dir(&self) -> bool {
-        // (Home's recent item, with oxyplore' menu on it; and a selection left over where the rows are gone is read with `get`,
+        // (Home's recent item, with BUNKER's menu on it; and a selection left over where the rows are gone is read with `get`,
         // not by index)
         if let Some(p) = self.home_target() {
             return p.is_dir();
@@ -2504,7 +2497,7 @@ impl FolderView {
         self.selected.len() == 1 && self.selected.iter().all(|&i| self.entries.get(i as usize).is_some_and(|e| e.is_dir()))
     }
 
-    /// Settings › "oxyplore' menu on Recent items" (issue 594): on Home, the recent item a click or a right click selected stands
+    /// Settings › "BUNKER's menu on Recent items" (issue 594): on Home, the recent item a click or a right click selected stands
     /// for the selection, so that the menu's commands (open, delete, copy, cut, properties, Windows' own) act on it. (Not "only with
     /// nothing selected": Home has no rows of its own, so a selection there is one left over from the folder before.)
     pub(crate) fn home_target(&self) -> Option<PathBuf> {
@@ -2786,11 +2779,11 @@ impl FolderView {
         } else if let Location::Search { root, query } = self.location().clone() {
             let include_hidden = self.filter.show_hidden;
             let use_index = cx.global::<crate::settings::Settings>().search_index;
-            // "tag:Kırmızı" / "etiket:kırmızı": tagged items under this folder (Files' tag: query)
+            // "tag:Red": tagged items under this folder (Files' tag: query)
             let tag_paths: Option<Vec<PathBuf>> = {
                 let lower = rf_core::entry::fold_case(&query);
-                lower.strip_prefix("tag:").or_else(|| lower.strip_prefix("etiket:")).map(|expr| {
-                    // "tag:kırmızı AND iş", "tag:kırmızı OR mavi NOT bitti" (left to right)
+                lower.strip_prefix("tag:").map(|expr| {
+                    // "tag:red AND work", "tag:red OR blue NOT done" (left to right)
                     let store = &cx.global::<crate::tags::Tags>().0;
                     let with = |name: &str| -> Vec<PathBuf> {
                         store
@@ -3258,7 +3251,7 @@ impl FolderView {
                     }
                 }
                 Msg::Hits(..) | Msg::Shell(..) | Msg::ShellKept(..) | Msg::ShellName(_) | Msg::ShellTrail(_) | Msg::Stage(_) => {}
-                Msg::Done(Err(e)) if e.contains("bulunamadı") => {
+                Msg::Done(Err(e)) if e.contains("not found") => {
                     // The folder we are showing was deleted/renamed away: step up.
                     self.soft_pending = None;
                     if let Some(parent) = self.location().parent() {
@@ -6668,7 +6661,7 @@ impl FolderView {
             }
             LocationWay::NewTab => cx.emit(FolderEvent::OpenInNewTabSelecting(loc, name)),
             // (a window of its own with the file selected: what a second launch with Explorer's `/select,` gives)
-            LocationWay::NewWindow => crate::dock::actions::run_oxyplore(crate::dock::actions::show_in_folder_args(target)),
+            LocationWay::NewWindow => crate::dock::actions::run_bunker(crate::dock::actions::show_in_folder_args(target)),
         }
     }
 
@@ -7202,7 +7195,7 @@ impl FolderView {
     }
 
     pub fn open_selected(&mut self, cx: &mut Context<Self>) {
-        // Home's recent item, from oxyplore' menu on it
+        // Home's recent item, from BUNKER's menu on it
         if let Some(path) = self.home_target() {
             if path.is_dir() {
                 self.navigate(Location::Path(path), cx);
@@ -9128,7 +9121,7 @@ impl FolderView {
                             cx.stop_propagation();
                             this.home_selected = Some(target.clone());
                             cx.notify();
-                            // Settings › "oxyplore' menu on Recent items" (issue 594): its own menu, as on any item of a folder
+                            // Settings › "BUNKER's menu on Recent items" (issue 594): its own menu, as on any item of a folder
                             if crate::settings::home_recent_own_menu() {
                                 this.show_context_menu(false, window, cx);
                                 return;
@@ -9211,7 +9204,7 @@ impl FolderView {
                 v_flex()
                     .p_6()
                     .gap_4()
-                    // what makes the most of oxyplore, until closed (suggest.rs)
+                    // what makes the most of bunker, until closed (suggest.rs)
                     .when(crate::suggest::quick_setup_shown(cx), |d| d.child(crate::suggest::quick_setup(p, avail, cx)).child(div().h_2()))
                     .when(shown("quick"), |d| d.child(section(t!("Quick access"))).child(pinned_grid).child(div().h_2()))
                     .children(drive_sections)
@@ -9972,7 +9965,7 @@ pub(crate) fn shortcut_folder(link: &std::path::Path) -> Option<PathBuf> {
     rf_win::shortcut::resolve(link).ok().map(|i| i.target).filter(|t| !t.as_os_str().is_empty() && t.is_dir())
 }
 
-/// [`open_in_background`] for a file that may be a shortcut to a folder: that folder is handed to `folder` (to open it in oxyplore,
+/// [`open_in_background`] for a file that may be a shortcut to a folder: that folder is handed to `folder` (to open it in bunker,
 /// as a folder would be), anything else goes to the shell as before. The link is read off the UI thread.
 pub(crate) fn open_file_or_link(path: PathBuf, cx: &mut App, folder: impl FnOnce(PathBuf, &mut App) + 'static) {
     if !is_lnk(&path) {
@@ -10011,7 +10004,7 @@ pub(crate) fn open_in_background_sorted(path: PathBuf, key: SortKey, ascending: 
         let own = !rf_win::ftp::is_ftp(&path);
         let path = if !own {
             let name = path.file_name().map(|n| n.to_os_string()).unwrap_or_default();
-            let dir = std::env::temp_dir().join("oxyplore-ftp");
+            let dir = std::env::temp_dir().join("bunker-ftp");
             let _ = std::fs::create_dir_all(&dir);
             let local = dir.join(name);
             if let Err(e) = rf_win::ftp::download(&path.to_string_lossy(), &local) {
@@ -10387,10 +10380,10 @@ fn autoscroll_layer(anchor: Point<Pixels>, p: &Palette, cx: &mut Context<FolderV
         .into_any_element()
 }
 
-/// `OXYPLORE_TRACE_LIVE=1`: log listing and live-update timings (benchmarks).
+/// `BUNKER_TRACE_LIVE=1`: log listing and live-update timings (benchmarks).
 fn trace_live() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("OXYPLORE_TRACE_LIVE").is_some())
+    *ON.get_or_init(|| std::env::var_os("BUNKER_TRACE_LIVE").is_some())
 }
 
 /// What the first click of a possible double click was made on: the listing it was made in (`FolderView::load_serial`) and the

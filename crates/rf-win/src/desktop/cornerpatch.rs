@@ -31,7 +31,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{PCWSTR, w};
 
-const CLASS: PCWSTR = w!("oxyplore.CornerPatch");
+const CLASS: PCWSTR = w!("bunker.CornerPatch");
 
 #[derive(Clone, Copy)]
 struct Patch {

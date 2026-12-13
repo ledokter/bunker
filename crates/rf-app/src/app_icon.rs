@@ -1,4 +1,4 @@
-//! Settings > Appearance > "App icon": the user's icon on oxyplore' own shortcuts (the work is `rf_win::app_icon`).
+//! Settings > Appearance > "App icon": the user's icon on BUNKER's own shortcuts (the work is `rf_win::app_icon`).
 
 use gpui_kit::*;
 

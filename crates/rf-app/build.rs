@@ -1,6 +1,6 @@
 /// "b241ace" (plus "+" when the tree had uncommitted changes) and a time, shown next to the
 /// version so every copy says which code it is. The time is the commit's, so the stamp only
-/// changes with a commit or a checkout; OXYPLORE_STAMP_BUILD=1 stamps the build time instead.
+/// changes with a commit or a checkout; BUNKER_STAMP_BUILD=1 stamps the build time instead.
 ///
 /// Git runs with --no-optional-locks: a plain `git status` rewrites .git/index, and anything
 /// watching it (as this script used to) then rebuilt rf-app on every build.
@@ -17,14 +17,14 @@ fn build_info() {
     let hash = git(&["rev-parse", "--short=7", "HEAD"]).unwrap_or_else(|| "unknown".into());
     let dirty = git(&["status", "--porcelain", "--untracked-files=no"]).is_some_and(|s| !s.is_empty());
     let now = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let secs = if std::env::var_os("OXYPLORE_STAMP_BUILD").is_some() {
+    let secs = if std::env::var_os("BUNKER_STAMP_BUILD").is_some() {
         now()
     } else {
         git(&["log", "-1", "--format=%ct"]).and_then(|s| s.parse().ok()).unwrap_or_else(now)
     };
-    println!("cargo:rustc-env=OXYPLORE_COMMIT={hash}{}", if dirty { "+" } else { "" });
-    println!("cargo:rustc-env=OXYPLORE_BUILT={secs}");
-    println!("cargo:rerun-if-env-changed=OXYPLORE_STAMP_BUILD");
+    println!("cargo:rustc-env=BUNKER_COMMIT={hash}{}", if dirty { "+" } else { "" });
+    println!("cargo:rustc-env=BUNKER_BUILT={secs}");
+    println!("cargo:rerun-if-env-changed=BUNKER_STAMP_BUILD");
     // a new commit or a checkout rebuilds the stamp: HEAD, the branch it points at, packed refs
     // (refs live in the common dir when this is a worktree)
     if let Some(dir) = git(&["rev-parse", "--git-dir"]) {
@@ -55,13 +55,12 @@ fn locales() {
         .filter(|p| p.extension().is_some_and(|x| x == "json"))
         .filter_map(|p| {
             let code = p.file_stem()?.to_str()?.to_string();
-            // Turkish is read on its own, for its own `Lang::Tr`
-            (!code.starts_with('_') && code != "tr").then_some((code, p))
+            (!code.starts_with('_')).then_some((code, p))
         })
         .collect();
     found.sort();
     // A `static`, not a `const`: a const is written out again where it is used, and the release build came to hold every translation
-    // twice (6.8 MB more in oxyplore.exe and in directlook.exe, seen in 0.9.8 against 0.9.4, and a start some 14 ms longer: issue 289).
+    // twice (6.8 MB more in bunker.exe and in directlook.exe, seen in 0.9.8 against 0.9.4, and a start some 14 ms longer: issue 289).
     let mut out = String::from("pub static LOCALES: &[(&str, &str)] = &[\n");
     for (code, path) in &found {
         out += &format!("    ({code:?}, include_str!({:?})),\n", path.display().to_string());
@@ -74,9 +73,9 @@ fn locales() {
 fn main() {
     build_info();
     locales();
-    println!("cargo:rerun-if-changed=oxyplore.rc");
+    println!("cargo:rerun-if-changed=bunker.rc");
     println!("cargo:rerun-if-changed=directlook.rc");
-    println!("cargo:rerun-if-changed=assets/oxyplore.ico");
+    println!("cargo:rerun-if-changed=assets/bunker.ico");
     println!("cargo:rerun-if-changed=assets/directlook.ico");
     // each exe gets its own name (Windows shows FileDescription in Open with / Task Manager)
     // The .rc files say 0.1.0 as a placeholder: the version resource (Task Manager, Properties →
@@ -90,9 +89,9 @@ fn main() {
         let commas = format!("{},{},{},0", nums.first().unwrap_or(&0), nums.get(1).unwrap_or(&0), nums.get(2).unwrap_or(&0));
         let out_assets = out.join("assets");
         let _ = std::fs::create_dir_all(&out_assets);
-        let _ = std::fs::copy(dir.join("assets/oxyplore.ico"), out_assets.join("oxyplore.ico"));
+        let _ = std::fs::copy(dir.join("assets/bunker.ico"), out_assets.join("bunker.ico"));
         let _ = std::fs::copy(dir.join("assets/directlook.ico"), out_assets.join("directlook.ico"));
-        for (rc, bin) in [("oxyplore.rc", "oxyplore"), ("directlook.rc", "directlook")] {
+        for (rc, bin) in [("bunker.rc", "bunker"), ("directlook.rc", "directlook")] {
             let text = std::fs::read_to_string(dir.join(rc)).expect("read .rc")
                 .replace("0,1,0,0", &commas)
                 .replace("\"0.1.0\"", &format!("\"{ver}\""));

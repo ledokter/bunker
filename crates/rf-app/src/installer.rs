@@ -12,31 +12,31 @@ use velopack::{UpdateCheck, UpdateInfo, UpdateManager, VelopackApp};
 
 /// Where updates come from: the GitHub releases of this fork, built by its own release workflow (a v* tag), so an installed copy is
 /// always one of our builds. The original repository (gelenmedya/rustyfiles) is not followed: its releases would replace ours.
-pub const REPO: &str = "https://github.com/ledokter/oxyplore";
+pub const REPO: &str = "https://github.com/ledokter/bunker";
 /// AppUserModelID of the installed app (Velopack names shortcuts "velopack.<pack id>").
-pub const APP_ID: &str = "velopack.oxyplore";
+pub const APP_ID: &str = "velopack.bunker";
 
 /// The id this copy's windows have on the taskbar: the portable copy's own, so that its windows neither group under the installed
 /// copy's pinned button nor start the installed copy from it (discussion 1208). Notifications keep [`APP_ID`], which is the one
 /// a shortcut is registered for.
 pub fn window_app_id() -> &'static str {
-    if rf_win::portable::data_dir().is_some() { "velopack.oxyplore.portable" } else { APP_ID }
+    if rf_win::portable::data_dir().is_some() { "velopack.bunker.portable" } else { APP_ID }
 }
 
 /// Whether a process started with this first argument may apply a waiting update as it starts. Velopack does that before any code
-/// of ours runs, and it ends every running oxyplore process to do it.
+/// of ours runs, and it ends every running bunker process to do it.
 ///
 /// WHY NOT EVERY PROCESS (the updater's log: an update from 0.7.0 to 0.7.2 was applied by a process
 /// started with `--pick`, that is by another program's Open dialog; the dock, the picker, the quick search and the main app in the
-/// background are all started without the user asking for oxyplore). Only a start the user means as "open oxyplore" applies it:
+/// background are all started without the user asking for bunker). Only a start the user means as "open bunker" applies it:
 /// no argument, a folder or file to open, or a Settings page. Everything that begins with `--` otherwise is a side process (and
 /// the updater's own hooks, which never apply anything). The update is not lost: the next such start applies it, and so does the
 /// button in Settings and in the status bar.
 ///
 /// WHY NOT A `packaged` ONE (the update of issue 1711): started by a program inside an MSIX package, we can run inside that package too
-/// (an Open/Save dialog there starts us with `--pick`, and with no oxyplore running yet that process stays as the main app). Windows
+/// (an Open/Save dialog there starts us with `--pick`, and with no bunker running yet that process stays as the main app). Windows
 /// can send what it writes under %LOCALAPPDATA% to the package's private folder while what it deletes there is really deleted: the
-/// update from 1.1.5 to 1.1.6 removed the installed `current` and put the new one where only that package sees it, and oxyplore was
+/// update from 1.1.5 to 1.1.6 removed the installed `current` and put the new one where only that package sees it, and bunker was
 /// gone after the next restart.
 pub fn applies_update_at_start(first_arg: Option<&str>, packaged: bool) -> bool {
     if packaged {
@@ -78,14 +78,14 @@ fn after_install_or_update() {
         let _ = rf_win::dialogs::set_start_with_windows_as("DirectLook", &me.with_file_name("directlook.exe"), &["--background"], true);
     }
     let _ = crate::dialog_registration(crate::DialogReg::Follow);
-    // the icon the user chose for oxyplore' shortcuts (the update wrote them with the default)
+    // the icon the user chose for BUNKER's shortcuts (the update wrote them with the default)
     if let Some(icon) = crate::settings::Settings::load().app_icon {
         rf_win::shell::ensure_com();
         rf_win::app_icon::apply(Some(&icon));
     }
 }
 
-/// A fresh install turns on oxyplore' Open/Save dialogs (per user, no admin rights; Settings →
+/// A fresh install turns on BUNKER's Open/Save dialogs (per user, no admin rights; Settings →
 /// Advanced turns them off). Updates don't, so someone who turned them off keeps them off.
 fn dialogs_on_by_default() {
     if !rf_win::dialog_reg::is_enabled(rf_win::dialog_reg::CLASSES) {
@@ -93,13 +93,13 @@ fn dialogs_on_by_default() {
     }
 }
 
-/// Everything oxyplore changed in Windows goes back (settings in %APPDATA% stay).
+/// Everything bunker changed in Windows goes back (settings in %APPDATA% stay).
 fn before_uninstall() {
-    // each key of ours, whether or not oxyplore is the default file manager right now (another one may hold the folders: then the
+    // each key of ours, whether or not bunker is the default file manager right now (another one may hold the folders: then the
     // File Explorer button stayed ours and named the deleted exe, see `clean_for_uninstall`)
     rf_win::default_fm::clean_for_uninstall(rf_win::default_fm::CLASSES);
     let _ = rf_win::dialog_reg::disable(rf_win::dialog_reg::CLASSES);
-    // "oxyplore as the Windows shell": the next sign-in starts Explorer again, and so does this session when we were its shell
+    // "bunker as the Windows shell": the next sign-in starts Explorer again, and so does this session when we were its shell
     // (issue 1086: the value stayed and named a file the uninstall had deleted)
     if rf_win::shell_switch::undo_for_uninstall() {
         log::info!("uninstall: the Windows shell was given back to Explorer");
@@ -114,7 +114,7 @@ fn before_uninstall() {
     // DirectLook holds its exe open
     rf_win::single_instance::send_to(&crate::look::ipc::app_name(), &crate::look::ipc::Msg::Quit.encode());
     std::thread::sleep(Duration::from_millis(500));
-    // and so does a running dock (a process of its own that outlives oxyplore' window)
+    // and so does a running dock (a process of its own that outlives BUNKER's window)
     crate::dock::control::stop_for_update();
 }
 
@@ -147,7 +147,7 @@ static IMPORTANT: Mutex<Option<String>> = Mutex::new(None);
 /// The mark that makes a release an important one: a line in its release notes on GitHub, an HTML comment, so nobody reading the
 /// notes sees it. WHY (0.8.6 left the dock empty): an update was always
 /// announced the same quiet way, "ready, restart", which a fix for a broken dock should not be.
-pub const IMPORTANT_MARK: &str = "<!-- oxyplore: important -->";
+pub const IMPORTANT_MARK: &str = "<!-- bunker: important -->";
 
 /// Whether the downloaded `version` brings an important fix.
 pub fn is_important(version: &str) -> bool {
@@ -175,7 +175,7 @@ fn learn_importance(target: &str) {
     let api = REPO.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=15";
     let releases: Vec<(String, String)> = agent
         .get(api)
-        .header("User-Agent", format!("oxyplore/{}", version()))
+        .header("User-Agent", format!("bunker/{}", version()))
         .header("Accept", "application/vnd.github+json")
         .call()
         .ok()
@@ -221,7 +221,7 @@ pub fn busy() -> bool {
     matches!(state(), State::Checking | State::Downloading(..))
 }
 
-/// `OXYPLORE_FAKE_UPDATE=1` (test copies): check, download 0→100 % and "ready" without a network,
+/// `BUNKER_FAKE_UPDATE=1` (test copies): check, download 0→100 % and "ready" without a network,
 /// to see the About page's states.
 fn fake_check(download: bool) {
     use std::thread::sleep;
@@ -240,8 +240,8 @@ fn fake_download() {
         set(State::Downloading("9.9.9".into(), pct));
         sleep(Duration::from_millis(120));
     }
-    // (`OXYPLORE_FAKE_UPDATE=important`: the look of an important one)
-    if std::env::var("OXYPLORE_FAKE_UPDATE").is_ok_and(|v| v.trim() == "important") {
+    // (`BUNKER_FAKE_UPDATE=important`: the look of an important one)
+    if std::env::var("BUNKER_FAKE_UPDATE").is_ok_and(|v| v.trim() == "important") {
         *IMPORTANT.lock().unwrap_or_else(|p| p.into_inner()) = Some("9.9.9".into());
     }
     set(State::Ready("9.9.9".into()));
@@ -276,9 +276,9 @@ fn manager() -> Option<UpdateManager> {
 /// This build's version (Velopack's when installed, else the crate's). Read once.
 /// "0.1.0 · b241ace · 08.11.2026 02:40": the version, the commit and when it was built.
 pub fn version_full() -> String {
-    let built = env!("OXYPLORE_BUILT").parse::<i64>().ok().and_then(|s| chrono::DateTime::from_timestamp(s, 0));
+    let built = env!("BUNKER_BUILT").parse::<i64>().ok().and_then(|s| chrono::DateTime::from_timestamp(s, 0));
     let when = built.map(|t| t.with_timezone(&chrono::Local).format("%d.%m.%Y %H:%M").to_string()).unwrap_or_default();
-    format!("{} · {} · {when}", version(), env!("OXYPLORE_COMMIT"))
+    format!("{} · {} · {when}", version(), env!("BUNKER_COMMIT"))
 }
 
 pub fn version() -> String {
@@ -360,7 +360,7 @@ pub fn newer_than_waiting(target: &str, waiting: &str) -> bool {
 }
 
 fn check_with(download: bool, quiet: bool) {
-    if std::env::var_os("OXYPLORE_FAKE_UPDATE").is_some() {
+    if std::env::var_os("BUNKER_FAKE_UPDATE").is_some() {
         return fake_check(download);
     }
     // the Store edition is the Store's to update (its policy: no updates of its own): asked whether the Store has one
@@ -444,7 +444,7 @@ fn check_with(download: bool, quiet: bool) {
 /// Downloads the update a check found and left (`State::Available`), or looks again and downloads when there is none kept.
 /// Blocking: call off the UI thread.
 pub fn download_available() {
-    if std::env::var_os("OXYPLORE_FAKE_UPDATE").is_some() {
+    if std::env::var_os("BUNKER_FAKE_UPDATE").is_some() {
         return fake_download();
     }
     let kept = AVAILABLE.lock().unwrap_or_else(|p| p.into_inner()).take();
@@ -481,15 +481,15 @@ fn fetch(um: &UpdateManager, info: UpdateInfo) {
 /// Starts the background checks: soon after start, then every 2 hours (when auto-download is
 /// on; the Check button works either way). Calls `changed` on the UI thread after each.
 pub fn spawn_checks(cx: &mut gpui_kit::App, changed: impl Fn(&mut gpui_kit::App) + 'static) {
-    // test copies don't look for updates, unless they fake one (OXYPLORE_FAKE_UPDATE)
-    let fake = std::env::var_os("OXYPLORE_FAKE_UPDATE").is_some();
+    // test copies don't look for updates, unless they fake one (BUNKER_FAKE_UPDATE)
+    let fake = std::env::var_os("BUNKER_FAKE_UPDATE").is_some();
     // the Store edition: the Store updates it, the checks below ask the Store (asked first, so that a test copy of the package says
     // so too)
     if rf_win::package::is_packaged() && !fake {
         log::info!("store edition: package {}", rf_win::package::full_name().unwrap_or_default());
         set(State::Store);
     }
-    if std::env::var_os("OXYPLORE_CONFIG_DIR").is_some() && !fake {
+    if std::env::var_os("BUNKER_CONFIG_DIR").is_some() && !fake {
         return;
     }
     cx.spawn(async move |cx| {
@@ -594,9 +594,9 @@ pub fn donate_answered(s: &mut crate::settings::Settings, donated: bool) {
 }
 
 /// Counted at each start of the app (not for test copies or a dialog-only start). The very first start of a new install also
-/// makes oxyplore the file manager (`first_start_defaults`).
+/// makes bunker the file manager (`first_start_defaults`).
 pub fn count_start(cx: &mut gpui_kit::App) {
-    if std::env::var_os("OXYPLORE_CONFIG_DIR").is_some() {
+    if std::env::var_os("BUNKER_CONFIG_DIR").is_some() {
         return;
     }
     let now = chrono::Utc::now().timestamp_millis();
@@ -618,7 +618,7 @@ fn takes_over_at_first_start(portable: bool, other_handler: bool) -> bool {
     !portable && !other_handler
 }
 
-/// A new install opens folders in oxyplore from the start (the user, 2026-12-07: "otherwise why would they download it"):
+/// A new install opens folders in bunker from the start (the user, 2026-12-07: "otherwise why would they download it"):
 /// the default file manager (Win+E, folders on the desktop, other programs' "Show in folder") and the catch of the Explorer windows
 /// other programs open, which closes the gap the registration leaves. Existing installs keep what they chose; Quick setup on Home
 /// offers it. Both are undone by their switches in Settings and by uninstalling.
@@ -644,7 +644,7 @@ fn first_start_defaults(cx: &mut gpui_kit::App) {
             })
             .await;
         if taken {
-            log::warn!("first start: oxyplore is the file manager");
+            log::warn!("first start: bunker is the file manager");
             let _ = cx.update(|cx| crate::settings::update(cx, |s| s.catch_explorer_windows = true));
         }
     })
@@ -673,7 +673,7 @@ mod tests {
             .tls_config(ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build())
             .build()
             .into();
-        let body = agent.get("https://api.github.com/repos/ledokter/oxyplore/releases?per_page=1").call().unwrap().body_mut().read_to_string().unwrap();
+        let body = agent.get("https://api.github.com/repos/ledokter/bunker/releases?per_page=1").call().unwrap().body_mut().read_to_string().unwrap();
         println!("{} bytes", body.len());
         assert!(body.contains("releases.win.json"));
     }
@@ -791,7 +791,7 @@ mod delta_tests {
 mod start_apply_tests {
     use super::applies_update_at_start;
 
-    /// A waiting update is applied when the user opens oxyplore, and never by a process started behind the user's back.
+    /// A waiting update is applied when the user opens bunker, and never by a process started behind the user's back.
     #[test]
     fn only_a_start_the_user_means_applies_a_waiting_update() {
         for open in [None, Some(r"C:\Users\x\Documents"), Some("D:\\"), Some("report.pdf"), Some("--settings=dock"), Some("--settings=speed")] {

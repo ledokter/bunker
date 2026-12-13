@@ -10,7 +10,7 @@
 //!   "Önerilenler" (the documents opened most recently, two columns; the setting `dock_start_recommended`). ALL APPS ("Tümü" opens it,
 //!   "Geri" and Escape and Backspace on an empty search lead back): "Tüm uygulamalar", every installed app in the alphabet of the
 //!   user's language with letter headers, in the app's virtual list: only the rows in view are built and only they ask for an icon.
-//! * With a query: the result list of the quick search (`quick_search::search_local`, and the files the running oxyplore answers
+//! * With a query: the result list of the quick search (`quick_search::search_local`, and the files the running bunker answers
 //!   over a pipe: `search_pipe`). Local rows appear within a frame of the keystroke; the files arrive after them without moving the row
 //!   the user is on (`search.rs`).
 //! * Bottom: the user's account picture and name, the gear (Windows' Settings) and the power button (Kilitle, Uyku, Oturumu kapat,
@@ -18,7 +18,7 @@
 //!
 //! Keyboard: typing goes to the field wherever the pointer was last clicked; the arrows move through the grid, the recommended entries
 //! and the list (or the results), Page Up and Page Down turn the grid's pages, Tab goes field, Tümü (Geri), gear, power; Enter starts
-//! the one under the cursor, Ctrl+Enter shows it in its folder in oxyplore, Escape steps back (query, all apps, then the panel).
+//! the one under the cursor, Ctrl+Enter shows it in its folder in bunker, Escape steps back (query, all apps, then the panel).
 //! With the field in the island's row under the content the way to the content is Up and the way back Down, and Tab follows the order on
 //! the screen (`rf_win::dock::startkeys`). The result list reads top down with the best match first, selected and marked "Enter".
 //!
@@ -104,7 +104,7 @@ struct AppMenu {
 /// Whether a click or Enter does anything: the panel is shown, it is not on its way out (a choice was made: a double click or a held
 /// Enter must not choose twice) and no menu was dismissed a moment ago (the second click of a double click on a menu item must not
 /// fall through to what lies under the place the menu was).
-/// Whether the dock may start a window-less oxyplore by itself now, `last` being when it last did.
+/// Whether the dock may start a window-less bunker by itself now, `last` being when it last did.
 fn auto_start_due(last: Option<Instant>, now: Instant) -> bool {
     last.is_none_or(|t| now.duration_since(t) >= AUTO_START_EVERY)
 }
@@ -165,7 +165,6 @@ pub struct StartView {
     /// The last reading of the app list came back empty (the shell was busy or enumeration failed).
     apps_failed: bool,
     loading: bool,
-    turkish: bool,
     pins: PinFile,
     pins_loaded: bool,
     /// The tiles of the pinned grid: the app each shows (a folder's first app), whether it is a folder (issue 88) and the positions of
@@ -242,7 +241,7 @@ pub struct StartView {
     _search: Option<Task<()>>,
     _files: Option<Task<()>>,
     _starter: Option<Task<()>>,
-    /// When the dock last started a window-less oxyplore by itself for the file search (see [`auto_start_due`]).
+    /// When the dock last started a window-less bunker by itself for the file search (see [`auto_start_due`]).
     auto_started: Option<Instant>,
 
     icons: IconCache,
@@ -416,7 +415,6 @@ impl StartView {
             apps_ready: false,
             apps_failed: false,
             loading: false,
-            turkish: rf_win::encoding::user_locale_is_turkish(),
             pins: PinFile::default(),
             pins_loaded: false,
             pin_cells: Vec::new(),
@@ -654,7 +652,6 @@ impl StartView {
             return;
         }
         self.loading = true;
-        let turkish = self.turkish;
         let have_pins = self.pins_loaded;
         let have_user = !self.user.is_empty();
         let last = self.source.clone();
@@ -667,8 +664,8 @@ impl StartView {
                 let fresh = last.as_ref().is_none_or(|l| !Arc::ptr_eq(l, &list));
                 let sorted = fresh.then(|| {
                     let mut v: Vec<AppEntry> = (*list).clone();
-                    startlist::sort_apps(&mut v, turkish);
-                    let rows = startlist::rows(&v, turkish);
+                    startlist::sort_apps(&mut v);
+                    let rows = startlist::rows(&v);
                     (v, rows)
                 });
                 let pins = if have_pins { None } else { load_or_seed_pins(&list) };
@@ -787,7 +784,7 @@ impl StartView {
         }));
     }
 
-    /// Asks the running oxyplore for files; its answer comes to `on_files_reply`. No answer to the pipe write means no oxyplore.
+    /// Asks the running bunker for files; its answer comes to `on_files_reply`. No answer to the pipe write means no bunker.
     fn request_files(&mut self, cx: &mut Context<Self>) {
         let id = search_pipe::next_id();
         self.files_req = id;
@@ -808,10 +805,10 @@ impl StartView {
                     me.files_state = Files::Pending;
                     return true;
                 }
-                // nobody is listening: no oxyplore is running (unless one is already on its way). The files need its index, so one is
+                // nobody is listening: no bunker is running (unless one is already on its way). The files need its index, so one is
                 // started without a window, as if the user had chosen the row that offers it: typing in Start is asking for them. (A user
                 // with "run in the background" off saw no files at all and did not notice the row.) Not more than once a minute, so a
-                // oxyplore that cannot start is not started again at every keystroke; then the row stays the way.
+                // bunker that cannot start is not started again at every keystroke; then the row stays the way.
                 if me.files_state != Files::Starting {
                     let now = Instant::now();
                     if auto_start_due(me.auto_started, now) {
@@ -967,7 +964,7 @@ impl StartView {
             return;
         }
         Self::let_it_come_forward();
-        super::actions::run_oxyplore(super::actions::show_in_folder_args(&path));
+        super::actions::run_bunker(super::actions::show_in_folder_args(&path));
         self.finish(cx);
     }
 
@@ -1033,12 +1030,12 @@ impl StartView {
             }
             Act::OwnSettings => {
                 Self::let_it_come_forward();
-                super::actions::run_oxyplore(super::actions::settings_args());
+                super::actions::run_bunker(super::actions::settings_args());
                 self.finish(cx);
             }
             Act::Files => {
                 Self::let_it_come_forward();
-                super::actions::run_oxyplore(Vec::new());
+                super::actions::run_bunker(Vec::new());
                 self.finish(cx);
             }
             // (the power menu takes this menu's place; the panel stays)
@@ -1183,7 +1180,7 @@ impl StartView {
                     (Target::Path { path, .. }, How::ShowInFolder) => self.show_app_location(path.clone(), cx),
                     (Target::Path { path, dir: true }, How::Open) => {
                         Self::let_it_come_forward();
-                        super::actions::run_oxyplore(vec![path.display().to_string()]);
+                        super::actions::run_bunker(vec![path.display().to_string()]);
                         self.finish(cx);
                     }
                     (Target::Path { path, dir: false }, How::Open) => {
@@ -1240,7 +1237,7 @@ impl StartView {
         }
     }
 
-    /// The row "start oxyplore in the background" was chosen: start it and ask again when it answers on its pipe.
+    /// The row "start bunker in the background" was chosen: start it and ask again when it answers on its pipe.
     fn start_main(&mut self, cx: &mut Context<Self>) {
         if !self.live() {
             return;
@@ -1799,7 +1796,7 @@ impl StartView {
             let sel = ix == self.sel_ix;
             let (title, detail, icon): (SharedString, String, AnyElement) = match entry {
                 Entry::StartMain => (
-                    t!("Start Oxyplore in the background to search files").into(),
+                    t!("Start BUNKER in the background to search files").into(),
                     t!("The file index is kept by the main app; it closes by itself after 10 minutes without a search").to_string(),
                     Icon::new(L::HardDrive).size(px(20.)).text_color(secondary).into_any_element(),
                 ),
@@ -2182,10 +2179,10 @@ mod tests {
     use crate::t;
     use std::time::{Duration, Instant};
 
-    /// Typing in Start with no oxyplore running starts one without a window for the files, at once the first time and then not
+    /// Typing in Start with no bunker running starts one without a window for the files, at once the first time and then not
     /// more than once a minute (one that cannot start is not started again at every keystroke).
     #[test]
-    fn the_dock_starts_oxyplore_for_the_files_at_once_and_then_at_most_once_a_minute() {
+    fn the_dock_starts_bunker_for_the_files_at_once_and_then_at_most_once_a_minute() {
         let now = Instant::now();
         assert!(auto_start_due(None, now));
         assert!(!auto_start_due(Some(now), now + Duration::from_secs(5)));

@@ -1,4 +1,4 @@
-//! Tags as a GPUI global, persisted to %APPDATA%\oxyplore\tags.json.
+//! Tags as a GPUI global, persisted to %APPDATA%\bunker\tags.json.
 
 use std::path::PathBuf;
 
@@ -13,7 +13,15 @@ fn path() -> Option<PathBuf> {
 }
 
 pub fn load() -> Tags {
-    Tags(path().map(|p| TagStore::load(&p)).unwrap_or_default())
+    let Some(p) = path() else { return Tags(TagStore::default()) };
+    let mut store = TagStore::load(&p);
+    // (the built-in tags of a version before 1.4 are named in Turkish, which is no longer translated: renamed once, and saved)
+    if store.english_built_in_names()
+        && let Err(e) = store.save(&p)
+    {
+        log::warn!("tags save: {e}");
+    }
+    Tags(store)
 }
 
 pub fn update(cx: &mut App, f: impl FnOnce(&mut TagStore)) {

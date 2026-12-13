@@ -59,6 +59,6 @@ fn main() {
 
     println!("-- the activation manager asked for an id that is no app (nothing starts):");
     let t = std::time::Instant::now();
-    let r = rf_win::activate::packaged("oxyplore.probe.NoSuchPackage_0000000000000!App", "");
+    let r = rf_win::activate::packaged("bunker.probe.NoSuchPackage_0000000000000!App", "");
     println!("   {:?} in {:?}", r.map_err(|e| e.to_string()), t.elapsed());
 }

@@ -27,11 +27,11 @@ pub struct Names {
 
 impl Names {
     pub fn real() -> Names {
-        Names { shell_ready: "ShellReadyEvent".into(), escape: "Local\\oxyplore-shellguard-escape".into() }
+        Names { shell_ready: "ShellReadyEvent".into(), escape: "Local\\bunker-shellguard-escape".into() }
     }
 
     pub fn test() -> Names {
-        Names { shell_ready: "Local\\oxyplore-test-ShellReadyEvent".into(), escape: "Local\\oxyplore-test-shellguard-escape".into() }
+        Names { shell_ready: "Local\\bunker-test-ShellReadyEvent".into(), escape: "Local\\bunker-test-shellguard-escape".into() }
     }
 }
 

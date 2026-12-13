@@ -1,6 +1,6 @@
-//! Two builds of oxyplore (and File Explorer) opening the same folder, measured the same way as
+//! Two builds of bunker (and File Explorer) opening the same folder, measured the same way as
 //! the speed test, taking turns: `cargo run --release -p rf-win --example versions --
-//! <folder> <runs> <label=exe>...`. Each oxyplore starts as an extra instance with its own
+//! <folder> <runs> <label=exe>...`. Each bunker starts as an extra instance with its own
 //! settings folder (the user's settings and running app are left alone).
 
 use std::path::PathBuf;
@@ -20,12 +20,12 @@ fn main() {
         .map(|s| {
             let (label, exe) = s.split_once('=').expect("label=exe");
             let env = vec![
-                ("OXYPLORE_MULTI_INSTANCE".into(), "1".into()),
-                ("OXYPLORE_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()),
-                ("OXYPLORE_MUTE".into(), "1".into()),
-                ("OXYPLORE_NO_INDEX".into(), "1".into()),
+                ("BUNKER_MULTI_INSTANCE".into(), "1".into()),
+                ("BUNKER_CONFIG_DIR".into(), cfg.to_string_lossy().into_owned()),
+                ("BUNKER_MUTE".into(), "1".into()),
+                ("BUNKER_NO_INDEX".into(), "1".into()),
             ];
-            (label.to_string(), App { kind: AppKind::Oxyplore, exe: PathBuf::from(exe), env })
+            (label.to_string(), App { kind: AppKind::Bunker, exe: PathBuf::from(exe), env })
         })
         .collect();
     let explorer = rf_win::bench::detect().into_iter().find(|x| x.kind == AppKind::Explorer).unwrap();

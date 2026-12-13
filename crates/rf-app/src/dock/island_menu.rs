@@ -110,7 +110,7 @@ pub enum Row {
     /// How much the icons grow under the pointer: the one chosen is ticked.
     Magnify(DockMagnify),
     DockSettings,
-    /// oxyplore ends: the main app, the dock, DirectLook (issue 410). Only while Explorer runs: without it the dock is the taskbar.
+    /// bunker ends: the main app, the dock, DirectLook (issue 410). Only while Explorer runs: without it the dock is the taskbar.
     Quit,
     Page(Page),
     Hide(Status),
@@ -664,7 +664,7 @@ impl MenuView {
             Row::Magnify(m) => crate::settings::update(cx, move |st| st.dock_magnify = m),
             Row::DockSettings => {
                 rf_win::look::win::allow_any_foreground();
-                super::actions::run_oxyplore(vec!["--settings=dock".to_string()]);
+                super::actions::run_bunker(vec!["--settings=dock".to_string()]);
             }
             Row::Page(p) => super::panel_parts::open_uri(p.uri()),
             Row::MoreKeyboard => super::panel_parts::open_uri(Page::Language.uri()),
@@ -717,7 +717,7 @@ impl MenuView {
                 if let Some(tool) = self.ime.as_ref().and_then(|ime| ime.tools.get(usize::from(i))) {
                     // (in a process of its own: the IME is loaded there, not in the dock; its settings window comes to the front)
                     rf_win::look::win::allow_any_foreground();
-                    super::actions::run_oxyplore(rf_win::inputlang::settings_args(tool));
+                    super::actions::run_bunker(rf_win::inputlang::settings_args(tool));
                 }
             }
             Row::Quit => {

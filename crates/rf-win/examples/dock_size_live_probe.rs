@@ -19,9 +19,8 @@ fn main() {
         let u = unit(1.0, live::factor(pm));
         let i = layout::islands(work, u, widths);
         println!(
-            "pos {pos:2}  {pm:4}  {:>5} / {:<5}  unit {u:.4}  middle {} x {}  side {} x {}  reserved band {} px",
-            live::percent_text(pm, true),
-            live::percent_text(pm, false),
+            "pos {pos:2}  {pm:4}  {:>5}  unit {u:.4}  middle {} x {}  side {} x {}  reserved band {} px",
+            live::percent_text(pm),
             i.middle.width(),
             i.middle.height(),
             i.left.width(),

@@ -1,7 +1,7 @@
-//! Searching subfolders, oxyplore against File Explorer, the way people do it: both already
-//! running (Explorer's shell; a oxyplore with its search index ready), a search link sent to
+//! Searching subfolders, bunker against File Explorer, the way people do it: both already
+//! running (Explorer's shell; a bunker with its search index ready), a search link sent to
 //! each, the time until the results on screen stop changing for a second.
-//! `cargo run --release -p rf-win --example search_vs -- <oxyplore.exe> <folder> <query> <rounds>`
+//! `cargo run --release -p rf-win --example search_vs -- <bunker.exe> <folder> <query> <rounds>`
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -12,7 +12,7 @@ use rf_win::bench::{AppKind, measure_change, measure_launch, place_on_top, windo
 
 fn main() -> anyhow::Result<()> {
     let mut a = std::env::args().skip(1);
-    let exe = PathBuf::from(a.next().expect("oxyplore.exe"));
+    let exe = PathBuf::from(a.next().expect("bunker.exe"));
     let root = PathBuf::from(a.next().expect("folder"));
     let query = a.next().expect("query");
     let rounds: usize = a.next().map_or(3, |s| s.parse().unwrap());
@@ -21,14 +21,14 @@ fn main() -> anyhow::Result<()> {
     let quiet = Duration::from_millis(1000);
     let timeout = Duration::from_secs(180);
 
-    // a oxyplore of its own (settings folder, instance group), with the index of `root` ready
+    // a bunker of its own (settings folder, instance group), with the index of `root` ready
     let cfg = std::env::temp_dir().join("rf-search-vs-cfg");
     let _ = std::fs::create_dir_all(&cfg);
     std::fs::write(cfg.join("settings.toml"), "restore_session = false\nrun_in_background = false\nauto_update = false\nstar_asked = true\nstarts = 1\ndirectlook_enabled = false\n")?;
     let log = std::env::temp_dir().join("rf-search-vs.log");
     let env = |c: &mut Command| {
         // an instance group of its own: never the user's running copy
-        c.env("OXYPLORE_CONFIG_DIR", &cfg).env("OXYPLORE_INSTANCE", "search-vs").env("OXYPLORE_INDEX", "1").env("OXYPLORE_INDEX_ROOTS", &root).env("OXYPLORE_MUTE", "1").env("RUST_LOG", "info");
+        c.env("BUNKER_CONFIG_DIR", &cfg).env("BUNKER_INSTANCE", "search-vs").env("BUNKER_INDEX", "1").env("BUNKER_INDEX_ROOTS", &root).env("BUNKER_MUTE", "1").env("RUST_LOG", "info");
     };
     let mut c = Command::new(&exe);
     c.arg(&root).stderr(std::fs::File::create(&log)?);
@@ -39,7 +39,7 @@ fn main() -> anyhow::Result<()> {
         if let Some((h, _)) = windows_of(app.id()).into_iter().next() {
             break h;
         }
-        anyhow::ensure!(t.elapsed() < Duration::from_secs(20), "no oxyplore window");
+        anyhow::ensure!(t.elapsed() < Duration::from_secs(20), "no bunker window");
         std::thread::sleep(Duration::from_millis(100));
     };
     place_on_top(hwnd);
@@ -69,12 +69,12 @@ fn main() -> anyhow::Result<()> {
         };
         match measure_change(hwnd, send, quiet, timeout) {
             Ok((ms, ch)) => {
-                eprintln!("round {r} oxyplore: {ms:.0} ms ({} picture changes)", ch.len());
+                eprintln!("round {r} bunker: {ms:.0} ms ({} picture changes)", ch.len());
                 if r > 0 {
                     ours.push(ms);
                 }
             }
-            Err(e) => eprintln!("round {r} oxyplore: {e:#}"),
+            Err(e) => eprintln!("round {r} bunker: {e:#}"),
         }
         std::thread::sleep(Duration::from_millis(800));
         match measure_launch(&explorer, std::ffi::OsStr::new(&link), &query, quiet, timeout, &cancel) {
@@ -94,7 +94,7 @@ fn main() -> anyhow::Result<()> {
         v.get(v.len() / 2).copied().unwrap_or(f64::NAN)
     };
     let index_line = std::fs::read_to_string(&log).unwrap_or_default().lines().filter(|l| l.contains("search: the index answered")).last().map(str::to_string);
-    println!("oxyplore: {:.0} ms   File Explorer: {:.0} ms   (medians of {rounds})", med(ours), med(theirs));
+    println!("bunker: {:.0} ms   File Explorer: {:.0} ms   (medians of {rounds})", med(ours), med(theirs));
     if let Some(l) = index_line {
         println!("{l}");
     }

@@ -2,7 +2,7 @@
 //! the disks — on an SSD by asking Windows to TRIM the whole volume, on a spinning disk by overwriting the free space with random
 //! bytes (`rf_win::shred`) — so that what was deleted cannot be read back.
 //!
-//! The task runs `oxyplore --wipe-free-space=<letter>` with administrator rights (TRIM asks for them); that start is answered
+//! The task runs `bunker --wipe-free-space=<letter>` with administrator rights (TRIM asks for them); that start is answered
 //! in `main` before anything else of the app is made, and its work is [`run_standalone`]. Making and removing the task goes
 //! through an elevated `schtasks` ([`schedule`]): Windows asks for the rights once, at the switch in Settings.
 //!
@@ -22,8 +22,8 @@ use gpui_kit::*;
 use crate::settings::Settings;
 use crate::theme::Palette;
 
-/// The task's name in the Task Scheduler (its own "oxyplore" folder there).
-const TASK: &str = r"Oxyplore\Free space wipe";
+/// The task's name in the Task Scheduler (its own "bunker" folder there).
+const TASK: &str = r"BUNKER\Free space wipe";
 /// What the last pass left behind, per letter: `{ "C": <free bytes after the pass> }`.
 const STATE_FILE: &str = "wipe-state.json";
 
@@ -39,7 +39,7 @@ pub fn task_xml(exe: &Path, letters: &[char], minutes: u32) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Description>oxyplore: cleans the free space of the disks while the PC is idle (made and removed by oxyplore' own Settings).</Description></RegistrationInfo>
+  <RegistrationInfo><Description>BUNKER: cleans the free space of the disks while the PC is idle (made and removed by bunker' own Settings).</Description></RegistrationInfo>
   <Triggers><IdleTrigger><Enabled>true</Enabled></IdleTrigger></Triggers>
   <Principals><Principal id="Author"><UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
   <Settings>
@@ -77,7 +77,7 @@ pub fn schedule(enable: bool, letters: &[char], minutes_idle: u32) -> anyhow::Re
     for u in task_xml(&exe, letters, minutes_idle).encode_utf16() {
         bytes.extend_from_slice(&u.to_le_bytes());
     }
-    let file = std::env::temp_dir().join(format!("oxyplore-wipe-task-{}.xml", std::process::id()));
+    let file = std::env::temp_dir().join(format!("bunker-wipe-task-{}.xml", std::process::id()));
     std::fs::write(&file, &bytes).map_err(|e| anyhow::anyhow!("{e}"))?;
     let made = elevated_schtasks(&schtasks, &format!("/Create /TN \"{TASK}\" /XML \"{}\" /F", file.display()));
     let _ = std::fs::remove_file(&file);
@@ -252,7 +252,7 @@ mod tests {
     /// The task's XML: the settings the pass depends on are all in it, one action per letter.
     #[test]
     fn the_task_xml_has_the_idle_settings_and_one_action_per_letter() {
-        let xml = task_xml(Path::new(r"C:\Program Files\oxyplore\oxyplore.exe"), &['C', 'D'], 5);
+        let xml = task_xml(Path::new(r"C:\Program Files\bunker\bunker.exe"), &['C', 'D'], 5);
         assert!(xml.contains("DisallowStartIfOnBatteries"), "never on battery");
         assert!(xml.contains("StopOnIdleEnd"), "ends when the idleness does");
         assert!(xml.contains("PT5M"), "the idle time is the setting's");
@@ -260,13 +260,13 @@ mod tests {
         assert_eq!(xml.matches("<Exec>").count(), 2, "one action per letter");
         assert!(xml.contains("--wipe-free-space=C</Arguments>"));
         assert!(xml.contains("--wipe-free-space=D</Arguments>"));
-        assert!(xml.contains(r"C:\Program Files\oxyplore\oxyplore.exe</Command>"), "the exe itself runs");
+        assert!(xml.contains(r"C:\Program Files\bunker\bunker.exe</Command>"), "the exe itself runs");
     }
 
     #[test]
     fn the_xml_escapes_and_the_letters_fill_the_actions() {
-        let xml = task_xml(Path::new(r"C:\A & B\ oxyplore.exe"), &['E'], 30);
-        assert!(xml.contains("C:\\A &amp; B\\ oxyplore.exe</Command>"), "an exe with & and spaces");
+        let xml = task_xml(Path::new(r"C:\A & B\ bunker.exe"), &['E'], 30);
+        assert!(xml.contains("C:\\A &amp; B\\ bunker.exe</Command>"), "an exe with & and spaces");
         assert!(xml.contains("PT30M"));
         assert_eq!(xml.matches("<Exec>").count(), 1);
         assert!(xml.contains("--wipe-free-space=E</Arguments>"));

@@ -76,7 +76,7 @@ fn open_share_settings(cx: &mut App) {
         return;
     }
     let Ok(me) = std::env::current_exe() else { return };
-    let main = if me.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("directlook")) { me.with_file_name("oxyplore.exe") } else { me };
+    let main = if me.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("directlook")) { me.with_file_name("bunker.exe") } else { me };
     std::thread::spawn(move || {
         if let Err(e) = std::process::Command::new(&main).arg("--settings=appearance").spawn() {
             log::warn!("share: cannot open the settings with {}: {e}", main.display());

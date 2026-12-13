@@ -1,5 +1,5 @@
 //! Arşiv görüntüleyici: içeriği ağaç olarak (klasörler açılır/kapanır), özet satırı
-//! ("ZIP arşivi, N klasör ve M dosya"), sıkıştırılmış/açılmış boyut; "oxyplore'ta aç" Diğer'de.
+//! ("ZIP arşivi, N klasör ve M dosya"), sıkıştırılmış/açılmış boyut; "bunker'ta aç" Diğer'de.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -44,13 +44,13 @@ impl Viewer for ArchiveViewer {
         self.view.as_ref().map_or_else(|| div().into_any_element(), |v| v.clone().into_any_element())
     }
     fn more_menu(&self) -> Vec<MoreItem> {
-        // DirectLook ayrı süreç: çıkarma oxyplore'ın işlem merkezinde yapılır, arşiv oraya gönderilir.
+        // DirectLook ayrı süreç: çıkarma bunker'ın işlem merkezinde yapılır, arşiv oraya gönderilir.
         let path = self.path.clone();
         vec![MoreItem {
-            label: t!("Open in Oxyplore").into(),
+            label: t!("Open in BUNKER").into(),
             action: Rc::new(move |_, cx: &mut App| {
                 crate::look::LookManager::close(cx);
-                open_in_oxyplore(path.clone());
+                open_in_bunker(path.clone());
             }),
         }]
     }
@@ -59,9 +59,9 @@ impl Viewer for ArchiveViewer {
     }
 }
 
-/// oxyplore'a gidecek ileti ve (çalışmıyorsa) başlatma argümanı: klasör gibi gezilebilen arşiv
+/// bunker'a gidecek ileti ve (çalışmıyorsa) başlatma argümanı: klasör gibi gezilebilen arşiv
 /// kendisi açılır, ötekiler (.gz gibi) klasöründe seçili gösterilir.
-pub fn oxyplore_launch(path: &Path) -> (String, String) {
+pub fn bunker_launch(path: &Path) -> (String, String) {
     let p = path.display().to_string();
     if crate::archive_view::is_browsable(path) {
         (p.clone(), p)
@@ -70,21 +70,21 @@ pub fn oxyplore_launch(path: &Path) -> (String, String) {
     }
 }
 
-fn open_in_oxyplore(path: PathBuf) {
+fn open_in_bunker(path: PathBuf) {
     std::thread::spawn(move || {
-        let (msg, arg) = oxyplore_launch(&path);
+        let (msg, arg) = bunker_launch(&path);
         rf_win::look::win::allow_any_foreground();
         if rf_win::single_instance::send_to(&rf_win::single_instance::instance_name(), &msg) {
             return;
         }
-        let exe = std::env::current_exe().map(|e| e.with_file_name("oxyplore.exe"));
+        let exe = std::env::current_exe().map(|e| e.with_file_name("bunker.exe"));
         match exe {
             Ok(exe) if exe.exists() => {
                 if let Err(e) = std::process::Command::new(exe).arg(arg).spawn() {
-                    log::warn!("oxyplore başlatılamadı: {e}");
+                    log::warn!("bunker başlatılamadı: {e}");
                 }
             }
-            _ => log::warn!("oxyplore.exe bulunamadı"),
+            _ => log::warn!("bunker.exe bulunamadı"),
         }
     });
 }
@@ -385,17 +385,17 @@ impl Render for ArchiveView {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_tree, rows, oxyplore_launch};
+    use super::{build_tree, rows, bunker_launch};
 
     #[test]
-    fn archives_open_in_oxyplore_as_folder_or_selected() {
+    fn archives_open_in_bunker_as_folder_or_selected() {
         let zip = std::path::Path::new(r"C:\a b\x.zip");
-        assert_eq!(oxyplore_launch(zip), (r"C:\a b\x.zip".to_string(), r"C:\a b\x.zip".to_string()));
+        assert_eq!(bunker_launch(zip), (r"C:\a b\x.zip".to_string(), r"C:\a b\x.zip".to_string()));
         let gz = std::path::Path::new(r"C:\a\log.gz");
-        let (msg, arg) = oxyplore_launch(gz);
+        let (msg, arg) = bunker_launch(gz);
         assert_eq!(msg, format!("{}C:\\a\\log.gz", crate::workspace::SELECT_PREFIX));
         assert_eq!(arg, r"/select,C:\a\log.gz");
-        // ileti oxyplore tarafında doğru çözülür
+        // ileti bunker tarafında doğru çözülür
         assert_eq!(crate::workspace::parse_launch(&msg).1.as_deref(), Some("log.gz"));
     }
 

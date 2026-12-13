@@ -1,4 +1,4 @@
-# UI automation helpers for driving oxyplore in dev tests.
+# UI automation helpers for driving bunker in dev tests.
 # Dot-source:  . tools/ui.ps1 ; $p = Start-RF "C:\some\dir" ; Send-Keys "^+n" ; Shot-Screen "x.png" ; Stop-RF
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -17,8 +17,8 @@ public static class U {
 "@
 [U]::SetProcessDPIAware() | Out-Null
 $script:RF = $null
-$script:RFExe = "$PSScriptRoot\..\target\debug\oxyplore.exe"
-$env:OXYPLORE_MULTI_INSTANCE = "1"   # tests must not forward into another running copy
+$script:RFExe = "$PSScriptRoot\..\target\debug\bunker.exe"
+$env:BUNKER_MULTI_INSTANCE = "1"   # tests must not forward into another running copy
 
 function Start-RF([string]$Path = "") {
   $sw = [Diagnostics.Stopwatch]::StartNew()

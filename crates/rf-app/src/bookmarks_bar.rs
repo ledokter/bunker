@@ -665,7 +665,7 @@ impl Workspace {
             let picked = rf_win::dialogs::pick(
                 owner,
                 t!("Export bookmarks"),
-                rf_win::dialogs::Pick::Save { filters: &filters, default_name: "oxyplore-bookmarks.html" },
+                rf_win::dialogs::Pick::Save { filters: &filters, default_name: "bunker-bookmarks.html" },
             );
             if let Some(path) = picked
                 && let Err(e) = std::fs::write(&path, html)

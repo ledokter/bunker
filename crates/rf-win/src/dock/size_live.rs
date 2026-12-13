@@ -83,10 +83,10 @@ pub fn at_position(position: u8) -> u16 {
     MIN + STEP * u16::from(position.min(POSITIONS))
 }
 
-/// The value shown next to the slider: "%100" in Turkish, "100%" in English. A value between two whole percents is rounded.
-pub fn percent_text(permille: u16, turkish: bool) -> String {
+/// The value shown next to the slider: "100%".
+pub fn percent_text(permille: u16) -> String {
     let percent = (u32::from(permille) + 5) / 10;
-    if turkish { format!("%{percent}") } else { format!("{percent}%") }
+    format!("{percent}%")
 }
 
 /// The widest the left island gets, dock units (the logo, a long search field and the weather; the number `size`'s 1366 test uses).
@@ -513,15 +513,14 @@ mod tests {
     }
 
     #[test]
-    fn the_percent_text_is_the_value_in_whole_percent_in_each_language() {
-        assert_eq!(percent_text(1000, true), "%100");
-        assert_eq!(percent_text(1000, false), "100%");
-        assert_eq!(percent_text(750, true), "%75");
-        assert_eq!(percent_text(1500, true), "%150");
-        assert_eq!(percent_text(850, true), "%85");
-        assert_eq!(percent_text(1230, true), "%123");
-        assert_eq!(percent_text(1235, true), "%124", "half a percent rounds up");
-        assert_eq!(percent_text(1234, false), "123%");
+    fn the_percent_text_is_the_value_in_whole_percent() {
+        assert_eq!(percent_text(1000), "100%");
+        assert_eq!(percent_text(750), "75%");
+        assert_eq!(percent_text(1500), "150%");
+        assert_eq!(percent_text(850), "85%");
+        assert_eq!(percent_text(1230), "123%");
+        assert_eq!(percent_text(1235), "124%", "half a percent rounds up");
+        assert_eq!(percent_text(1234), "123%");
     }
 
     // ---- the message and the outbox

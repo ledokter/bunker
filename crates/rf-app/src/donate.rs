@@ -1,5 +1,5 @@
 //! The "buy me a coffee" strip's messages. Some are plain thanks; the others quote what the
-//! speed test measured on this PC (Settings → Speed test): how much faster oxyplore opened a
+//! speed test measured on this PC (Settings → Speed test): how much faster bunker opened a
 //! big folder, copied or unzipped than Windows, how much less memory it took. A comparison is
 //! only said when it was measured here and the difference is real (at least 1.3×); nothing is
 //! estimated.
@@ -54,11 +54,11 @@ fn versus(v: &Option<Versus>) -> Option<f64> {
 /// The comparisons a saved result supports.
 pub fn facts(r: &Results) -> Facts {
     let mut f = Facts::default();
-    // the biggest folder both oxyplore and File Explorer opened
+    // the biggest folder both bunker and File Explorer opened
     for (test, files) in [(OpenTest::Files100k, 100_000), (OpenTest::Files10k, 10_000), (OpenTest::Files1k, 1_000)] {
         let Some(o) = r.open.iter().find(|o| o.test == test) else { continue };
         let pick = |k: AppKind| o.apps.iter().filter(|a| a.app == k).filter_map(|a| a.median()).filter(|m| !m.timed_out).min_by(|a, b| a.settled_ms.total_cmp(&b.settled_ms));
-        let (Some(ours), Some(ex)) = (pick(AppKind::Oxyplore), pick(AppKind::Explorer)) else { continue };
+        let (Some(ours), Some(ex)) = (pick(AppKind::Bunker), pick(AppKind::Explorer)) else { continue };
         f.open = ratio(ex.settled_ms, ours.settled_ms).map(|x| (files, x));
         // Explorer's memory only means something when its window had a process of its own
         // (otherwise it is the whole shell: taskbar, desktop…)
@@ -78,15 +78,15 @@ pub fn facts(r: &Results) -> Facts {
     f
 }
 
-/// "1,6" / "1.6".
+/// "1.6".
 fn times(x: f64) -> String {
     let s = if x >= 10.0 { format!("{x:.0}") } else { format!("{x:.1}") };
-    if crate::i18n::is_tr() { s.replace('.', ",") } else { s }
+    s
 }
 
 fn thousands(n: u64) -> String {
     let s = n.to_string();
-    let sep = if crate::i18n::is_tr() { '.' } else { ',' };
+    let sep = ',';
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
         if i > 0 && (s.len() - i) % 3 == 0 {
@@ -97,7 +97,7 @@ fn thousands(n: u64) -> String {
     out
 }
 
-/// Every message the strip can show, in order; `starts` = how many times oxyplore was opened.
+/// Every message the strip can show, in order; `starts` = how many times bunker was opened.
 pub fn messages(starts: u32) -> Vec<String> {
     let facts = FACTS.lock().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_default();
     messages_for(&facts, starts)
@@ -105,29 +105,29 @@ pub fn messages(starts: u32) -> Vec<String> {
 
 pub fn messages_for(f: &Facts, starts: u32) -> Vec<String> {
     let ask = t!("Would you support me with a coffee so I can keep building it?");
-    let mut v = vec![t!("Hi, I'm Özer. I build Oxyplore on my own, in my spare time. If it helps you, would you buy me a coffee?").to_string()];
+    let mut v = vec![t!("Hi, I'm Özer. I build BUNKER on my own, in my spare time. If it helps you, would you buy me a coffee?").to_string()];
     if let Some((files, x)) = f.open {
         v.push(format!(
             "{} {ask}",
-            t!("In the speed test on this PC, Oxyplore opened a folder of {files} files {x}× faster than File Explorer.").replace("{files}", &thousands(files as u64)).replace("{x}", &times(x))
+            t!("In the speed test on this PC, BUNKER opened a folder of {files} files {x}× faster than File Explorer.").replace("{files}", &thousands(files as u64)).replace("{x}", &times(x))
         ));
     }
-    v.push(t!("You've opened Oxyplore {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner.").replace("{n}", &thousands(starts as u64)));
+    v.push(t!("You've opened BUNKER {n} times so far, so it must be earning its keep. A coffee helps the next feature arrive a little sooner.").replace("{n}", &thousands(starts as u64)));
     if let Some(x) = f.memory {
-        v.push(format!("{} {ask}", t!("In the speed test on this PC, showing the same folder, Oxyplore used {x}× less memory than File Explorer, as Task Manager counts it.").replace("{x}", &times(x))));
+        v.push(format!("{} {ask}", t!("In the speed test on this PC, showing the same folder, BUNKER used {x}× less memory than File Explorer, as Task Manager counts it.").replace("{x}", &times(x))));
     }
-    v.push(t!("Oxyplore is free, ad-free and open source, and it will stay that way. It lives on small support from people like you.").to_string());
+    v.push(t!("BUNKER is free, ad-free and open source, and it will stay that way. It lives on small support from people like you.").to_string());
     if let Some(x) = f.copy {
-        v.push(format!("{} {ask}", t!("In the speed test on this PC, Oxyplore copied files {x}× faster than Windows.").replace("{x}", &times(x))));
+        v.push(format!("{} {ask}", t!("In the speed test on this PC, BUNKER copied files {x}× faster than Windows.").replace("{x}", &times(x))));
     }
     if let Some(x) = f.unzip {
-        v.push(format!("{} {ask}", t!("In the speed test on this PC, Oxyplore extracted a ZIP archive {x}× faster than Windows.").replace("{x}", &times(x))));
+        v.push(format!("{} {ask}", t!("In the speed test on this PC, BUNKER extracted a ZIP archive {x}× faster than Windows.").replace("{x}", &times(x))));
     }
     v.push(t!("Behind this file manager there's one person and a lot of coffee. I'd be really glad if one cup came from you.").to_string());
     if let Some((ms, entries)) = f.search {
         v.push(format!(
             "{} {ask}",
-            t!("In the speed test on this PC, Oxyplore searched {entries} items by name in {ms} ms.").replace("{entries}", &thousands(entries)).replace("{ms}", &format!("{ms:.0}"))
+            t!("In the speed test on this PC, BUNKER searched {entries} items by name in {ms} ms.").replace("{entries}", &thousands(entries)).replace("{ms}", &format!("{ms:.0}"))
         ));
     }
     v.push(t!("Thank you for using it. If you'd like to help me keep going, even a small donation means a lot.").to_string());

@@ -57,7 +57,25 @@ fn key(p: &Path) -> String {
     if s.len() > 3 { s.trim_end_matches(['\\', '/']).to_string() } else { s }
 }
 
+/// The seven built-in tags as versions before 1.4 named them, in Turkish, and their English names: the interface was written in
+/// Turkish then, and Turkish is no longer one of its languages, so a name kept in the file would never be translated again.
+const OLD_TURKISH_NAMES: [(&str, &str); 7] =
+    [("Kırmızı", "Red"), ("Turuncu", "Orange"), ("Sarı", "Yellow"), ("Yeşil", "Green"), ("Mavi", "Blue"), ("Mor", "Purple"), ("Gri", "Gray")];
+
 impl TagStore {
+    /// Gives the built-in tags still named in Turkish their English name, which the interface translates. A tag the user named is
+    /// left alone. Whether anything changed.
+    pub fn english_built_in_names(&mut self) -> bool {
+        let mut changed = false;
+        for d in &mut self.defs {
+            if let Some((_, en)) = OLD_TURKISH_NAMES.iter().find(|(tr, _)| *tr == d.name) {
+                d.name = en.to_string();
+                changed = true;
+            }
+        }
+        changed
+    }
+
     pub fn def(&self, id: u32) -> Option<&TagDef> {
         self.defs.iter().find(|d| d.id == id)
     }
@@ -150,7 +168,7 @@ impl TagStore {
     }
 
     /// Forgets `paths` and everything tagged under them: items that were deleted. The caller makes sure they are gone (a folder on
-    /// a drive that is only unplugged keeps its tags). Issue 1722: Home counted tagged items oxyplore itself had deleted.
+    /// a drive that is only unplugged keeps its tags). Issue 1722: Home counted tagged items bunker itself had deleted.
     pub fn forget(&mut self, paths: &[PathBuf]) {
         for p in paths {
             let k = key(p);
@@ -211,6 +229,19 @@ impl TagStore {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_turkish_built_in_names_become_english_and_the_users_own_stay() {
+        let mut s = TagStore::default();
+        s.defs[0].name = "Kırmızı".into();
+        s.defs[4].name = "Mavi".into();
+        let mine = s.add("Mor proje", 0x123456);
+        assert!(s.english_built_in_names());
+        assert_eq!(s.def(1).unwrap().name, "Red");
+        assert_eq!(s.def(5).unwrap().name, "Blue");
+        assert_eq!(s.def(mine).unwrap().name, "Mor proje");
+        assert!(!s.english_built_in_names(), "once is enough");
+    }
+
     use super::*;
 
     #[test]

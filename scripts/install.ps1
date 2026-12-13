@@ -1,9 +1,9 @@
-﻿# Installs oxyplore (and DirectLook, its Quick Look companion) for the current user (no admin rights needed):
-#   - from a release zip: uses oxyplore.exe and directlook.exe next to this script
+﻿# Installs bunker (and DirectLook, its Quick Look companion) for the current user (no admin rights needed):
+#   - from a release zip: uses bunker.exe and directlook.exe next to this script
 #   - from the source tree: builds the release binaries first (unless -NoBuild)
-#   - copies both to %LOCALAPPDATA%\Programs\oxyplore
+#   - copies both to %LOCALAPPDATA%\Programs\bunker
 #   - creates a Start Menu shortcut (and a desktop shortcut with -Desktop)
-#   - -Default: also makes it the default file manager (folders and Win+E open in oxyplore;
+#   - -Default: also makes it the default file manager (folders and Win+E open in bunker;
 #     same HKCU keys as Settings > Advanced, undone there or by -Uninstall)
 # Uninstall: install.ps1 -Uninstall
 param(
@@ -24,47 +24,47 @@ function Set-Verb($key, $command) {
 }
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
-$dest = Join-Path $env:LOCALAPPDATA "Programs\oxyplore"
-$startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\oxyplore.lnk"
-$desktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "oxyplore.lnk"
+$dest = Join-Path $env:LOCALAPPDATA "Programs\bunker"
+$startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\bunker.lnk"
+$desktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "bunker.lnk"
 
 if ($Uninstall) {
-    Get-Process oxyplore, directlook -ErrorAction SilentlyContinue | Stop-Process
+    Get-Process bunker, directlook -ErrorAction SilentlyContinue | Stop-Process
     Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "DirectLook" -ErrorAction SilentlyContinue
     # default file manager: only our own overrides (folders must keep opening after uninstall)
     $open = (Get-ItemProperty "$classes\Folder\shell\open\command" -ErrorAction SilentlyContinue).'(default)'
-    if ($open -like "*oxyplore*") { $fmKeys | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue } }
+    if ($open -like "*bunker*") { $fmKeys | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue } }
     foreach ($k in $archiveKeys) {
-        if ((Get-ItemProperty "$k\command" -ErrorAction SilentlyContinue).'(default)' -like "*oxyplore*") {
+        if ((Get-ItemProperty "$k\command" -ErrorAction SilentlyContinue).'(default)' -like "*bunker*") {
             Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
     # "opens archives" app registration (Default apps / Open with), made by the app itself
-    Remove-Item "$classes\oxyplore.Archive" -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item "$classes\bunker.Archive" -Recurse -Force -ErrorAction SilentlyContinue
     foreach ($e in '.zip', '.7z', '.rar', '.tar', '.tgz', '.txz', '.tzst', '.tbz2', '.tbz') {
-        Remove-ItemProperty "$classes\$e\OpenWithProgids" -Name "oxyplore.Archive" -ErrorAction SilentlyContinue
+        Remove-ItemProperty "$classes\$e\OpenWithProgids" -Name "bunker.Archive" -ErrorAction SilentlyContinue
     }
-    Remove-Item "HKCU:\Software\oxyplore" -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-ItemProperty "HKCU:\Software\RegisteredApplications" -Name "oxyplore" -ErrorAction SilentlyContinue
+    Remove-Item "HKCU:\Software\bunker" -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-ItemProperty "HKCU:\Software\RegisteredApplications" -Name "bunker" -ErrorAction SilentlyContinue
     # Open/Save dialogs: Windows' own come back (only our registrations go)
     foreach ($c in '{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}', '{C0B4E2F3-BA21-4773-8DBA-335EC946EB8B}') {
-        if ((Get-ItemProperty "$classes\CLSID\$c\InprocServer32" -ErrorAction SilentlyContinue).'(default)' -like "*oxyplore_dialog.dll") {
+        if ((Get-ItemProperty "$classes\CLSID\$c\InprocServer32" -ErrorAction SilentlyContinue).'(default)' -like "*bunker_dialog.dll") {
             Remove-Item "$classes\CLSID\$c" -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
     Remove-Item $startMenu, $desktopLnk -ErrorAction SilentlyContinue
     Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "oxyplore was removed. Settings stay in %APPDATA%\oxyplore; delete that folder to remove them too."
+    Write-Host "bunker was removed. Settings stay in %APPDATA%\bunker; delete that folder to remove them too."
     return
 }
 
 # a release zip has the programs next to this script; the source tree builds them
-$zip = (Test-Path (Join-Path $PSScriptRoot "oxyplore.exe")) -and (Test-Path (Join-Path $PSScriptRoot "directlook.exe"))
+$zip = (Test-Path (Join-Path $PSScriptRoot "bunker.exe")) -and (Test-Path (Join-Path $PSScriptRoot "directlook.exe"))
 if ($zip) {
-    $exe = Join-Path $PSScriptRoot "oxyplore.exe"
+    $exe = Join-Path $PSScriptRoot "bunker.exe"
     $dlExe = Join-Path $PSScriptRoot "directlook.exe"
-    $dll = Join-Path $PSScriptRoot "oxyplore_dialog.dll"
-    $guard = Join-Path $PSScriptRoot "oxyplore-shellguard.exe"
+    $dll = Join-Path $PSScriptRoot "bunker_dialog.dll"
+    $guard = Join-Path $PSScriptRoot "bunker-shellguard.exe"
 } else {
     if (-not $NoBuild) {
         Push-Location $root
@@ -72,16 +72,16 @@ if ($zip) {
         if ($LASTEXITCODE -ne 0) { Pop-Location; throw "The build failed." }
         Pop-Location
     }
-    $exe = Join-Path $root "target\release\oxyplore.exe"
+    $exe = Join-Path $root "target\release\bunker.exe"
     $dlExe = Join-Path $root "target\release\directlook.exe"
-    $dll = Join-Path $root "target\release\oxyplore_dialog.dll"
+    $dll = Join-Path $root "target\release\bunker_dialog.dll"
     # (the Dock hides Windows' taskbar through it, and gives it back if the Dock stops: issue 445)
-    $guard = Join-Path $root "target\release\oxyplore-shellguard.exe"
+    $guard = Join-Path $root "target\release\bunker-shellguard.exe"
 }
 foreach ($e in @($exe, $dlExe, $dll)) { if (-not (Test-Path $e)) { throw "Not found: $e (build with: cargo build --release -p rf-app -p rf-dialog -p rf-shellguard)" } }
 
 New-Item -ItemType Directory $dest -Force | Out-Null
-$running = @(Get-Process oxyplore, directlook -ErrorAction SilentlyContinue)
+$running = @(Get-Process bunker, directlook -ErrorAction SilentlyContinue)
 $running | Stop-Process -Force -ErrorAction SilentlyContinue
 # Stop-Process doesn't wait: the exe stays locked until the process is really gone
 $running | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
@@ -95,21 +95,21 @@ for ($try = 1; ; $try++) {
 # the taskbar guard (a release zip of an older version may not have it)
 if (Test-Path $guard) {
     try { Copy-Item $guard $dest -Force -ErrorAction Stop }
-    catch { Write-Warning "oxyplore-shellguard.exe was not replaced (in use?): $_" }
-} else { Write-Warning "oxyplore-shellguard.exe not found: without it the Dock cannot hide Windows' taskbar" }
+    catch { Write-Warning "bunker-shellguard.exe was not replaced (in use?): $_" }
+} else { Write-Warning "bunker-shellguard.exe not found: without it the Dock cannot hide Windows' taskbar" }
 # The dialog DLL may be loaded in running apps (when Open/Save dialogs are on): a loaded DLL
 # can't be overwritten but can be renamed. Apps keep the old one; new dialogs load the new.
-Get-ChildItem $dest -Filter "oxyplore_dialog.old-*.dll" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-$dllDest = Join-Path $dest "oxyplore_dialog.dll"
+Get-ChildItem $dest -Filter "bunker_dialog.old-*.dll" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+$dllDest = Join-Path $dest "bunker_dialog.dll"
 try { Copy-Item $dll $dllDest -Force -ErrorAction Stop }
 catch {
-    Rename-Item $dllDest ("oxyplore_dialog.old-{0}.dll" -f [DateTime]::Now.Ticks) -ErrorAction Stop
+    Rename-Item $dllDest ("bunker_dialog.old-{0}.dll" -f [DateTime]::Now.Ticks) -ErrorAction Stop
     Copy-Item $dll $dllDest -Force -ErrorAction Stop
 }
 
 # Windows caches an exe's display name; drop ours so a new FileDescription shows up
 $mui = "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache"
-foreach ($n in 'oxyplore.exe', 'directlook.exe') {
+foreach ($n in 'bunker.exe', 'directlook.exe') {
     foreach ($v in 'FriendlyAppName', 'ApplicationCompany') {
         Remove-ItemProperty $mui -Name "$(Join-Path $dest $n).$v" -ErrorAction SilentlyContinue
     }
@@ -118,17 +118,17 @@ foreach ($n in 'oxyplore.exe', 'directlook.exe') {
 $shell = New-Object -ComObject WScript.Shell
 foreach ($lnkPath in @($startMenu) + $(if ($Desktop) { @($desktopLnk) } else { @() })) {
     $lnk = $shell.CreateShortcut($lnkPath)
-    $lnk.TargetPath = Join-Path $dest "oxyplore.exe"
+    $lnk.TargetPath = Join-Path $dest "bunker.exe"
     $lnk.WorkingDirectory = $dest
-    $lnk.Description = "oxyplore - a fast file manager"
+    $lnk.Description = "bunker - a fast file manager"
     $lnk.Save()
 }
 if ($Default) {
-    $app = Join-Path $dest "oxyplore.exe"
+    $app = Join-Path $dest "bunker.exe"
     # back up whatever per-user folder verbs exist before overwriting them (once)
     $backup = Join-Path $dest "klasor-acma-yedek.reg"
     $open = (Get-ItemProperty "$classes\Folder\shell\open\command" -ErrorAction SilentlyContinue).'(default)'
-    if ((Test-Path "$classes\Folder\shell") -and $open -notlike "*oxyplore*" -and -not (Test-Path $backup)) {
+    if ((Test-Path "$classes\Folder\shell") -and $open -notlike "*bunker*" -and -not (Test-Path $backup)) {
         reg.exe export "HKCU\Software\Classes\Folder\shell" $backup /y | Out-Null
         Write-Host "Your previous folder settings were backed up to $backup"
     }
@@ -136,20 +136,20 @@ if ($Default) {
     Set-Verb "$classes\Folder\shell\explore\command" "`"$app`" `"%1`""
     Set-Verb "$winE\shell\opennewwindow\command" "`"$app`""
     # Windows' own archive handlers stay Explorer's (pointing them here merged "File Explorer"
-    # and oxyplore into one "Open with" entry); archives: Settings → Default apps → oxyplore
+    # and bunker into one "Open with" entry); archives: Settings → Default apps → bunker
     foreach ($k in $archiveKeys) {
-        if ((Get-ItemProperty "$k\command" -ErrorAction SilentlyContinue).'(default)' -like "*oxyplore*") {
+        if ((Get-ItemProperty "$k\command" -ErrorAction SilentlyContinue).'(default)' -like "*bunker*") {
             Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
-    Write-Host "Folders and Win+E now open in oxyplore. To undo: Settings > Advanced, or install.ps1 -Uninstall."
+    Write-Host "Folders and Win+E now open in bunker. To undo: Settings > Advanced, or install.ps1 -Uninstall."
 }
 # DirectLook was stopped for the copy: start it again (Space on the desktop and in Explorer
-# needs it running; otherwise it only comes back at the next sign-in or oxyplore launch)
+# needs it running; otherwise it only comes back at the next sign-in or bunker launch)
 $autostart = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -ErrorAction SilentlyContinue).DirectLook
 if ($autostart -or ($running | Where-Object { $_.ProcessName -eq "directlook" })) {
     Start-Process -FilePath (Join-Path $dest "directlook.exe") -ArgumentList "--background"
     Write-Host "DirectLook was restarted."
 }
-Write-Host "Installed to $dest (oxyplore.exe and directlook.exe)."
-Write-Host "Start it from the Start menu: oxyplore. Press Space on a file for DirectLook."
+Write-Host "Installed to $dest (bunker.exe and directlook.exe)."
+Write-Host "Start it from the Start menu: bunker. Press Space on a file for DirectLook."

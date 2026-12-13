@@ -1,7 +1,7 @@
 # Captures the main window of a process to a PNG (used for visual checks during development).
-# Usage: powershell -File tools/shot.ps1 -ProcessName oxyplore -Out shot.png
+# Usage: powershell -File tools/shot.ps1 -ProcessName bunker -Out shot.png
 param(
-    [string]$ProcessName = "oxyplore",
+    [string]$ProcessName = "bunker",
     [string]$Out = "shot.png",
     [int]$WaitMs = 0
 )

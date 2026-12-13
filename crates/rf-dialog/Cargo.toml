@@ -1,13 +1,13 @@
 [package]
 name = "rf-dialog"
-description = "oxyplore as the Open / Save dialog: a COM server DLL loaded into other apps"
+description = "bunker as the Open / Save dialog: a COM server DLL loaded into other apps"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "oxyplore_dialog"
-# the DLL other apps load, and a library for the request types oxyplore reads
+name = "bunker_dialog"
+# the DLL other apps load, and a library for the request types bunker reads
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]

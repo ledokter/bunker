@@ -11,7 +11,7 @@
 //! the user's own first day ([`first_day_of_week`], Windows' `LOCALE_IFIRSTDAYOFWEEK`: 0 is Monday, 6 is Sunday). Days of the
 //! neighbouring months are in the grid, marked `in_month: false` (the panel dims them). Week numbers are not shown.
 //!
-//! NAMES. The month and day names are this module's own tables, Turkish and English, picked by the app's language, not by the
+//! NAMES. The month and day names are this module's own tables, English and Spanish, picked by the app's language, not by the
 //! Windows region: the rest of the panel's words come from the app's language setting, and a mix of the two would read badly. Any
 //! other language of the app gets the English table. (Windows' locale API could give the names of any locale, at the price of the
 //! panel speaking Windows' language where the app speaks another.)
@@ -20,10 +20,9 @@
 pub const MIN_YEAR: i32 = 1900;
 pub const MAX_YEAR: i32 = 2100;
 
-/// The language of the names. Anything but Turkish and Spanish is English.
+/// The language of the names. Anything but Spanish is English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lang {
-    Tr,
     En,
     Es,
 }
@@ -168,11 +167,8 @@ pub fn column_weekdays(first_dow: u8) -> [u8; 7] {
 
 // ------------------------------------------------------------------ names
 
-const MONTHS_TR: [&str; 12] = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const MONTHS_EN: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS_TR: [&str; 7] = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const DAYS_EN: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const DAYS_SHORT_TR: [&str; 7] = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
 const DAYS_SHORT_EN: [&str; 7] = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS_ES: [&str; 12] = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DAYS_ES: [&str; 7] = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -181,7 +177,6 @@ const DAYS_SHORT_ES: [&str; 7] = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
 /// A month's name (1 January .. 12 December). An impossible number gives an empty name.
 pub fn month_name(month: u8, lang: Lang) -> &'static str {
     let table = match lang {
-        Lang::Tr => &MONTHS_TR,
         Lang::Es => &MONTHS_ES,
         Lang::En => &MONTHS_EN,
     };
@@ -191,7 +186,6 @@ pub fn month_name(month: u8, lang: Lang) -> &'static str {
 /// A weekday's name (0 Monday .. 6 Sunday).
 pub fn day_name(weekday: u8, lang: Lang) -> &'static str {
     let table = match lang {
-        Lang::Tr => &DAYS_TR,
         Lang::Es => &DAYS_ES,
         Lang::En => &DAYS_EN,
     };
@@ -201,22 +195,20 @@ pub fn day_name(weekday: u8, lang: Lang) -> &'static str {
 /// A weekday's two-letter head for the top of a grid column.
 pub fn day_short(weekday: u8, lang: Lang) -> &'static str {
     let table = match lang {
-        Lang::Tr => &DAYS_SHORT_TR,
         Lang::Es => &DAYS_SHORT_ES,
         Lang::En => &DAYS_SHORT_EN,
     };
     table.get(usize::from(weekday)).copied().unwrap_or("")
 }
 
-/// The title over the grid: "Kasım 2026" / "November 2026".
+/// The title over the grid: "November 2026" / "Noviembre 2026".
 pub fn month_title(year: i32, month: u8, lang: Lang) -> String {
     format!("{} {}", month_name(month, lang), year)
 }
 
-/// Today's long date, the top of the panel: "12 Kasım 2026 Perşembe" / "Thursday, November 12, 2026".
+/// Today's long date, the top of the panel: "Thursday, November 12, 2026" / "jueves, 12 de noviembre de 2026".
 pub fn long_date(d: Date, lang: Lang) -> String {
     match lang {
-        Lang::Tr => format!("{} {} {} {}", d.day, month_name(d.month, lang), d.year, day_name(d.weekday(), lang)),
         Lang::En => format!("{}, {} {}, {}", day_name(d.weekday(), lang), month_name(d.month, lang), d.day, d.year),
         // (Spanish writes a month in lower case inside a date; it starts with a capital only where it stands first)
         Lang::Es => format!("{}, {} de {} de {}", day_name(d.weekday(), lang), d.day, month_name(d.month, lang).to_lowercase(), d.year),
@@ -480,22 +472,19 @@ mod tests {
     }
 
     #[test]
-    fn the_names_are_turkish_or_english() {
-        assert_eq!(month_name(11, Lang::Tr), "Kasım");
+    fn the_names_are_english_or_spanish() {
         assert_eq!(month_name(11, Lang::En), "November");
-        assert_eq!(month_name(1, Lang::Tr), "Ocak");
-        assert_eq!(month_name(8, Lang::Tr), "Ağustos");
+        assert_eq!(month_name(11, Lang::Es), "Noviembre");
         assert_eq!(month_name(0, Lang::En), "");
-        assert_eq!(month_name(13, Lang::Tr), "");
-        assert_eq!(day_name(0, Lang::Tr), "Pazartesi");
-        assert_eq!(day_name(6, Lang::Tr), "Pazar");
+        assert_eq!(month_name(13, Lang::En), "");
         assert_eq!(day_name(3, Lang::En), "Thursday");
+        assert_eq!(day_name(0, Lang::Es), "Lunes");
         assert_eq!(day_name(7, Lang::En), "");
-        assert_eq!(day_short(0, Lang::Tr), "Pt");
-        assert_eq!(day_short(2, Lang::Tr), "Ça");
+        assert_eq!(day_short(0, Lang::Es), "Lu");
+        assert_eq!(day_short(2, Lang::Es), "Mi");
         assert_eq!(day_short(6, Lang::En), "Su");
         // every table is complete and no name is empty
-        for lang in [Lang::Tr, Lang::En, Lang::Es] {
+        for lang in [Lang::En, Lang::Es] {
             for m in 1..=12 {
                 assert!(!month_name(m, lang).is_empty());
             }
@@ -503,9 +492,7 @@ mod tests {
                 assert!(!day_name(w, lang).is_empty() && !day_short(w, lang).is_empty());
             }
         }
-        assert_eq!(month_title(2026, 11, Lang::Tr), "Kasım 2026");
         assert_eq!(month_title(2026, 11, Lang::En), "November 2026");
-        assert_eq!(long_date(d(2026, 11, 12), Lang::Tr), "12 Kasım 2026 Perşembe");
         assert_eq!(long_date(d(2026, 11, 12), Lang::En), "Thursday, November 12, 2026");
         assert_eq!(long_date(d(2024, 2, 29), Lang::En), "Thursday, February 29, 2024");
         assert_eq!(long_date(d(2026, 12, 6), Lang::Es), "Domingo, 6 de diciembre de 2026");

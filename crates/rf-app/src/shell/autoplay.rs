@@ -1,6 +1,6 @@
-//! AutoPlay with oxyplore as the Windows shell (issue 1285): Explorer's prompt for a removable drive does not come without Explorer,
+//! AutoPlay with bunker as the Windows shell (issue 1285): Explorer's prompt for a removable drive does not come without Explorer,
 //! so the user's own AutoPlay choice is followed here (`rf_win::autoplay`): nothing when it is off or "Take no action", else the drive
-//! opens in a oxyplore window.
+//! opens in a bunker window.
 //!
 //! Called by the dock for a removable drive that came while it ran (`dock::right`'s look at the drives, every few seconds). Acts only
 //! in a host the guard started as the shell, while no Explorer owns the shell window: beside Explorer, Explorer prompts itself.
@@ -16,7 +16,7 @@ pub fn arrived(letter: char) {
         Arrival::Nothing => log::info!("shell: a removable drive came; AutoPlay says to do nothing"),
         Arrival::OpenDrive => {
             log::info!("shell: a removable drive came; it opens (AutoPlay)");
-            crate::dock::actions::run_oxyplore(vec![format!("{letter}:\\")]);
+            crate::dock::actions::run_bunker(vec![format!("{letter}:\\")]);
         }
     });
 }

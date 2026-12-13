@@ -1,16 +1,16 @@
 //! The command line.
 //!
 //! ```text
-//! oxyplore-shellguard.exe                      run as the shell (what Winlogon starts)
-//! oxyplore-shellguard.exe --panic              give the user Explorer back, now
-//! oxyplore-shellguard.exe --beside-guard <pid> watch the dock host, show the Windows taskbar when it dies
+//! bunker-shellguard.exe                      run as the shell (what Winlogon starts)
+//! bunker-shellguard.exe --panic              give the user Explorer back, now
+//! bunker-shellguard.exe --beside-guard <pid> watch the dock host, show the Windows taskbar when it dies
 //!                           [--ready-event <name> --done-event <name>]   the host's two named events (Local\...): the guard
 //!                           says "armed" through the first, the host says "restored cleanly" through the second
-//! oxyplore-shellguard.exe --test-shell <exe>   supervise <exe> with an in-memory registry (never the real one)
+//! bunker-shellguard.exe --test-shell <exe>   supervise <exe> with an in-memory registry (never the real one)
 //!                           --test-explorer <exe> [--test-hotkey]   (a test run keeps its files in a temp folder)
-//! oxyplore-shellguard.exe --dry-run [...]      print what it would do, change nothing
+//! bunker-shellguard.exe --dry-run [...]      print what it would do, change nothing
 //!                           [--simulate crash-loop|escape|user-exit]
-//! oxyplore-shellguard.exe --check              self-test: prints its version, creates nothing
+//! bunker-shellguard.exe --check              self-test: prints its version, creates nothing
 //! common: --state-dir <dir>  --host <exe>
 //! ```
 //!
