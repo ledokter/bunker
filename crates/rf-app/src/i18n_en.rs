@@ -3130,4 +3130,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Sign-in cancelled. Refresh to try again.", "Sign-in cancelled. Refresh to try again."),
     ("SFTP connection", "SFTP connection"),
     ("invalid SFTP address", "invalid SFTP address"),
+    // rf-win metadata.rs
+    ("Bu dosya türü desteklenmiyor.", "This file type is not supported."),
+    ("Dosya salt okunur.", "The file is read-only."),
 ];

@@ -1906,6 +1906,67 @@ pub fn shred(cx: &mut App, paths: Vec<std::path::PathBuf>) {
     });
 }
 
+/// Takes the metadata away from the pictures among `paths` (EXIF, GPS, XMP, IPTC, comments; the orientation and the colour
+/// profile stay: `rf_win::metadata::strip`), as one work in the status centre. Files of other kinds are counted apart.
+pub fn strip_metadata(cx: &mut App, paths: Vec<std::path::PathBuf>) {
+    cx.defer(move |cx| {
+        let title = format!("{} {}", crate::i18n::tx("Üst veriler siliniyor:", "Erasing metadata:"), named(&paths));
+        let (reread, _) = reread_after();
+        let on_done: OnDone = Box::new(move |_, cx| reread(cx));
+        let listed = paths.clone();
+        let id = start_with_id(cx, title, move |t| strip_work(&paths, &t), Some(on_done));
+        set_names(cx, id, &listed);
+    });
+}
+
+/// The work of [`strip_metadata`] (on the worker thread), file by file.
+fn strip_work(paths: &[std::path::PathBuf], t: &Arc<Tracker>) -> anyhow::Result<bool> {
+    let (mut cleaned, mut untouched, mut other) = (0usize, 0usize, 0usize);
+    let mut failed: Vec<(String, anyhow::Error)> = Vec::new();
+    let count = paths.len().max(1);
+    for (i, p) in paths.iter().enumerate() {
+        if t.cancel.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        (t.on_progress)(1000, (i * 1000 / count) as u32, Some(name.clone()));
+        if !rf_win::metadata::supported(p) || !p.is_file() {
+            other += 1;
+            continue;
+        }
+        match rf_win::metadata::strip(p) {
+            Ok(r) if r.removed.is_empty() => untouched += 1,
+            Ok(_) => cleaned += 1,
+            Err(e) => {
+                log::info!("strip metadata: {} ({e:#})", p.display());
+                failed.push((name, e));
+            }
+        }
+    }
+    (t.on_progress)(1000, 1000, None);
+    let summary = crate::i18n::tx(
+        "{n} dosya temizlendi, {k} dosyada zaten yoktu, {o} dosya desteklenmiyor",
+        "{n} files cleaned, {k} had none, {o} not supported",
+    )
+    .replace("{n}", &cleaned.to_string())
+    .replace("{k}", &untouched.to_string())
+    .replace("{o}", &other.to_string());
+    if failed.is_empty() {
+        if let Some(say) = &t.retitle {
+            say(summary);
+        }
+        Ok(true)
+    } else {
+        anyhow::bail!(
+            "{summary}. {}",
+            crate::i18n::tx("{m} dosya temizlenemedi. İlki: {name}: {why}", "{m} could not be cleaned. First: {name}: {why}")
+                .replace("{m}", &failed.len().to_string())
+                .replace("{name}", &failed[0].0)
+                .replace("{why}", &format!("{:#}", failed[0].1))
+        );
+    }
+}
+
 /// The destroy work of [`shred`] (on the worker thread): the files one by one, then the folders. Returns like a delete: `Ok(false)`
 /// when it was cancelled.
 fn shred_work(paths: &[std::path::PathBuf], t: &Arc<Tracker>) -> anyhow::Result<bool> {

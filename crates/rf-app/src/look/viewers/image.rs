@@ -97,6 +97,7 @@ impl Viewer for ImageViewer {
                 v.show_exif = !v.show_exif;
                 cx.notify();
             }),
+            item(tx("Tarihleri değiştir…", "Change the dates…"), |v, window, cx| v.open_dates(window, cx)),
             item(t!("Zemin: koyu/açık"), |_, _, cx| {
                 crate::look::config::update(cx, |s| {
                     s.look_image_theme = match s.look_image_theme {
@@ -250,6 +251,12 @@ pub struct ImageView {
     turn_generation: u64,
     /// The alignment grid over the picture.
     grid: bool,
+    /// The date editor over the picture, while open.
+    dates: Option<(Entity<super::dates::DateEditor>, Subscription)>,
+    /// "Erase the metadata" was pressed: the panel asks before doing it.
+    confirm_strip: bool,
+    /// What the last erase or date change did, said in the EXIF panel.
+    meta_note: Option<String>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -375,6 +382,9 @@ impl ImageView {
             turn_task: None,
             turn_generation: 0,
             grid: false,
+            dates: None,
+            confirm_strip: false,
+            meta_note: None,
             _tasks: Vec::new(),
         };
         // pencere kapanınca ya da başka dosyaya geçilince GPU dokuları bırakılır
@@ -682,6 +692,54 @@ impl ImageView {
         cx.notify();
     }
 
+    /// Opens the date editor (see `super::dates`); it closes itself, and a save reads the picture again for its new EXIF.
+    pub fn open_dates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.dates.is_some() {
+            return;
+        }
+        let editor = cx.new(|cx| super::dates::DateEditor::new(self.path.clone(), window, cx));
+        let sub = cx.subscribe(&editor, |v, _, ev: &super::dates::DateEditorEvent, cx| {
+            if let super::dates::DateEditorEvent::Saved(note) = ev {
+                v.meta_note = Some(note.clone());
+                v.show_exif = true;
+                v.read_again(cx);
+            }
+            v.dates = None;
+            cx.notify();
+        });
+        self.dates = Some((editor, sub));
+        cx.notify();
+    }
+
+    /// Takes the metadata away (after the panel's question), then reads the picture again: the panel shows what is left.
+    fn strip_metadata(&mut self, cx: &mut Context<Self>) {
+        self.confirm_strip = false;
+        let path = self.path.clone();
+        let work = cx.background_spawn(async move { rf_win::metadata::strip(&path) });
+        self._tasks.push(cx.spawn(async move |this, cx| {
+            let r = work.await;
+            let _ = this.update(cx, |v, cx| {
+                v.meta_note = Some(match r {
+                    Ok(r) if r.removed.is_empty() => tx("Silinecek üst veri yoktu.", "There was no metadata to erase.").to_string(),
+                    Ok(r) => {
+                        let names: Vec<&str> = r.removed.iter().map(|n| removed_name(n)).collect();
+                        format!("{} {}", tx("Silinen üst veriler:", "Metadata erased:"), names.join(", "))
+                    }
+                    Err(e) => format!("{e:#}"),
+                });
+                v.read_again(cx);
+                cx.notify();
+            });
+        }));
+    }
+
+    /// The file decoded anew (its EXIF changed); the picture on the screen stays until the new one is ready.
+    fn read_again(&mut self, cx: &mut Context<Self>) {
+        if !rf_win::look::decode::is_raw(&crate::look::viewer::Probe::ext_of(&self.path)) {
+            self.load_with_thumbnail(false, cx);
+        }
+    }
+
     pub fn toggle_grid(&mut self, cx: &mut Context<Self>) {
         self.grid = !self.grid;
         cx.notify();
@@ -858,27 +916,121 @@ impl Render for ImageView {
                 ),
             );
         }
-        if self.show_exif && !self.exif.is_empty() {
+        if self.show_exif {
+            root = root.child(self.exif_panel(area, cx));
+        }
+        if let Some((editor, _)) = &self.dates {
             root = root.child(
-                v_flex()
-                    .id("look-exif")
+                div()
+                    .id("look-dates-backdrop")
                     .absolute()
-                    .left(px(12.))
-                    .bottom(px(12.))
-                    .max_h(px((area.1 - 80.0).max(100.0)))
-                    .overflow_y_scroll()
-                    .p_3()
-                    .gap_0p5()
-                    .rounded(px(8.))
-                    .bg(hsla(0., 0., 0., 0.65))
-                    .text_color(white())
-                    .text_xs()
-                    .children(self.exif.iter().map(|(k, v)| h_flex().gap_2().child(div().opacity(0.7).child(k.clone())).child(v.clone()))),
+                    .inset_0()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(hsla(0., 0., 0., 0.35))
+                    // the picture under the editor neither drags nor zooms
+                    .occlude()
+                    .on_scroll(|_, _, cx| cx.stop_propagation())
+                    .child(editor.clone()),
             );
         }
         root.when(matches!(self.state, State::Loading) && self.thumb.is_none(), |d| {
             d.child(div().absolute().inset_0().flex().items_center().justify_center().text_color(fg).opacity(0.6).child(t!("Yükleniyor…")))
         })
+    }
+}
+
+/// The name of what an erase took away, in the user's language.
+fn removed_name(n: &str) -> &'static str {
+    match n {
+        "Comment" => tx("Yorum", "Comment"),
+        "Thumbnail" => tx("Küçük resim", "Thumbnail"),
+        "EXIF" => "EXIF",
+        "GPS" => "GPS",
+        "XMP" => "XMP",
+        "IPTC" => "IPTC",
+        _ => "?",
+    }
+}
+
+impl ImageView {
+    /// The EXIF panel: its two buttons (erase, change the dates; the user, 2026-12-13: an orange Erase button there), the question
+    /// before an erase, what the last change did, and the fields read.
+    fn exif_panel(&self, area: (f32, f32), cx: &mut Context<Self>) -> impl IntoElement {
+        let orange = rgb(0xeb5a2e);
+        let chip = |id: &'static str, icon: L, label: &'static str| {
+            h_flex()
+                .id(id)
+                .gap_1()
+                .px_2()
+                .py_1()
+                .rounded(px(6.))
+                .items_center()
+                .cursor_pointer()
+                .hover(|s| s.opacity(0.85))
+                .child(gpui_kit::component::Icon::new(icon).size(px(14.)))
+                .child(label)
+        };
+        let can_strip = rf_win::metadata::supported(&self.path);
+        v_flex()
+            .id("look-exif")
+            .absolute()
+            .left(px(12.))
+            .bottom(px(12.))
+            .max_w(px((area.0 - 24.0).max(200.0)))
+            .max_h(px((area.1 - 80.0).max(100.0)))
+            .overflow_y_scroll()
+            .p_3()
+            .gap_0p5()
+            .rounded(px(8.))
+            .bg(hsla(0., 0., 0., 0.65))
+            .text_color(white())
+            .text_xs()
+            // a press on the panel is not the start of a drag of the picture
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                h_flex()
+                    .gap_2()
+                    .pb_1()
+                    .when(can_strip, |d| {
+                        d.child(chip("exif-erase", L::Eraser, tx("Üst verileri sil", "Erase metadata")).bg(orange).on_click(cx.listener(|v, _, _, cx| {
+                            v.confirm_strip = true;
+                            cx.notify();
+                        })))
+                    })
+                    .child(
+                        chip("exif-dates", L::CalendarClock, tx("Tarihleri değiştir", "Change the dates"))
+                            .border_1()
+                            .border_color(hsla(0., 0., 1., 0.35))
+                            .on_click(cx.listener(|v, _, window, cx| v.open_dates(window, cx))),
+                    ),
+            )
+            .when(self.confirm_strip, |d| {
+                d.child(
+                    v_flex()
+                        .gap_1()
+                        .py_1()
+                        .child(tx(
+                            "Bu dosyadan EXIF, GPS, XMP ve IPTC silinsin mi? Yön ve renk profili korunur.",
+                            "Remove EXIF, GPS, XMP and IPTC from this file? The orientation and the colour profile stay.",
+                        ))
+                        .child(
+                            h_flex()
+                                .gap_2()
+                                .child(chip("exif-erase-yes", L::Eraser, tx("Sil", "Erase")).bg(orange).on_click(cx.listener(|v, _, _, cx| v.strip_metadata(cx))))
+                                .child(chip("exif-erase-no", L::X, tx("İptal", "Cancel")).border_1().border_color(hsla(0., 0., 1., 0.35)).on_click(cx.listener(
+                                    |v, _, _, cx| {
+                                        v.confirm_strip = false;
+                                        cx.notify();
+                                    },
+                                ))),
+                        ),
+                )
+            })
+            .when_some(self.meta_note.clone(), |d, note| d.child(div().py_1().text_color(rgb(0xf7cb4d)).child(note)))
+            .when(self.exif.is_empty(), |d| d.child(div().opacity(0.7).child(tx("Bu dosyada EXIF bilgisi yok.", "This file has no EXIF information."))))
+            .children(self.exif.iter().map(|(k, v)| h_flex().gap_2().child(div().opacity(0.7).child(k.clone())).child(v.clone())))
     }
 }
 

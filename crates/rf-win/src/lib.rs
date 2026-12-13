@@ -24,6 +24,7 @@ pub mod complete;
 pub mod ctxmenu;
 pub mod extpin;
 pub mod memory;
+pub mod metadata;
 pub mod menu_theme;
 pub mod default_fm;
 pub mod desktop;

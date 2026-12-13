@@ -476,6 +476,10 @@ impl FolderView {
             if !items.is_empty() && items.iter().all(|p| plain(p)) {
                 v.push(Item::action(crate::i18n::tx("Kalıcı olarak yok et…", "Shred permanently…"), icon(L::Flame), act(me, |v, w, cx| v.shred_selected(w, cx))));
             }
+            // a picture's EXIF, GPS, XMP and comments taken away (rf_win::metadata), local files only, as above
+            if items.iter().all(|p| plain(p)) && items.iter().any(|p| rf_win::metadata::supported(p)) {
+                v.push(Item::action(crate::i18n::tx("Üst verileri sil…", "Erase metadata…"), icon(L::Eraser), act(me, |v, w, cx| v.strip_metadata_selected(w, cx))));
+            }
         }
         if full && mp.create_shortcut && !in_archive {
             let link_items = items.to_vec();

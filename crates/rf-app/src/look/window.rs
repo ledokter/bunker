@@ -849,6 +849,10 @@ impl Render for LookWindow {
             .child(gpui_kit::base::TextSelectionLayer)
             .on_mouse_move(cx.listener(|v, ev: &MouseMoveEvent, window, cx| v.pointer_moved(ev.position, window, cx)))
             .on_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
+                // the date editor has the keys: a space typed in a date does not close the window
+                if super::viewers::dates::editing() {
+                    return;
+                }
                 let k = ev.keystroke.key.as_str();
                 let m = &ev.keystroke.modifiers;
                 if m.control || m.alt || m.shift || m.platform {

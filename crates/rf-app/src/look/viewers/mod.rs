@@ -5,6 +5,7 @@ pub mod archive;
 /// (not in `all`: made for two files, see `LookManager::compare`)
 pub mod compare;
 pub mod csv;
+pub mod dates;
 pub mod document;
 pub mod email;
 pub mod font;

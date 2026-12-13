@@ -866,6 +866,37 @@ impl FolderView {
         .detach();
     }
 
+    /// "Erase metadata…": the pictures among the selection lose their EXIF (GPS included), XMP, IPTC and comments, after a
+    /// question; the orientation and the colour profile stay.
+    pub fn strip_metadata_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let paths: Vec<PathBuf> = self.selection_paths().into_iter().filter(|p| rf_win::metadata::supported(p)).collect();
+        if paths.is_empty() || paths.iter().any(|p| crate::archive_view::split_inside(p).is_some()) {
+            return;
+        }
+        let what = if paths.len() == 1 { format!("\"{}\"", rf_core::history::display_name(&paths[0])) } else { crate::i18n::items(paths.len()) };
+        let msg = format!(
+            "{what}: {}",
+            crate::i18n::tx(
+                "EXIF (GPS konumu dahil), XMP, IPTC, yorumlar ve gömülü küçük resim silinir. Yön ve renk profili korunur. Geri alınamaz.",
+                "EXIF (GPS location included), XMP, IPTC, comments and the embedded thumbnail are removed. The orientation and the colour profile stay. This cannot be undone."
+            )
+        );
+        crate::prompt::show(
+            crate::i18n::tx("Üst veriler silinsin mi?", "Erase the metadata?"),
+            Some(msg),
+            None,
+            vec![
+                crate::prompt::Button::new(crate::i18n::tx("Sil", "Erase"), crate::prompt::Kind::Danger, move |_, _, cx| {
+                    crate::status_center::strip_metadata(cx, paths.clone());
+                    Ok(())
+                }),
+                crate::prompt::Button::cancel(),
+            ],
+            window,
+            cx,
+        );
+    }
+
     pub fn create_new(&mut self, folder: bool, window: &mut Window, cx: &mut Context<Self>) {
         // A phone (an MTP device): a folder can be made there by the shell's engine (issue 1615), named first, since items on a
         // device cannot be renamed here yet. A text file still cannot be made there.
