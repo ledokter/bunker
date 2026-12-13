@@ -73,7 +73,8 @@ mod tests {
         let r = complete_dirs(r"C:\Windows\Sys", 10, false);
         assert!(r.iter().any(|p| p.ends_with("System32")), "{r:?}");
         assert!(r.iter().all(|p| p.file_name().unwrap().to_string_lossy().to_lowercase().starts_with("sys")));
-        let r = complete_dirs("C:", 50, false);
+        // (enough for a drive with many folders before "Windows")
+        let r = complete_dirs("C:", 1000, false);
         assert!(r.iter().any(|p| p.ends_with("Windows")), "{r:?}");
         assert!(complete_dirs("relative\\x", 5, false).is_empty());
     }

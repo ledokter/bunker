@@ -126,6 +126,9 @@ mod tests {
         std::fs::write(path, out).unwrap();
     }
 
+    // On a PC with an AMD graphics driver the test binary may end with an access violation in
+    // atidxx64.dll AFTER every test has passed: the driver behind Windows' PDF renderer fails while
+    // the process unloads it. Seen only in test binaries, never in bunker.exe or directlook.exe.
     #[test]
     fn renders_a_page() {
         let p = std::env::temp_dir().join(format!("rf-pdf-{}.pdf", std::process::id()));

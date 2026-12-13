@@ -1,4 +1,4 @@
-//! The user's language for the texts this crate shows. They are written in Turkish, as the app's are, and go through the
+//! The user's language for the texts this crate shows. They are written in English, as the app's are, and go through the
 //! translator the app sets at start (`bunker`: its `i18n::t`, which also knows their English). Without one (tests, the Mac
 //! app until it sets its own) a text stays as written.
 //!
