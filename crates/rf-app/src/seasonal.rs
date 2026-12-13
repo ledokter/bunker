@@ -52,12 +52,12 @@ pub fn notice_once(cx: &mut App) {
         return;
     }
     let (tx, mut rx) = futures::channel::mpsc::unbounded::<String>();
-    let lines = [crate::t!("Dock'un adalarında kar, arama kutularında buz var. İstersen Ayarlar › Genel › Sezonsal'dan kapatabilirsin.")];
+    let lines = [crate::t!("Snow on the Dock's islands, ice on the search fields. You can turn them off in Settings › General › Seasonal.")];
     let buttons = [
-        rf_win::toast_post::Button { label: crate::t!("Süsleri kapat").to_string(), argument: "seasonal:off".into() },
-        rf_win::toast_post::Button { label: crate::t!("Ayarlar").to_string(), argument: "seasonal:settings".into() },
+        rf_win::toast_post::Button { label: crate::t!("Turn off").to_string(), argument: "seasonal:off".into() },
+        rf_win::toast_post::Button { label: crate::t!("Settings").to_string(), argument: "seasonal:settings".into() },
     ];
-    let toast = rf_win::toast_post::Toast { tag: "seasonal", title: crate::t!("Yılbaşı süsleri açık"), lines: &lines, launch: "seasonal:settings", buttons: &buttons, stays: false };
+    let toast = rf_win::toast_post::Toast { tag: "seasonal", title: crate::t!("New Year's decorations are on"), lines: &lines, launch: "seasonal:settings", buttons: &buttons, stays: false };
     match rf_win::toast_post::show(crate::installer::APP_ID, &toast, move |arg| {
         let _ = tx.unbounded_send(arg);
     }) {

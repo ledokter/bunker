@@ -17,7 +17,6 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use rf_win::metadata::{DateField, DateKey};
 
-use crate::i18n::tx;
 
 const FORMAT: &str = "%Y-%m-%d %H:%M:%S";
 
@@ -30,17 +29,17 @@ pub fn editing() -> bool {
 
 pub fn label(k: DateKey) -> &'static str {
     match k {
-        DateKey::ExifOriginal => tx("Çekim (EXIF)", "Taken (EXIF)"),
-        DateKey::ExifDigitized => tx("Sayısallaştırma (EXIF)", "Digitized (EXIF)"),
-        DateKey::ExifModified => tx("Değiştirilme (EXIF)", "Modified (EXIF)"),
+        DateKey::ExifOriginal => crate::t!("Taken (EXIF)"),
+        DateKey::ExifDigitized => crate::t!("Digitized (EXIF)"),
+        DateKey::ExifModified => crate::t!("Modified (EXIF)"),
         DateKey::GpsDate => "GPS (UTC)",
-        DateKey::XmpCreate => tx("Oluşturulma (XMP)", "Created (XMP)"),
-        DateKey::XmpModify => tx("Değiştirilme (XMP)", "Modified (XMP)"),
-        DateKey::XmpMetadata => tx("Üst veri (XMP)", "Metadata (XMP)"),
-        DateKey::PhotoshopCreated => tx("Oluşturulma (Photoshop)", "Created (Photoshop)"),
-        DateKey::FileCreated => tx("Dosya oluşturulma", "File created"),
-        DateKey::FileModified => tx("Dosya değiştirilme", "File modified"),
-        DateKey::FileAccessed => tx("Dosyaya son erişim", "File last opened"),
+        DateKey::XmpCreate => crate::t!("Created (XMP)"),
+        DateKey::XmpModify => crate::t!("Modified (XMP)"),
+        DateKey::XmpMetadata => crate::t!("Metadata (XMP)"),
+        DateKey::PhotoshopCreated => crate::t!("Created (Photoshop)"),
+        DateKey::FileCreated => crate::t!("File created"),
+        DateKey::FileModified => crate::t!("File modified"),
+        DateKey::FileAccessed => crate::t!("File last opened"),
     }
 }
 
@@ -158,7 +157,7 @@ impl DateEditor {
             let _ = this.update(cx, |e, cx| {
                 e.saving = false;
                 match r {
-                    Ok(()) => cx.emit(DateEditorEvent::Saved(tx("{n} tarih kaydedildi.", "{n} dates saved.").replace("{n}", &n.to_string()))),
+                    Ok(()) => cx.emit(DateEditorEvent::Saved(crate::t!("{n} dates saved.").replace("{n}", &n.to_string()))),
                     Err(err) => e.error = Some(format!("{err:#}")),
                 }
                 cx.notify();
@@ -221,9 +220,9 @@ impl Render for DateEditor {
                 }
                 _ => {}
             }))
-            .child(div().text_base().font_weight(FontWeight::SEMIBOLD).child(tx("Dosyanın ve üst verilerin tarihleri", "Dates of the file and its metadata")))
-            .child(div().text_xs().opacity(0.7).child(tx("Biçim: YYYY-AA-GG SS:DD:ss", "Format: YYYY-MM-DD HH:MM:SS")))
-            .when(self.loading, |d| d.child(div().opacity(0.7).child(tx("Okunuyor…", "Reading…"))))
+            .child(div().text_base().font_weight(FontWeight::SEMIBOLD).child(crate::t!("Dates of the file and its metadata")))
+            .child(div().text_xs().opacity(0.7).child(crate::t!("Format: YYYY-MM-DD HH:MM:SS")))
+            .when(self.loading, |d| d.child(div().opacity(0.7).child(crate::t!("Reading…"))))
             .children(self.rows.iter().zip(&values).map(|((f, input), v)| {
                 h_flex()
                     .gap_2()
@@ -233,24 +232,24 @@ impl Render for DateEditor {
                     }))
                     .child(field(input, v.is_some()))
             }))
-            .when(only_file, |d| d.child(div().text_xs().opacity(0.7).child(tx("Bu biçimde yalnızca dosyanın tarihleri değiştirilebilir.", "This format: only the file's dates can be changed."))))
+            .when(only_file, |d| d.child(div().text_xs().opacity(0.7).child(crate::t!("This format: only the file's dates can be changed."))))
             .when(!self.rows.is_empty(), |d| {
                 d.child(
                     h_flex()
                         .pt_2()
                         .gap_2()
                         .items_center()
-                        .child(tx("Hepsini kaydır:", "Shift them all by:"))
+                        .child(crate::t!("Shift them all by:"))
                         .child(div().w(px(56.)).child(field(&self.shift_h, true)))
-                        .child(tx("sa", "h"))
+                        .child(crate::t!("h"))
                         .child(div().w(px(56.)).child(field(&self.shift_m, true)))
                         .child("min")
-                        .child(button("dates-shift", tx("Uygula", "Apply"), false, true).on_click(cx.listener(|e, _, window, cx| e.shift(window, cx)))),
+                        .child(button("dates-shift", crate::t!("Apply"), false, true).on_click(cx.listener(|e, _, window, cx| e.shift(window, cx)))),
                 )
                 .when(has_taken, |d| {
                     d.child(
                         h_flex().child(
-                            button("dates-copy", tx("Çekim tarihini diğerlerine kopyala", "Copy the shooting date to all the others"), false, true)
+                            button("dates-copy", crate::t!("Copy the shooting date to all the others"), false, true)
                                 .on_click(cx.listener(|e, _, window, cx| e.copy_taken(window, cx))),
                         ),
                     )
@@ -262,9 +261,9 @@ impl Render for DateEditor {
                     .pt_2()
                     .gap_2()
                     .justify_end()
-                    .child(button("dates-cancel", tx("İptal", "Cancel"), false, true).on_click(cx.listener(|_, _, _, cx| cx.emit(DateEditorEvent::Close))))
+                    .child(button("dates-cancel", crate::t!("Cancel"), false, true).on_click(cx.listener(|_, _, _, cx| cx.emit(DateEditorEvent::Close))))
                     .child(
-                        button("dates-save", if self.saving { tx("Kaydediliyor…", "Saving…") } else { tx("Kaydet", "Save") }, true, all_valid && !self.saving)
+                        button("dates-save", if self.saving { crate::t!("Saving…") } else { crate::t!("Save") }, true, all_valid && !self.saving)
                             .on_click(cx.listener(|e, _, _, cx| e.save(cx))),
                     ),
             )

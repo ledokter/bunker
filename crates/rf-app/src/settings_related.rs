@@ -10,17 +10,17 @@ use crate::settings_nav::Sub;
 /// The related settings of a sub-page: (the sub-page it is on, its title).
 pub fn related(sub: Sub) -> &'static [(Sub, &'static str)] {
     match sub {
-        Sub::FilesCopy => &[(Sub::ContextMenu, "Sağ tık menüsünde her zaman tüm komutlar")],
-        Sub::ContextMenu => &[(Sub::FilesArchives, "Sıkıştır'a tıklayınca"), (Sub::FilesArchives, "Çıkar'a tıklayınca")],
-        Sub::FilesArchives => &[(Sub::ContextMenu, "Sağ tık menüsünde her zaman tüm komutlar")],
-        Sub::FilesPreview => &[(Sub::LookWindow, "DirectLook'u kullan")],
-        Sub::FileSearch => &[(Sub::HyperSearch, "Web araması"), (Sub::FilesSizes, "Klasör boyutlarını Everything'den al")],
-        Sub::FilesSizes => &[(Sub::FileSearch, "Hızlı arama dizini")],
-        Sub::AppearanceWindow => &[(Sub::DockGeneral, "Düz arka plan")],
-        Sub::DockGeneral => &[(Sub::Desktop, "Masaüstü simgelerini göster")],
-        Sub::Integration => &[(Sub::GeneralStartup, "Windows başladığında rustyfiles'ı aç")],
-        Sub::Tabs => &[(Sub::TwinPane, "Yeni sekmeleri çift bölmeyle aç")],
-        Sub::TwinPane => &[(Sub::Tabs, "Yeni sekme şunu açar")],
+        Sub::FilesCopy => &[(Sub::ContextMenu, "Always show every command in the right-click menu")],
+        Sub::ContextMenu => &[(Sub::FilesArchives, "Clicking Compress"), (Sub::FilesArchives, "Clicking Extract")],
+        Sub::FilesArchives => &[(Sub::ContextMenu, "Always show every command in the right-click menu")],
+        Sub::FilesPreview => &[(Sub::LookWindow, "Use DirectLook")],
+        Sub::FileSearch => &[(Sub::HyperSearch, "Web search"), (Sub::FilesSizes, "Folder sizes from Everything")],
+        Sub::FilesSizes => &[(Sub::FileSearch, "Fast search index")],
+        Sub::AppearanceWindow => &[(Sub::DockGeneral, "Solid background")],
+        Sub::DockGeneral => &[(Sub::Desktop, "Show desktop icons")],
+        Sub::Integration => &[(Sub::GeneralStartup, "Open rustyfiles when Windows starts")],
+        Sub::Tabs => &[(Sub::TwinPane, "Open new tabs in dual pane")],
+        Sub::TwinPane => &[(Sub::Tabs, "A new tab opens")],
         _ => &[],
     }
 }
@@ -75,7 +75,7 @@ mod tests {
                 assert_ne!(to, info.sub, "{:?} links to itself", info.sub);
                 assert_eq!(sub_of_title(title), Some(to), "{title} (linked from {:?}) is not on {to:?}", info.sub);
                 // (and its English is there: the link is drawn with the setting's own title)
-                assert!(crate::i18n_en::EN.iter().any(|(k, _)| *k == title), "{title} has no English");
+                assert!(crate::i18n_en::EN.iter().any(|k| *k == title), "{title} has no English");
             }
         }
     }

@@ -329,7 +329,7 @@ pub struct StripReport {
 /// Takes away EXIF (GPS and the embedded thumbnail with it), XMP, IPTC and the comments; keeps the orientation and the colour
 /// profile. Blocking (a whole file read and written): a background thread.
 pub fn strip(path: &Path) -> anyhow::Result<StripReport> {
-    let kind = kind_of(path).ok_or_else(|| anyhow::anyhow!("{}", crate::tr::tr("Bu dosya türü desteklenmiyor.")))?;
+    let kind = kind_of(path).ok_or_else(|| anyhow::anyhow!("{}", crate::tr::tr("This file type is not supported.")))?;
     let bytes = std::fs::read(path)?;
     let mut c = Container::parse(kind, &bytes)?;
     let mut report = StripReport::default();
@@ -543,7 +543,7 @@ pub fn write_dates(path: &Path, changes: &[(DateKey, NaiveDateTime)]) -> anyhow:
         accessed: changes.iter().find(|(k, _)| *k == DateKey::FileAccessed).map(|c| c.1),
     };
     if !inner.is_empty() {
-        let kind = kind_of(path).ok_or_else(|| anyhow::anyhow!("{}", crate::tr::tr("Bu dosya türü desteklenmiyor.")))?;
+        let kind = kind_of(path).ok_or_else(|| anyhow::anyhow!("{}", crate::tr::tr("This file type is not supported.")))?;
         let bytes = std::fs::read(path)?;
         let mut c = Container::parse(kind, &bytes)?;
         if let Some((at, t)) = c.exif() {
@@ -637,7 +637,7 @@ fn temp_beside(path: &Path) -> PathBuf {
 /// error, and the temporary file is removed.
 fn replace_safely(path: &Path, bytes: &[u8], times: Option<&FileTimes3>) -> anyhow::Result<()> {
     let before = std::fs::metadata(path)?;
-    anyhow::ensure!(!before.permissions().readonly(), "{}", crate::tr::tr("Dosya salt okunur."));
+    anyhow::ensure!(!before.permissions().readonly(), "{}", crate::tr::tr("The file is read-only."));
     let tmp = temp_beside(path);
     let written = (|| -> anyhow::Result<()> {
         std::fs::write(&tmp, bytes)?;

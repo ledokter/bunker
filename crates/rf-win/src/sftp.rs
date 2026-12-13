@@ -364,7 +364,7 @@ async fn conn(u: &SftpUrl) -> std::io::Result<Arc<Conn>> {
     if let Some(c) = pool().lock().unwrap().get(&target).cloned() {
         return Ok(c);
     }
-    let c = Arc::new(tokio::time::timeout(CONNECT_FOR, connect(u)).await.map_err(|_| fail(crate::tr::tr("zaman aşımı")))??);
+    let c = Arc::new(tokio::time::timeout(CONNECT_FOR, connect(u)).await.map_err(|_| fail(crate::tr::tr("timed out")))??);
     pool().lock().unwrap().insert(target, c.clone());
     Ok(c)
 }

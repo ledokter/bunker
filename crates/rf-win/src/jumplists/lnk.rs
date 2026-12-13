@@ -351,11 +351,11 @@ mod tests {
             arguments: "  --new-window  ".into(),
             working_dir: Some(r"C:\Apps".into()),
             icon: Some((r"C:\Apps\icons.dll".into(), 3)),
-            title: Some("Yeni pencere".into()),
+            title: Some("New window".into()),
             ..Default::default()
         };
         let it = to_item(&f, Role::Task, &disk(&[r"C:\Apps\app.exe", r"C:\Apps\icons.dll"])).unwrap();
-        assert_eq!(it.title, "Yeni pencere");
+        assert_eq!(it.title, "New window");
         assert_eq!(it.icon, Some(IconSource::Resource { file: r"C:\Apps\icons.dll".into(), index: 3 }));
         assert_eq!(it.target, JumpTarget::Link { program: r"C:\Apps\app.exe".into(), arguments: "--new-window".into(), working_dir: Some(r"C:\Apps".into()), aumid: None });
         // the icon file is gone: the program's own icon stands in

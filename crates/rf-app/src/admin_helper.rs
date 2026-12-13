@@ -57,13 +57,13 @@ enum Outcome {
 
 fn words(o: Outcome) -> SharedString {
     match o {
-        Outcome::Ready => t!("Hazır: yardımcı yönetici izniyle çalışıyor."),
-        Outcome::Limited => t!("Bu hesap yönetici değil: yardımcı kuruldu ama yönetici izni olmadan çalışıyor."),
-        Outcome::Declined => t!("Windows izin vermedi; hiçbir şey değişmedi."),
-        Outcome::Missing => t!("Yardımcı program uygulamanın yanında bulunamadı."),
-        Outcome::Failed => t!("Yardımcı kurulamadı ya da kaldırılamadı."),
-        Outcome::Unreached => t!("Yardımcı kuruldu ama ona ulaşılamadı."),
-        Outcome::Removed => t!("Kapatıldı; yardımcı ve görevi kaldırıldı."),
+        Outcome::Ready => t!("Ready: the helper runs with administrator rights."),
+        Outcome::Limited => t!("This account is not an administrator: the helper is set up but runs without administrator rights."),
+        Outcome::Declined => t!("Windows did not give the permission; nothing changed."),
+        Outcome::Missing => t!("The helper program was not found beside the app."),
+        Outcome::Failed => t!("The helper could not be set up or removed."),
+        Outcome::Unreached => t!("The helper was set up but could not be reached."),
+        Outcome::Removed => t!("Turned off; the helper and its task were removed."),
     }
     .into()
 }
@@ -155,7 +155,7 @@ pub fn fast_tree(root: &std::path::Path, cancel: &AtomicBool, progress: &rf_win:
 /// Asked only when `ON` is true; returns a user-facing error message when declined, off, or failed.
 pub fn save_shortcut(path: &std::path::Path, d: &rf_win::shortcut::Details) -> Result<(), String> {
     if !ON.load(Ordering::Relaxed) {
-        return Err(t!("Bu kısayolu değiştirmek yönetici izni ister").to_string());
+        return Err(t!("Changing this shortcut needs administrator rights").to_string());
     }
     let req = rf_elevate::Request::Shortcut(rf_elevate::ShortcutSave {
         path: path.to_string_lossy().into_owned(),
@@ -181,15 +181,15 @@ pub fn save_shortcut(path: &std::path::Path, d: &rf_win::shortcut::Details) -> R
         }
         Ok(ans) if ans.starts_with("err ") => {
             log::warn!("admin helper: shortcut save failed: {ans}");
-            Err(t!("Bu kısayolu değiştirmek yönetici izni ister").to_string())
+            Err(t!("Changing this shortcut needs administrator rights").to_string())
         }
         Ok(other) => {
             log::warn!("admin helper: shortcut save unexpected answer: {other}");
-            Err(t!("Bu kısayolu değiştirmek yönetici izni ister").to_string())
+            Err(t!("Changing this shortcut needs administrator rights").to_string())
         }
         Err(e) => {
             log::warn!("admin helper: shortcut save call failed: {e:?}");
-            Err(t!("Bu kısayolu değiştirmek yönetici izni ister").to_string())
+            Err(t!("Changing this shortcut needs administrator rights").to_string())
         }
     }
 }

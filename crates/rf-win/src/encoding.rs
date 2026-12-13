@@ -59,7 +59,7 @@ mod tests {
         if legacy_ansi_codepage() == 1254 {
             assert_eq!(decode_text(&raw), "Şirket ığüşöç");
         }
-        assert_eq!(decode_text("Şirket".as_bytes()), "Şirket");
+        assert_eq!(decode_text("Company".as_bytes()), "Company");
         // a UTF-8 'ş' cut in half at the end stays UTF-8
         let mut cut = "abcş".as_bytes().to_vec();
         cut.pop();

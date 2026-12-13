@@ -43,16 +43,16 @@ pub(super) fn avatar_px(scale: f32) -> u32 {
     (AVATAR * scale.max(1.0)).ceil() as u32
 }
 
-/// The second line of a recommended entry: how long ago a document was opened ("5 dk önce", "dün", the date), "Son eklenen" for an
+/// The second line of a recommended entry: how long ago a document was opened ("5 min ago", "dün", the date), "Son eklenen" for an
 /// app. `date` is the date already written in the user's own format.
 pub(super) fn rec_line(when: When, date: &str, w: Words) -> String {
     let tr = w.tr;
     match when {
-        When::Added => tr("Son eklenen").to_string(),
-        When::Ago(Ago::Now) => tr("Az önce").to_string(),
-        When::Ago(Ago::Minutes(n)) => format!("{n} {} {}", tr("dk"), tr("önce")),
-        When::Ago(Ago::Hours(n)) => format!("{n} {} {}", tr("sa"), tr("önce")),
-        When::Ago(Ago::Yesterday) => tr("dün").to_string(),
+        When::Added => tr("Recently added").to_string(),
+        When::Ago(Ago::Now) => tr("Just now").to_string(),
+        When::Ago(Ago::Minutes(n)) => format!("{n} {} {}", tr("min"), tr("ago")),
+        When::Ago(Ago::Hours(n)) => format!("{n} {} {}", tr("h"), tr("ago")),
+        When::Ago(Ago::Yesterday) => tr("yesterday").to_string(),
         When::Ago(Ago::Date) => date.to_string(),
     }
 }
@@ -237,7 +237,7 @@ impl StartView {
 
     pub(super) fn render_home(&mut self, pal: Palette, theme: ThemePalette, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         if !self.apps_ready {
-            let text = if self.apps_failed && !self.loading { t!("Uygulama listesi okunamadı. Yeniden denemek için paneli kapatıp açın.") } else { t!("Uygulamalar yükleniyor…") };
+            let text = if self.apps_failed && !self.loading { t!("The app list could not be read. Close and reopen the panel to try again.") } else { t!("Loading apps…") };
             return div().px(px(PAD)).text_color(pal.text_secondary().hsla()).child(text).into_any_element();
         }
         let secondary = pal.text_secondary().hsla();
@@ -287,7 +287,7 @@ impl StartView {
             }
         }));
         if pins == 0 {
-            grid = grid.child(div().h(px(44.)).flex().items_center().text_color(secondary).child(t!("Henüz sabitlenmiş uygulama yok. Bir uygulamaya sağ tıklayıp (ya da Menü tuşuna basıp) “Başlat'a sabitle”yi seçin.")));
+            grid = grid.child(div().h(px(44.)).flex().items_center().text_color(secondary).child(t!("No pinned apps yet. Right click an app (or press the Menu key) and choose “Pin to Start”.")));
         }
         // where the pointer is on the grid is known from its bounds of the last frame (a drag judges the slots by them)
         grid = grid.child(self.grid_probe());
@@ -409,7 +409,7 @@ impl StartView {
                 }
                 col = col.child(line);
             }
-            block.child(div().h(px(page::HEAD_H)).flex().items_center().child(heading(t!("Önerilenler"), text))).child(col).into_any_element()
+            block.child(div().h(px(page::HEAD_H)).flex().items_center().child(heading(t!("Recommended"), text))).child(col).into_any_element()
         });
 
         // (an open folder stands over the page: the page fades out under it, so that the folder's glass shows the glass and not the tiles)
@@ -418,7 +418,7 @@ impl StartView {
             .size_full()
             .px(px(PAD))
             .when(folder_open, |d| d.opacity(0.08))
-            .child(h_flex().h(px(page::HEAD_H)).flex_shrink_0().items_center().justify_between().child(heading(t!("Sabitlenenler"), text)).child(self.page_button("start-all", t!("Tümü"), false, pal, theme, cx)))
+            .child(h_flex().h(px(page::HEAD_H)).flex_shrink_0().items_center().justify_between().child(heading(t!("Pinned"), text)).child(self.page_button("start-all", t!("All"), false, pal, theme, cx)))
             .child(grid)
             .children(recommended)
             .into_any_element()
@@ -428,7 +428,7 @@ impl StartView {
 
     pub(super) fn render_all(&mut self, pal: Palette, theme: ThemePalette, cx: &mut Context<Self>) -> AnyElement {
         if !self.apps_ready {
-            let text = if self.apps_failed && !self.loading { t!("Uygulama listesi okunamadı. Yeniden denemek için paneli kapatıp açın.") } else { t!("Uygulamalar yükleniyor…") };
+            let text = if self.apps_failed && !self.loading { t!("The app list could not be read. Close and reopen the panel to try again.") } else { t!("Loading apps…") };
             return div().px(px(PAD)).text_color(pal.text_secondary().hsla()).child(text).into_any_element();
         }
         let n = self.rows.len();
@@ -493,7 +493,7 @@ impl StartView {
         v_flex()
             .size_full()
             .px(px(PAD))
-            .child(h_flex().h(px(page::HEAD_H)).flex_shrink_0().items_center().justify_between().child(heading(t!("Tüm uygulamalar"), pal.text().hsla())).child(self.page_button("start-back", t!("Geri"), true, pal, theme, cx)))
+            .child(h_flex().h(px(page::HEAD_H)).flex_shrink_0().items_center().justify_between().child(heading(t!("All apps"), pal.text().hsla())).child(self.page_button("start-back", t!("Back"), true, pal, theme, cx)))
             .child(div().h(px(8.)).flex_shrink_0())
             .child(list)
             .child(div().h(px(12.)).flex_shrink_0())
@@ -508,8 +508,8 @@ impl StartView {
     pub(super) fn render_footer(&mut self, pal: Palette, theme: ThemePalette, cx: &mut Context<Self>) -> impl IntoElement {
         let (settings_focus, power_focus) = (self.settings_focus.clone(), self.power_focus.clone());
         let power_on = self.power != PowerMenu::Closed;
-        let gear = self.row_button("start-settings", L::Settings, false, &settings_focus, t!("Ayarlar"), 36.0, 18.0, 8.0, pal, theme).on_click(cx.listener(|this, _, _, cx| this.open_settings(cx)));
-        let power = self.row_button("start-power", L::Power, power_on, &power_focus, t!("Güç"), 36.0, 18.0, 8.0, pal, theme).on_click(cx.listener(|this, _, _, cx| this.toggle_power(cx)));
+        let gear = self.row_button("start-settings", L::Settings, false, &settings_focus, t!("Settings"), 36.0, 18.0, 8.0, pal, theme).on_click(cx.listener(|this, _, _, cx| this.open_settings(cx)));
+        let power = self.row_button("start-power", L::Power, power_on, &power_focus, t!("Power"), 36.0, 18.0, 8.0, pal, theme).on_click(cx.listener(|this, _, _, cx| this.toggle_power(cx)));
         h_flex().h(px(BOTTOM_H)).flex_shrink_0().px(px(PAD)).gap_2().items_center().child(self.account(AVATAR, 14.0, 12.0, pal)).child(gear).child(power)
     }
 }
@@ -525,7 +525,7 @@ mod tests {
     }
 
     fn tr_en(s: &'static str) -> &'static str {
-        crate::i18n_en::EN.iter().find(|(k, _)| *k == s).map(|(_, v)| *v).unwrap_or_else(|| panic!("no English pair for {s:?}"))
+        crate::i18n_en::EN.iter().copied().find(|k| *k == s).unwrap_or_else(|| panic!("not a listed text: {s:?}"))
     }
 
     const TR: Words = Words { tr: tr_tr, pct: |p| format!("%{p}") };
@@ -534,24 +534,24 @@ mod tests {
     #[test]
     fn the_second_line_of_a_recommended_entry_is_said_in_both_languages() {
         let say = |w, lang: Words| rec_line(w, "12.11.2026", lang);
-        assert_eq!(say(When::Ago(Ago::Minutes(5)), TR), "5 dk önce");
+        assert_eq!(say(When::Ago(Ago::Minutes(5)), TR), "5 min ago");
         assert_eq!(say(When::Ago(Ago::Minutes(5)), EN), "5 min ago");
-        assert_eq!(say(When::Ago(Ago::Hours(3)), TR), "3 sa önce");
+        assert_eq!(say(When::Ago(Ago::Hours(3)), TR), "3 h ago");
         assert_eq!(say(When::Ago(Ago::Hours(3)), EN), "3 h ago");
-        assert_eq!(say(When::Ago(Ago::Now), TR), "Az önce");
+        assert_eq!(say(When::Ago(Ago::Now), TR), "Just now");
         assert_eq!(say(When::Ago(Ago::Now), EN), "Just now");
-        assert_eq!(say(When::Ago(Ago::Yesterday), TR), "dün");
+        assert_eq!(say(When::Ago(Ago::Yesterday), TR), "yesterday");
         assert_eq!(say(When::Ago(Ago::Yesterday), EN), "yesterday");
         assert_eq!(say(When::Ago(Ago::Date), TR), "12.11.2026");
         assert_eq!(say(When::Ago(Ago::Date), EN), "12.11.2026", "the date is already in the user's own format");
-        assert_eq!(say(When::Added, TR), "Son eklenen");
+        assert_eq!(say(When::Added, TR), "Recently added");
         assert_eq!(say(When::Added, EN), "Recently added");
     }
 
     #[test]
     fn the_panels_words_have_english_pairs() {
-        for key in ["Önerilenler", "Tümü", "Geri", "Sabitlenenler", "Tüm uygulamalar", "Son eklenen", "Az önce", "önce", "dk", "sa", "dün", "Başlat'ta önerilenler"] {
-            assert!(crate::i18n_en::EN.iter().any(|(k, _)| *k == key), "no English pair for {key:?}");
+        for key in ["Recommended", "All", "Back", "Pinned", "All apps", "Recently added", "Just now", "ago", "min", "h", "yesterday", "Recommended in Start"] {
+            assert!(crate::i18n_en::EN.iter().any(|k| *k == key), "no English pair for {key:?}");
         }
     }
 

@@ -97,15 +97,15 @@ fn list(groups: usize, items: usize) -> f32 {
 
 // ------------------------------------------------------------------ words
 
-/// The age as the right end of a notification says it: "şimdi", "5 dk", "2 sa", "dün", or the date `date` (already written in the
+/// The age as the right end of a notification says it: "şimdi", "5 min", "2 h", "dün", or the date `date` (already written in the
 /// user's own format).
 pub fn time_text(ago: Ago, date: &str, w: Words) -> String {
     let tr = w.tr;
     match ago {
-        Ago::Now => tr("şimdi").to_string(),
-        Ago::Minutes(n) => format!("{n} {}", tr("dk")),
-        Ago::Hours(n) => format!("{n} {}", tr("sa")),
-        Ago::Yesterday => tr("dün").to_string(),
+        Ago::Now => tr("now").to_string(),
+        Ago::Minutes(n) => format!("{n} {}", tr("min")),
+        Ago::Hours(n) => format!("{n} {}", tr("h")),
+        Ago::Yesterday => tr("yesterday").to_string(),
         Ago::Date => date.to_string(),
     }
 }
@@ -114,14 +114,14 @@ pub fn time_text(ago: Ago, date: &str, w: Words) -> String {
 pub fn access_line(a: Access, w: Words) -> &'static str {
     let tr = w.tr;
     match a {
-        Access::Unavailable => tr("Bildirimler okunamadı."),
-        _ => tr("Bildirimlere erişim kapalı. Windows'ta izin verin."),
+        Access::Unavailable => tr("Notifications could not be read."),
+        _ => tr("Notification access is off. Allow it in Windows."),
     }
 }
 
 /// A program's heading when Windows would not say its name.
 pub fn unknown_app(w: Words) -> &'static str {
-    (w.tr)("Bilinmeyen uygulama")
+    (w.tr)("Unknown app")
 }
 
 // ------------------------------------------------------------------ the keyboard
@@ -194,7 +194,7 @@ mod tests {
     }
 
     fn tr_en(s: &'static str) -> &'static str {
-        crate::i18n_en::EN.iter().find(|(k, _)| *k == s).map(|(_, v)| *v).unwrap_or_else(|| panic!("no English pair for {s:?}"))
+        crate::i18n_en::EN.iter().copied().find(|k| *k == s).unwrap_or_else(|| panic!("not a listed text: {s:?}"))
     }
 
     const TR: Words = Words { tr: tr_tr, pct: |p| format!("%{p}") };
@@ -207,13 +207,13 @@ mod tests {
     #[test]
     fn the_age_is_said_in_both_languages() {
         let say = |a, w| time_text(a, "12.11.2026", w);
-        assert_eq!(say(Ago::Now, TR), "şimdi");
+        assert_eq!(say(Ago::Now, TR), "now");
         assert_eq!(say(Ago::Now, EN), "now");
-        assert_eq!(say(Ago::Minutes(5), TR), "5 dk");
+        assert_eq!(say(Ago::Minutes(5), TR), "5 min");
         assert_eq!(say(Ago::Minutes(5), EN), "5 min");
-        assert_eq!(say(Ago::Hours(2), TR), "2 sa");
+        assert_eq!(say(Ago::Hours(2), TR), "2 h");
         assert_eq!(say(Ago::Hours(2), EN), "2 h");
-        assert_eq!(say(Ago::Yesterday, TR), "dün");
+        assert_eq!(say(Ago::Yesterday, TR), "yesterday");
         assert_eq!(say(Ago::Yesterday, EN), "yesterday");
         assert_eq!(say(Ago::Date, TR), "12.11.2026");
         assert_eq!(say(Ago::Date, EN), "12.11.2026", "the date is already in the user's own format");
@@ -231,7 +231,7 @@ mod tests {
         assert_eq!(access_line(Access::Denied, EN), "Notification access is off. Allow it in Windows.");
         assert_eq!(unknown_app(EN), "Unknown app");
         // the other words of the panel
-        for k in ["Bildirimler", "Bildirim yok", "Tümünü temizle", "Bu bildirimi kaldır", "Bildirim ayarlarını aç"] {
+        for k in ["Notifications", "No notifications", "Clear all", "Remove this notification", "Open notification settings"] {
             assert!(!tr_en(k).is_empty());
         }
     }

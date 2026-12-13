@@ -18,7 +18,6 @@ use rf_win::look::decode::DecodedSource;
 use rf_win::thumbs::Bgra;
 
 use super::zoom;
-use crate::i18n::tx;
 use crate::look::viewer::{HelpButton, HelpItem, MoreItem, Prepared, Probe, ThemeChoice, Viewer};
 use crate::look::config::LookSettings;
 use crate::settings::LookImageTheme;
@@ -87,18 +86,18 @@ impl Viewer for ImageViewer {
             MoreItem { label: label.into(), action: Rc::new(move |window: &mut Window, cx: &mut App| v.update(cx, |iv, cx| f(iv, window, cx))) }
         };
         vec![
-            item(t!("Panoya kopyala"), |v, _, cx| v.copy(cx)),
-            item(t!("PNG olarak kaydet…"), |v, _, cx| v.save_png(cx)),
-            item(t!("Renkleri ters çevir"), |v, _, cx| v.toggle_invert(cx)),
-            item(tx("90° sağa döndür", "Rotate 90° right"), |v, _, cx| v.rotate(true, cx)),
-            item(tx("90° sola döndür", "Rotate 90° left"), |v, _, cx| v.rotate(false, cx)),
-            item(tx("Hizalama ızgarası", "Alignment grid"), |v, _, cx| v.toggle_grid(cx)),
-            item(t!("EXIF bilgisi"), |v, _, cx| {
+            item(t!("Copy to clipboard"), |v, _, cx| v.copy(cx)),
+            item(t!("Save as PNG…"), |v, _, cx| v.save_png(cx)),
+            item(t!("Invert colors"), |v, _, cx| v.toggle_invert(cx)),
+            item(t!("Rotate 90° right"), |v, _, cx| v.rotate(true, cx)),
+            item(t!("Rotate 90° left"), |v, _, cx| v.rotate(false, cx)),
+            item(t!("Alignment grid"), |v, _, cx| v.toggle_grid(cx)),
+            item(t!("EXIF info"), |v, _, cx| {
                 v.show_exif = !v.show_exif;
                 cx.notify();
             }),
-            item(tx("Tarihleri değiştir…", "Change the dates…"), |v, window, cx| v.open_dates(window, cx)),
-            item(t!("Zemin: koyu/açık"), |_, _, cx| {
+            item(t!("Change the dates…"), |v, window, cx| v.open_dates(window, cx)),
+            item(t!("Background: dark/light"), |_, _, cx| {
                 crate::look::config::update(cx, |s| {
                     s.look_image_theme = match s.look_image_theme {
                         LookImageTheme::Dark => LookImageTheme::Light,
@@ -116,16 +115,16 @@ impl Viewer for ImageViewer {
             HelpButton { icon, tip: tip.into(), action: Rc::new(move |window: &mut Window, cx: &mut App| v.update(cx, |iv, cx| f(iv, window, cx))) }
         };
         let row = |label: &'static str, keys: String, buttons: Vec<HelpButton>| HelpItem { label: label.into(), keys: keys.into(), buttons };
-        let (zoom_in, zoom_out) = (tx("Yakınlaştır", "Zoom in"), tx("Uzaklaştır", "Zoom out"));
-        let (fit, actual) = (tx("Pencereye sığdır", "Fit to window"), tx("Gerçek boyut (%100)", "Actual size (100%)"));
-        let (right, left, grid) = (tx("90° sağa döndür", "Rotate 90° right"), tx("90° sola döndür", "Rotate 90° left"), tx("Hizalama ızgarası", "Alignment grid"));
-        let shift = tx("Shift", "Shift");
+        let (zoom_in, zoom_out) = (t!("Zoom in"), t!("Zoom out"));
+        let (fit, actual) = (t!("Fit to window"), t!("Actual size (100%)"));
+        let (right, left, grid) = (t!("Rotate 90° right"), t!("Rotate 90° left"), t!("Alignment grid"));
+        let shift = t!("Shift");
         vec![
-            row(zoom_in, format!("Ctrl + {} · Ctrl + +", tx("tekerlek yukarı", "wheel up")), vec![button(L::ZoomIn, zoom_in, |v, w, cx| v.zoom_by(1.0, w, cx))]),
-            row(zoom_out, format!("Ctrl + {} · Ctrl + -", tx("tekerlek aşağı", "wheel down")), vec![button(L::ZoomOut, zoom_out, |v, w, cx| v.zoom_by(-1.0, w, cx))]),
-            row(fit, format!("{} · Ctrl + 0", tx("Çift tık", "Double-click")), vec![button(L::Scan, fit, |v, _, cx| v.zoom_fit(cx))]),
+            row(zoom_in, format!("Ctrl + {} · Ctrl + +", t!("wheel up")), vec![button(L::ZoomIn, zoom_in, |v, w, cx| v.zoom_by(1.0, w, cx))]),
+            row(zoom_out, format!("Ctrl + {} · Ctrl + -", t!("wheel down")), vec![button(L::ZoomOut, zoom_out, |v, w, cx| v.zoom_by(-1.0, w, cx))]),
+            row(fit, format!("{} · Ctrl + 0", t!("Double-click")), vec![button(L::Scan, fit, |v, _, cx| v.zoom_fit(cx))]),
             row(actual, "Ctrl + 1".into(), vec![button(L::Search, actual, |v, w, cx| v.zoom_actual(w, cx))]),
-            row(tx("Yakınlaştırılmış resmi kaydır", "Move the zoomed picture"), tx("Tıkla ve sürükle", "Click and drag").into(), vec![]),
+            row(t!("Move the zoomed picture"), t!("Click and drag").into(), vec![]),
             row(right, "Ctrl + R".into(), vec![button(L::RotateCw, right, |v, _, cx| v.rotate(true, cx))]),
             row(left, format!("Ctrl + {shift} + R"), vec![button(L::RotateCcw, left, |v, _, cx| v.rotate(false, cx))]),
             row(grid, "Ctrl + G".into(), vec![button(L::Grid3x3, grid, |v, _, cx| v.toggle_grid(cx))]),
@@ -650,7 +649,7 @@ impl ImageView {
         }
         let Some(png) = self.png_bytes() else { return };
         let dir = self.path.parent().map(Path::to_path_buf).unwrap_or_default();
-        let stem = self.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "resim".into());
+        let stem = self.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "image".into());
         crate::look::app::png_save_started(cx);
         let rx = cx.prompt_for_new_path(&dir, Some(&format!("{stem}.png")));
         cx.spawn(async move |_, cx| {
@@ -720,10 +719,10 @@ impl ImageView {
             let r = work.await;
             let _ = this.update(cx, |v, cx| {
                 v.meta_note = Some(match r {
-                    Ok(r) if r.removed.is_empty() => tx("Silinecek üst veri yoktu.", "There was no metadata to erase.").to_string(),
+                    Ok(r) if r.removed.is_empty() => t!("There was no metadata to erase.").to_string(),
                     Ok(r) => {
                         let names: Vec<&str> = r.removed.iter().map(|n| removed_name(n)).collect();
-                        format!("{} {}", tx("Silinen üst veriler:", "Metadata erased:"), names.join(", "))
+                        format!("{} {}", t!("Metadata erased:"), names.join(", "))
                     }
                     Err(e) => format!("{e:#}"),
                 });
@@ -905,7 +904,7 @@ impl Render for ImageView {
                     .justify_center()
                     .gap_2()
                     .text_color(fg)
-                    .child(t!("Bu resim açılamadı"))
+                    .child(t!("This image could not be opened"))
                     .child(div().text_xs().opacity(0.7).child(e.clone())),
             );
         }
@@ -936,7 +935,7 @@ impl Render for ImageView {
             );
         }
         root.when(matches!(self.state, State::Loading) && self.thumb.is_none(), |d| {
-            d.child(div().absolute().inset_0().flex().items_center().justify_center().text_color(fg).opacity(0.6).child(t!("Yükleniyor…")))
+            d.child(div().absolute().inset_0().flex().items_center().justify_center().text_color(fg).opacity(0.6).child(t!("Loading…")))
         })
     }
 }
@@ -944,8 +943,8 @@ impl Render for ImageView {
 /// The name of what an erase took away, in the user's language.
 fn removed_name(n: &str) -> &'static str {
     match n {
-        "Comment" => tx("Yorum", "Comment"),
-        "Thumbnail" => tx("Küçük resim", "Thumbnail"),
+        "Comment" => t!("Comment"),
+        "Thumbnail" => t!("Thumbnail"),
         "EXIF" => "EXIF",
         "GPS" => "GPS",
         "XMP" => "XMP",
@@ -994,13 +993,13 @@ impl ImageView {
                     .gap_2()
                     .pb_1()
                     .when(can_strip, |d| {
-                        d.child(chip("exif-erase", L::Eraser, tx("Üst verileri sil", "Erase metadata")).bg(orange).on_click(cx.listener(|v, _, _, cx| {
+                        d.child(chip("exif-erase", L::Eraser, t!("Erase metadata")).bg(orange).on_click(cx.listener(|v, _, _, cx| {
                             v.confirm_strip = true;
                             cx.notify();
                         })))
                     })
                     .child(
-                        chip("exif-dates", L::CalendarClock, tx("Tarihleri değiştir", "Change the dates"))
+                        chip("exif-dates", L::CalendarClock, t!("Change the dates"))
                             .border_1()
                             .border_color(hsla(0., 0., 1., 0.35))
                             .on_click(cx.listener(|v, _, window, cx| v.open_dates(window, cx))),
@@ -1011,15 +1010,12 @@ impl ImageView {
                     v_flex()
                         .gap_1()
                         .py_1()
-                        .child(tx(
-                            "Bu dosyadan EXIF, GPS, XMP ve IPTC silinsin mi? Yön ve renk profili korunur.",
-                            "Remove EXIF, GPS, XMP and IPTC from this file? The orientation and the colour profile stay.",
-                        ))
+                        .child(t!("Remove EXIF, GPS, XMP and IPTC from this file? The orientation and the colour profile stay."))
                         .child(
                             h_flex()
                                 .gap_2()
-                                .child(chip("exif-erase-yes", L::Eraser, tx("Sil", "Erase")).bg(orange).on_click(cx.listener(|v, _, _, cx| v.strip_metadata(cx))))
-                                .child(chip("exif-erase-no", L::X, tx("İptal", "Cancel")).border_1().border_color(hsla(0., 0., 1., 0.35)).on_click(cx.listener(
+                                .child(chip("exif-erase-yes", L::Eraser, t!("Erase")).bg(orange).on_click(cx.listener(|v, _, _, cx| v.strip_metadata(cx))))
+                                .child(chip("exif-erase-no", L::X, t!("Cancel")).border_1().border_color(hsla(0., 0., 1., 0.35)).on_click(cx.listener(
                                     |v, _, _, cx| {
                                         v.confirm_strip = false;
                                         cx.notify();
@@ -1029,7 +1025,7 @@ impl ImageView {
                 )
             })
             .when_some(self.meta_note.clone(), |d, note| d.child(div().py_1().text_color(rgb(0xf7cb4d)).child(note)))
-            .when(self.exif.is_empty(), |d| d.child(div().opacity(0.7).child(tx("Bu dosyada EXIF bilgisi yok.", "This file has no EXIF information."))))
+            .when(self.exif.is_empty(), |d| d.child(div().opacity(0.7).child(t!("This file has no EXIF information."))))
             .children(self.exif.iter().map(|(k, v)| h_flex().gap_2().child(div().opacity(0.7).child(k.clone())).child(v.clone())))
     }
 }

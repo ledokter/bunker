@@ -282,7 +282,7 @@ pub fn sort_order(entries: &[Entry], values: &[PropValue], spec: &SortSpec) -> V
 }
 
 /// The group of files that have no value.
-pub const UNSPECIFIED: &str = "Belirtilmemiş";
+pub const UNSPECIFIED: &str = "Not specified";
 
 /// The group (order, label) of every entry for a grouping by a property. `cells` is aligned with the
 /// entries. Dates group by calendar month (newest first; `month_name` gives a month's name, 1 to 12);

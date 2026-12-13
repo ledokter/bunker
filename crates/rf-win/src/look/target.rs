@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn classify_windows() {
-        assert_eq!(classify("CabinetWClass", "Belgeler", false, false), TargetKind::Explorer);
+        assert_eq!(classify("CabinetWClass", "Documents", false, false), TargetKind::Explorer);
         assert_eq!(classify("Progman", "", true, false), TargetKind::Desktop);
         assert_eq!(classify("WorkerW", "", true, false), TargetKind::Desktop);
         assert_eq!(classify("WorkerW", "", false, false), TargetKind::None);

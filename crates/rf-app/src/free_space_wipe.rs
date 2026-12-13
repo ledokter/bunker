@@ -19,7 +19,6 @@ use std::sync::atomic::AtomicBool;
 use gpui_kit::assets::IconName as L;
 use gpui_kit::*;
 
-use crate::i18n::tx;
 use crate::settings::Settings;
 use crate::theme::Palette;
 
@@ -90,8 +89,8 @@ fn elevated_schtasks(exe: &Path, args: &str) -> anyhow::Result<()> {
     match rf_elevate::win::run_elevated(exe, args) {
         rf_elevate::win::PromptResult::Ran(0) => Ok(()),
         rf_elevate::win::PromptResult::Ran(code) => anyhow::bail!("schtasks: {code}"),
-        rf_elevate::win::PromptResult::Declined => anyhow::bail!("{}", tx("Windows'un yönetici izni istemi reddedildi.", "Windows' administrator prompt was declined.")),
-        rf_elevate::win::PromptResult::NotStarted => anyhow::bail!("{}", tx("schtasks başlatılamadı.", "schtasks could not be started.")),
+        rf_elevate::win::PromptResult::Declined => anyhow::bail!("{}", crate::t!("Windows' administrator prompt was declined.")),
+        rf_elevate::win::PromptResult::NotStarted => anyhow::bail!("{}", crate::t!("schtasks could not be started.")),
     }
 }
 
@@ -183,10 +182,7 @@ pub fn card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
     let on = s.wipe_free_space;
     let minutes = s.wipe_idle_minutes;
     let set_letters = s.wipe_letters.clone();
-    let mut desc = tx(
-        "Yalnızca prize takılıyken, {n} dakika hareketsizlikten sonra. SSD'de Windows boş hücreleri siler (TRIM); sabit diskte boş alan rastgele veriyle örtülür. 10 GB her zaman boş kalır. Yönetici hakları bir kez istenir.",
-        "On mains power only, after {n} minutes without activity. On an SSD Windows erases the freed cells (TRIM); on a hard disk the free space is covered with random data. 10 GB always stays free. Administrator rights are asked for once.",
-    )
+    let mut desc = crate::t!("On mains power only, after {n} minutes without activity. On an SSD Windows erases the freed cells (TRIM); on a hard disk the free space is covered with random data. 10 GB always stays free. Administrator rights are asked for once.")
     .replace("{n}", &minutes.to_string());
     if let Some(m) = &wipe_state(cx).message {
         desc.push('\n');
@@ -195,7 +191,7 @@ pub fn card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
     crate::settings_view::card(
         p,
         L::Flame,
-        tx("Bilgisayar boşta kalınca boş alanı temizle", "Clean the free space while the PC is idle"),
+        crate::t!("Clean the free space while the PC is idle"),
         Some(&desc),
         crate::settings_view::switch("wipe-free-space", p, on, move |_, cx| {
             // the setting first, the task behind it (the task is what does the work); one that could not be made puts the
@@ -209,7 +205,7 @@ pub fn card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
                 let _ = cx.update(|cx| {
                     if let Err(e) = got {
                         crate::settings::update(cx, |s| s.wipe_free_space = !to);
-                        wipe_state(cx).message = Some(format!("{} {e:#}", tx("Görev değiştirilemedi:", "The task could not be changed:")));
+                        wipe_state(cx).message = Some(format!("{} {e:#}", crate::t!("The task could not be changed:")));
                     }
                     cx.refresh_windows();
                 });

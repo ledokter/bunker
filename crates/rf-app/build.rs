@@ -43,7 +43,7 @@ fn build_info() {
 }
 
 /// `locales/<code>.json` (UI translations, `{"<id>": "text"}`) embedded as
-/// `LOCALES: &[(code, json)]`, sorted by code. Files starting with "_" are not locales.
+/// `LOCALES: &[(code, json)]`, sorted by code. Files starting with "_" are not locales; tr.json is included by i18n.rs.
 fn locales() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
     println!("cargo:rerun-if-changed={}", dir.display());
@@ -55,7 +55,8 @@ fn locales() {
         .filter(|p| p.extension().is_some_and(|x| x == "json"))
         .filter_map(|p| {
             let code = p.file_stem()?.to_str()?.to_string();
-            (!code.starts_with('_')).then_some((code, p))
+            // Turkish is read on its own, for its own `Lang::Tr`
+            (!code.starts_with('_') && code != "tr").then_some((code, p))
         })
         .collect();
     found.sort();

@@ -105,7 +105,7 @@ pub fn save_now(png: &[u8]) -> Result<std::path::PathBuf, String> {
 
 /// The start of a saved snip's name, in the interface's language ("Screen snip" in English).
 fn stem() -> String {
-    crate::t!("Ekran alıntısı").to_string()
+    crate::t!("Screen snip").to_string()
 }
 
 #[cfg(test)]
@@ -232,7 +232,7 @@ mod tests {
         let dir = s.0.join("Screenshots");
         let made = process(&parts, Rect::new(10, 10, 60, 40), Some(&dir), &mut Fake::default(), &NOW);
         let path = made.outcome.saved.clone().unwrap().unwrap();
-        assert_eq!(path, dir.join("Ekran alıntısı 2026-11-13 030405.png"));
+        assert_eq!(path, dir.join("Screen snip 2026-11-13 030405.png"));
         assert_eq!(std::fs::read(&path).unwrap(), **made.png.as_ref().unwrap(), "the file is the PNG of the clipboard");
         // off: no folder is even made
         let s2 = Scratch::new("off");

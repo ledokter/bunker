@@ -40,11 +40,11 @@ pub struct NoticeView {
 /// The first line.
 fn headline_text(h: Headline) -> &'static str {
     match h {
-        Headline::Copied => t!("Panoya kopyalandı"),
-        Headline::CopiedAndSaved => t!("Panoya kopyalandı ve kaydedildi"),
-        Headline::SavedOnly => t!("Kaydedildi"),
-        Headline::NotCopied => t!("Panoya kopyalanamadı"),
-        Headline::Failed => t!("Alıntı alınamadı"),
+        Headline::Copied => t!("Copied to the clipboard"),
+        Headline::CopiedAndSaved => t!("Copied to the clipboard and saved"),
+        Headline::SavedOnly => t!("Saved"),
+        Headline::NotCopied => t!("Couldn't copy to the clipboard"),
+        Headline::Failed => t!("The snip could not be taken"),
     }
 }
 
@@ -52,9 +52,9 @@ fn headline_text(h: Headline) -> &'static str {
 fn text_headline(t: &TextRead) -> Option<&'static str> {
     match t {
         TextRead::Reading => None,
-        TextRead::Copied { .. } => Some(t!("Metin panoya kopyalandı")),
-        TextRead::Empty => Some(t!("Alıntıda metin bulunamadı")),
-        TextRead::NoLanguage | TextRead::Failed => Some(t!("Metin okunamadı")),
+        TextRead::Copied { .. } => Some(t!("Text copied to the clipboard")),
+        TextRead::Empty => Some(t!("No text found in the snip")),
+        TextRead::NoLanguage | TextRead::Failed => Some(t!("The text could not be read")),
     }
 }
 
@@ -62,17 +62,17 @@ fn text_headline(t: &TextRead) -> Option<&'static str> {
 /// the picture.
 fn subtitle(o: &Outcome, saving: bool, text: Option<&TextRead>) -> String {
     if saving {
-        return t!("Kaydediliyor…").to_string();
+        return t!("Saving…").to_string();
     }
     match text {
-        Some(TextRead::Reading) => return t!("Metin okunuyor…").to_string(),
+        Some(TextRead::Reading) => return t!("Reading the text…").to_string(),
         Some(TextRead::Copied { first_line }) => return first_line.clone(),
-        Some(TextRead::NoLanguage) => return t!("Windows'ta OCR dili yüklü değil").to_string(),
+        Some(TextRead::NoLanguage) => return t!("No OCR language is installed in Windows").to_string(),
         _ => {}
     }
     match (&o.saved, o.size) {
         (Some(Ok(path)), _) => path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-        (Some(Err(_)), _) => t!("Dosya kaydedilemedi").to_string(),
+        (Some(Err(_)), _) => t!("The file could not be saved").to_string(),
         (None, Some((w, h))) => plan::size_text(w as i32, h as i32),
         (None, None) => String::new(),
     }
@@ -268,7 +268,7 @@ impl Render for NoticeView {
                         .hover(move |s| s.bg(hover))
                         .active(move |s| s.bg(pressed))
                         .text_size(px(13.))
-                        .child(t!("Metni kopyala"))
+                        .child(t!("Copy text"))
                         .on_click(cx.listener(|this, _, _, cx| this.copy_text(cx))),
                 )
             })
@@ -286,7 +286,7 @@ impl Render for NoticeView {
                         .hover(move |s| s.bg(hover))
                         .active(move |s| s.bg(pressed))
                         .text_size(px(13.))
-                        .child(t!("Kaydet"))
+                        .child(t!("Save"))
                         .on_click(cx.listener(|this, _, _, cx| this.save(cx))),
                 )
             })
@@ -323,12 +323,12 @@ mod tests {
 
     #[test]
     fn the_second_line_is_the_size_then_the_file_name_and_says_when_a_save_failed_or_is_going_on() {
-        crate::dock_page::while_turkish(|| {
+        crate::dock_page::in_english(|| {
             assert_eq!(subtitle(&outcome(None), false, None), "1280 \u{d7} 720");
             let saved = outcome(Some(Ok(PathBuf::from("C:\\x\\Ekran alıntısı 2026-11-13 030405.png"))));
             assert_eq!(subtitle(&saved, false, None), "Ekran alıntısı 2026-11-13 030405.png");
-            assert_eq!(subtitle(&outcome(Some(Err("disk".into()))), false, None), "Dosya kaydedilemedi");
-            assert_eq!(subtitle(&outcome(None), true, None), "Kaydediliyor…");
+            assert_eq!(subtitle(&outcome(Some(Err("disk".into()))), false, None), "The file could not be saved");
+            assert_eq!(subtitle(&outcome(None), true, None), "Saving…");
             let none = Outcome { size: None, copied: Err("x".into()), saved: None, has_png: false };
             assert_eq!(subtitle(&none, false, None), "");
         });
@@ -336,29 +336,29 @@ mod tests {
 
     #[test]
     fn metni_kopyala_says_what_it_is_doing_and_what_it_found() {
-        crate::dock_page::while_turkish(|| {
+        crate::dock_page::in_english(|| {
             let o = outcome(None);
-            assert_eq!(subtitle(&o, false, Some(&TextRead::Reading)), "Metin okunuyor…");
+            assert_eq!(subtitle(&o, false, Some(&TextRead::Reading)), "Reading the text…");
             assert_eq!(subtitle(&o, false, Some(&TextRead::Copied { first_line: "Hata 0x80070005".into() })), "Hata 0x80070005");
-            assert_eq!(subtitle(&o, false, Some(&TextRead::NoLanguage)), "Windows'ta OCR dili yüklü değil");
+            assert_eq!(subtitle(&o, false, Some(&TextRead::NoLanguage)), "No OCR language is installed in Windows");
             // nothing found or a failure: the size again under the new first line
             assert_eq!(subtitle(&o, false, Some(&TextRead::Empty)), "1280 \u{d7} 720");
             assert_eq!(text_headline(&TextRead::Reading), None, "the first line stays while the text is read");
-            assert_eq!(text_headline(&TextRead::Copied { first_line: String::new() }), Some("Metin panoya kopyalandı"));
-            assert_eq!(text_headline(&TextRead::Empty), Some("Alıntıda metin bulunamadı"));
-            assert_eq!(text_headline(&TextRead::NoLanguage), Some("Metin okunamadı"));
-            assert_eq!(text_headline(&TextRead::Failed), Some("Metin okunamadı"));
+            assert_eq!(text_headline(&TextRead::Copied { first_line: String::new() }), Some("Text copied to the clipboard"));
+            assert_eq!(text_headline(&TextRead::Empty), Some("No text found in the snip"));
+            assert_eq!(text_headline(&TextRead::NoLanguage), Some("The text could not be read"));
+            assert_eq!(text_headline(&TextRead::Failed), Some("The text could not be read"));
         });
     }
 
     #[test]
     fn every_headline_has_its_words() {
-        crate::dock_page::while_turkish(|| {
-            assert_eq!(headline_text(Headline::Copied), "Panoya kopyalandı");
-            assert_eq!(headline_text(Headline::CopiedAndSaved), "Panoya kopyalandı ve kaydedildi");
-            assert_eq!(headline_text(Headline::SavedOnly), "Kaydedildi");
-            assert_eq!(headline_text(Headline::NotCopied), "Panoya kopyalanamadı");
-            assert_eq!(headline_text(Headline::Failed), "Alıntı alınamadı");
+        crate::dock_page::in_english(|| {
+            assert_eq!(headline_text(Headline::Copied), "Copied to the clipboard");
+            assert_eq!(headline_text(Headline::CopiedAndSaved), "Copied to the clipboard and saved");
+            assert_eq!(headline_text(Headline::SavedOnly), "Saved");
+            assert_eq!(headline_text(Headline::NotCopied), "Couldn't copy to the clipboard");
+            assert_eq!(headline_text(Headline::Failed), "The snip could not be taken");
         });
     }
 }

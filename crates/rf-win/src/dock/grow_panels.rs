@@ -402,7 +402,7 @@ mod tests {
     #[ignore]
     fn probe_the_grown_rectangles_on_a_2560_by_1440_monitor() {
         for dpi in [1.0, 1.25, 1.5] {
-            for (dname, f) in [("Kucuk", 0.85), ("Orta", 1.0), ("Buyuk", 1.2), ("CokBuyuk", 1.4)] {
+            for (dname, f) in [("Kucuk", 0.85), ("Fair", 1.0), ("Buyuk", 1.2), ("CokBuyuk", 1.4)] {
                 let (work, isl, _) = screen(2560, 1440, dpi, f, 207.0);
                 let margin = layout::px(GAP, dpi);
                 println!("-- {}% {dname}: right island {:?} (w {}), middle {:?}", (dpi * 100.0) as i32, isl.right, isl.right.width(), isl.middle);

@@ -111,7 +111,7 @@ pub fn overwrite_file(path: &Path, cancel: &AtomicBool, progress: &dyn Fn(u64)) 
             let mut done = 0u64;
             while done < size {
                 if cancel.load(Ordering::Relaxed) {
-                    anyhow::bail!("{}", crate::tr::tr("İptal edildi"));
+                    anyhow::bail!("{}", crate::tr::tr("Cancelled"));
                 }
                 let n = BLOCK.min((size - done) as usize);
                 random_fill(&mut buf[..n])?;
@@ -320,7 +320,7 @@ pub fn wipe_free_space_hdd(volume_root: &Path, cancel: &AtomicBool, progress: &d
     let mut n = 0u32;
     loop {
         if cancel.load(Ordering::Relaxed) {
-            anyhow::bail!("{}", crate::tr::tr("İptal edildi"));
+            anyhow::bail!("{}", crate::tr::tr("Cancelled"));
         }
         let free = free_space(volume_root)?.free_bytes;
         // before every block: a block still has to fit above the hold, or the pass has reached its end
@@ -439,7 +439,7 @@ mod tests {
         std::fs::write(tree.join("büyük.bin"), vec![b'y'; 9_000]).unwrap();
         std::fs::write(tree.join("alt").join("orta.txt"), vec![b'z'; 900]).unwrap();
         // a junction inside the tree pointing at the folder that must survive (no admin needed)
-        let j = tree.join("bağlantı");
+        let j = tree.join("connections");
         let st = std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&j).arg(&keep).output().unwrap();
         assert!(st.status.success(), "{}", String::from_utf8_lossy(&st.stderr));
         let files = shred_dir_tree(&tree);

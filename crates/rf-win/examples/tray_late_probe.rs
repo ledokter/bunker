@@ -160,7 +160,7 @@ fn panel() -> serde_json::Value {
             rows.push(json!({ "screen": name, "icons": n, "columns": g.cols, "rows": g.rows, "all_shown": g.shown == n, "panel_px": [pw, ph], "limit_px": [lim.max_w, lim.max_h] }));
         }
     }
-    let tr = ts::ovf_empty("Gizli simge yok", "Gizlemek için simgeleri buraya sürükleyin");
+    let tr = ts::ovf_empty("No hidden icons", "Drag icons here to hide them");
     let en = ts::ovf_empty("No hidden icons", "Drag icons here to hide them");
     json!({
         "grids": rows,

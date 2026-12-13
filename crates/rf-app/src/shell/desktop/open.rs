@@ -148,7 +148,7 @@ mod tests {
         // This PC is Home: the empty line, as the launcher sends it
         assert_eq!(pipe_message(&Location::Home).as_deref(), Some(""));
         assert_eq!(pipe_message(&Location::RecycleBin).as_deref(), Some("shell:RecycleBinFolder"));
-        let shell = Location::Shell { parsing: "::{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}".into(), name: "Ağ".into() };
+        let shell = Location::Shell { parsing: "::{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}".into(), name: "Network".into() };
         let m = pipe_message(&shell).unwrap();
         // what the running window reads back is the same place
         let (loc, sel) = crate::workspace::parse_launch(&m);

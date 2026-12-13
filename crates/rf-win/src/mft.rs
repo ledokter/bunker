@@ -706,7 +706,7 @@ pub(crate) mod tests {
             FLAG_IN_USE | FLAG_DIRECTORY,
             0,
             &[
-                (ATTR_FILE_NAME, file_name_attr(ROOT, "Belgeler", 1)),
+                (ATTR_FILE_NAME, file_name_attr(ROOT, "Documents", 1)),
                 (ATTR_FILE_NAME, file_name_attr(9, "Docs", 0)),
             ],
         );

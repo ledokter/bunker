@@ -48,14 +48,14 @@ pub fn ask(q: Question, view: WeakEntity<FolderView>, window: &mut Window, cx: &
             let tx = std::rc::Rc::new(std::cell::Cell::new(Some(tx)));
             let on_ok = view.clone();
             crate::prompt::show_secret(
-                format!("{} — {target}", t!("Parola")),
+                format!("{} — {target}", t!("Password")),
                 Some(msg.to_string()),
-                t!("Parola").to_string(),
+                t!("Password").to_string(),
                 vec![
-                    Button::new(t!("Tamam"), Kind::Primary, move |text, _, cx| {
+                    Button::new(t!("OK"), Kind::Primary, move |text, _, cx| {
                         let pw = text.unwrap_or_default();
                         if pw.is_empty() {
-                            return Err(t!("Parola boş olamaz").to_string());
+                            return Err(t!("The password can't be empty").to_string());
                         }
                         if let Some(tx) = tx.take() {
                             let _ = tx.send(());

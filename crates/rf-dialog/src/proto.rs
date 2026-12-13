@@ -184,7 +184,7 @@ mod tests {
     fn an_app_takes_folders_when_its_button_says_something_else_for_a_folder() {
         // the JetBrains runtime: "Select Folder" while a folder is selected, "Open" for a file
         assert_eq!(folder_label_from("Select Folder", "Open"), "Select Folder");
-        assert_eq!(folder_label_from(" Klasör Seç ", "Aç"), "Klasör Seç");
+        assert_eq!(folder_label_from(" Klasör Seç ", "Open"), "Klasör Seç");
         // only the folder gets a label
         assert_eq!(folder_label_from("Choose", ""), "Choose");
         // no difference, or no label at all: an ordinary Open dialog
@@ -233,7 +233,7 @@ mod tests {
 
     #[test]
     fn round_trip() {
-        let r = Request { mode: Mode::Save, title: "Kaydet".into(), filters: vec![Filter { name: "Metin".into(), spec: "*.txt".into() }], filter_index: 1, ..Default::default() };
+        let r = Request { mode: Mode::Save, title: "Save".into(), filters: vec![Filter { name: "Metin".into(), spec: "*.txt".into() }], filter_index: 1, ..Default::default() };
         let mut buf = Vec::new();
         write_msg(&mut buf, &r).unwrap();
         assert_eq!(read_msg::<Request>(&mut buf.as_slice()).unwrap(), r);

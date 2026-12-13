@@ -9,7 +9,6 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::tx;
 use crate::program_launch::{Arg, accepts_program, launch, launch_error, split_arguments};
 use crate::settings::{self, Settings};
 
@@ -60,10 +59,10 @@ impl QuickCommand {
         for token in split_arguments(&self.arguments)? {
             match token.to_str() {
                 Some("{folder}") => {
-                    arguments.push(Arg::Path(folder.ok_or_else(|| anyhow::anyhow!("{}", tx("Önce bir klasör açın.", "Open a folder first.")))?.as_os_str().to_owned()));
+                    arguments.push(Arg::Path(folder.ok_or_else(|| anyhow::anyhow!("{}", crate::t!("Open a folder first.")))?.as_os_str().to_owned()));
                 }
                 Some("{selection}" | "%sel%") => {
-                    anyhow::ensure!(!selected.is_empty(), "{}", tx("Önce dosyaları seçin.", "Select files first."));
+                    anyhow::ensure!(!selected.is_empty(), "{}", crate::t!("Select files first."));
                     arguments.extend(selected.iter().map(|p| Arg::Path(p.as_os_str().to_owned())));
                 }
                 _ => arguments.push(Arg::Text(token)),
@@ -128,7 +127,7 @@ pub(crate) fn run(command: QuickCommand, folder: Option<PathBuf>, selection: Vec
             } else {
                 let line = rf_core::addrcmd::CommandLine { program, args: String::new() };
                 rf_win::runfind::find(&[line], Path::new(""))
-                    .ok_or_else(|| anyhow::anyhow!("{}", tx("Program bulunamadı.", "Program not found.")))?.exe
+                    .ok_or_else(|| anyhow::anyhow!("{}", crate::t!("Program not found.")))?.exe
             };
             launch(exe, arguments, folder)
         };
@@ -152,13 +151,13 @@ pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window,
     let initial = current.clone().unwrap_or(QuickCommand {
         label: String::new(), program: String::new(), arguments, icon: None, tooltip: String::new(), in_menu: false,
     });
-    let label = cx.new(|cx| InputState::new(window, cx).default_value(initial.label).placeholder(tx("Düğme adı", "Button label")));
+    let label = cx.new(|cx| InputState::new(window, cx).default_value(initial.label).placeholder(crate::t!("Button label")));
     let tooltip = cx.new(|cx| InputState::new(window, cx).default_value(initial.tooltip)
-        .placeholder(tx("Düğme veya program adı", "Button or program name")));
+        .placeholder(crate::t!("Button or program name")));
     let program = cx.new(|cx| InputState::new(window, cx).default_value(initial.program).placeholder(r"C:\Tools\tool.exe"));
     let args = cx.new(|cx| InputState::new(window, cx).default_value(initial.arguments).placeholder("--input {selection}"));
     let icon = cx.new(|cx| InputState::new(window, cx).default_value(initial.icon.unwrap_or_default())
-        .placeholder(tx("Program simgesini kullan", "Use the program's icon")));
+        .placeholder(crate::t!("Use the program's icon")));
     let error: Entity<Option<String>> = cx.new(|_| None);
     let in_menu = cx.new(|_| initial.in_menu);
     let initial_focus = std::cell::Cell::new(true);
@@ -173,11 +172,11 @@ pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window,
         let palette = crate::theme::Palette::for_window(window);
         let browse = {
             let icon = icon.clone();
-            crate::settings_view::button("browse-command-icon", &palette, tx("Gözat…", "Browse…"), move |window, cx| pick_icon(icon.clone(), window, cx))
+            crate::settings_view::button("browse-command-icon", &palette, crate::t!("Browse…"), move |window, cx| pick_icon(icon.clone(), window, cx))
         };
         let title = match list {
-            CommandList::Toolbar => tx("Araç çubuğu komutu", "Toolbar command"),
-            CommandList::Share => tx("Paylaşım uygulaması", "Share app"),
+            CommandList::Toolbar => crate::t!("Toolbar command"),
+            CommandList::Share => crate::t!("Share app"),
         };
         dialog
             .title(title)
@@ -187,20 +186,17 @@ pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window,
             .child(v_flex().gap_2()
                 .child(h_flex().gap_2()
                     .child(v_flex().gap_2().flex_1().min_w_0()
-                        .child(tx("Düğme adı (isteğe bağlı)", "Button label (optional)"))
+                        .child(crate::t!("Button label (optional)"))
                         .child(crate::text_menu::input(&label)))
                     .child(v_flex().gap_2().flex_1().min_w_0()
-                        .child(tx("Araç ipucu (isteğe bağlı)", "Tooltip (optional)"))
+                        .child(crate::t!("Tooltip (optional)"))
                         .child(crate::text_menu::input(&tooltip))))
-                .child(tx("Program yolu veya PATH üzerindeki adı", "Program path or name on PATH"))
+                .child(crate::t!("Program path or name on PATH"))
                 .child(crate::text_menu::input(&program))
-                .child(tx("Bağımsız değişkenler (isteğe bağlı)", "Arguments (optional)"))
+                .child(crate::t!("Arguments (optional)"))
                 .child(crate::text_menu::input(&args))
-                .child(div().text_sm().child(tx(
-                    "{folder} açık klasörü, {selection} seçilen her yolu ayrı bir bağımsız değişken olarak ekler.",
-                    "{folder} passes the current folder. {selection} passes each selected path as a separate argument.",
-                )))
-                .child(tx("Simge (isteğe bağlı)", "Icon (optional)"))
+                .child(div().text_sm().child(crate::t!("{folder} passes the current folder. {selection} passes each selected path as a separate argument.")))
+                .child(crate::t!("Icon (optional)"))
                 .child(h_flex().items_center().gap_2().child(div().flex_1().min_w_0().child(crate::text_menu::input(&icon))).child(browse))
                 .when(list == CommandList::Toolbar, |d| d.child(h_flex()
                     .w_full()
@@ -208,7 +204,7 @@ pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window,
                     .items_center()
                     .justify_between()
                     .gap_3()
-                    .child(div().text_sm().text_color(palette.text).child(tx("Açılır menüde göster", "Show in menu")))
+                    .child(div().text_sm().text_color(palette.text).child(crate::t!("Show in menu")))
                     .child(crate::settings_view::switch("command-in-menu", &palette, *in_menu.read(cx), move |_, cx| {
                         menu_flag.update(cx, |value, cx| {
                             *value = !*value;
@@ -222,9 +218,9 @@ pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window,
                 let program = program_in.read(cx).value().trim().trim_matches('"').to_owned();
                 let icon = icon_in.read(cx).value().trim().trim_matches('"').to_owned();
                 let message = if !valid_program(&program) {
-                    Some(tx("Programın adını veya tam yolunu girin.", "Enter a program name or absolute path."))
+                    Some(crate::t!("Enter a program name or absolute path."))
                 } else if !icon.is_empty() && !Path::new(&expand_path(&icon)).is_absolute() {
-                    Some(tx("Simge dosyasının tam yolunu girin.", "Enter the full path to an icon file."))
+                    Some(crate::t!("Enter the full path to an icon file."))
                 } else {
                     None
                 };
@@ -257,8 +253,8 @@ pub(crate) fn edit(list: CommandList, index: Option<usize>, window: &mut Window,
 fn pick_icon(input: Entity<InputState>, window: &Window, cx: &mut App) {
     let window = window.window_handle();
     let (send, receive) = futures::channel::oneshot::channel();
-    let title = tx("Simge seçin", "Choose an icon");
-    let files = tx("Simge dosyaları", "Icon files");
+    let title = crate::t!("Choose an icon");
+    let files = crate::t!("Icon files");
     rf_win::sta::run(move |owner| {
         let _ = send.send(rf_win::dialogs::pick(owner, title, rf_win::dialogs::Pick::File { filters: &[(files, "*.ico;*.png;*.exe;*.lnk")] }));
     });
@@ -274,8 +270,8 @@ fn pick_icon(input: Entity<InputState>, window: &Window, cx: &mut App) {
 pub(crate) fn controls(list: CommandList, index: usize, command: QuickCommand, p: &crate::theme::Palette) -> impl IntoElement {
     use crate::settings_view::button;
     h_flex().gap_2()
-        .child(button((list.ids().0, index), p, tx("Düzenle", "Edit"), move |window, cx| edit(list, Some(index), window, cx)))
-        .child(button((list.ids().1, index), p, tx("Kaldır", "Remove"), move |_, cx| {
+        .child(button((list.ids().0, index), p, crate::t!("Edit"), move |window, cx| edit(list, Some(index), window, cx)))
+        .child(button((list.ids().1, index), p, crate::t!("Remove"), move |_, cx| {
             settings::update(cx, |s| {
                 let v = list.of_mut(s);
                 if v.get(index) == Some(&command) {

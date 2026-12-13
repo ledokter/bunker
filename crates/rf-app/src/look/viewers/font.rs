@@ -69,7 +69,7 @@ impl Viewer for FontViewer {
                         self.info = Some(info);
                     }
                 }
-                None => self.error = Some(crate::t!("Yazı tipi okunamadı").to_string()),
+                None => self.error = Some(crate::t!("Couldn't read the font").to_string()),
             },
             Err(e) => self.error = Some(e.to_string()),
         }
@@ -86,7 +86,7 @@ impl Viewer for FontViewer {
                 v_flex()
                     .gap_1()
                     .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).child(info.family.clone()))
-                    .child(div().text_sm().text_color(p.text_secondary).child(format!("{} · {} {}", info.style, info.glyphs, crate::t!("glif")))),
+                    .child(div().text_sm().text_color(p.text_secondary).child(format!("{} · {} {}", info.style, info.glyphs, crate::t!("glyphs")))),
             )
             .child(
                 div()

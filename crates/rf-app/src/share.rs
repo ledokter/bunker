@@ -11,7 +11,6 @@ use gpui_kit::assets::IconName as L;
 use gpui_kit::*;
 
 use crate::fluent_menu::{Item, Menu, MenuIcon};
-use crate::i18n::tx;
 use crate::t;
 
 /// Opens the Share menu for `paths` at the pointer, in `window`.
@@ -30,11 +29,11 @@ fn items(paths: &[PathBuf], cx: &App) -> Vec<Item> {
     let mut v = Vec::new();
     {
         let paths = paths.to_vec();
-        v.push(Item::action(tx("E-posta ile gönder", "Send by e-mail"), MenuIcon::Lucide(L::Mail), move |window, cx| mail(paths.clone(), window, cx)));
+        v.push(Item::action(t!("Send by e-mail"), MenuIcon::Lucide(L::Mail), move |window, cx| mail(paths.clone(), window, cx)));
     }
     {
         let paths = paths.to_vec();
-        v.push(Item::action(tx("Dosyaları kopyala", "Copy the files"), MenuIcon::Lucide(L::Copy), move |_, _| {
+        v.push(Item::action(t!("Copy the files"), MenuIcon::Lucide(L::Copy), move |_, _| {
             let paths = paths.clone();
             rf_win::sta::run(move |owner| {
                 if let Err(e) = rf_win::clipboard::set_files(owner, &paths, rf_win::fileops::Transfer::Copy) {
@@ -45,7 +44,7 @@ fn items(paths: &[PathBuf], cx: &App) -> Vec<Item> {
     }
     {
         let text = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>().join("\r\n");
-        let label = if paths.len() > 1 { tx("Yolları kopyala", "Copy the paths") } else { tx("Yolu kopyala", "Copy the path") };
+        let label = if paths.len() > 1 { t!("Copy the paths") } else { t!("Copy the path") };
         v.push(Item::action(label, MenuIcon::Lucide(L::Link), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))));
     }
     let own = cx.global::<crate::settings::Settings>().share_targets.clone();
@@ -61,7 +60,7 @@ fn items(paths: &[PathBuf], cx: &App) -> Vec<Item> {
         }
     }
     v.push(Item::Separator);
-    v.push(Item::action(tx("Paylaş menüsünü düzenle…", "Edit the Share menu…"), MenuIcon::Lucide(L::Settings), |_, cx| {
+    v.push(Item::action(t!("Edit the Share menu…"), MenuIcon::Lucide(L::Settings), |_, cx| {
         open_share_settings(cx)
     }));
     v
@@ -90,7 +89,7 @@ fn open_share_settings(cx: &mut App) {
 fn mail(paths: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
     let subject = match paths.as_slice() {
         [one] => one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-        many => format!("{} {}", many.len(), t!("öğe")),
+        many => format!("{} {}", many.len(), t!("items")),
     };
     let window = window.window_handle();
     let (send, result) = futures::channel::oneshot::channel();
@@ -100,10 +99,7 @@ fn mail(paths: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
     cx.spawn(async move |cx| {
         if let Ok(Err(e)) = result.await {
             log::warn!("share: mail: {e:#}");
-            let e = anyhow::anyhow!("{}", tx(
-                "E-posta programı açılamadı. Windows ayarlarında varsayılan bir e-posta uygulaması seçin.",
-                "The mail program could not be opened. Choose a default mail app in Windows' settings.",
-            ));
+            let e = anyhow::anyhow!("{}", t!("The mail program could not be opened. Choose a default mail app in Windows' settings."));
             let _ = window.update(cx, |_, window, cx| crate::program_launch::launch_error(e, window, cx));
         }
     })

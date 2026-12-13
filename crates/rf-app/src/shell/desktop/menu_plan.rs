@@ -489,8 +489,8 @@ mod tests {
         use BgCmd::*;
         let full = bg(|c| {
             c.clipboard_files = true;
-            c.undo = Some("Silme".into());
-            c.redo = Some("Yeniden adlandırma".into());
+            c.undo = Some("Delete".into());
+            c.redo = Some("Rename".into());
         });
         assert_eq!(
             full,
@@ -501,8 +501,8 @@ mod tests {
                 Row::Sep,
                 Row::Cmd(Paste, true),
                 Row::Cmd(PasteShortcut, true),
-                Row::Cmd(Undo("Silme".into()), true),
-                Row::Cmd(Redo("Yeniden adlandırma".into()), true),
+                Row::Cmd(Undo("Delete".into()), true),
+                Row::Cmd(Redo("Rename".into()), true),
                 Row::Sep,
                 Row::Cmd(New, true),
                 Row::Sep,
@@ -515,8 +515,8 @@ mod tests {
             ]
         );
         // each appears alone when only its own condition holds
-        let only_undo = bg(|c| c.undo = Some("Silme".into()));
-        assert_eq!(bg_cmds(&only_undo)[3], (Undo("Silme".into()), true));
+        let only_undo = bg(|c| c.undo = Some("Delete".into()));
+        assert_eq!(bg_cmds(&only_undo)[3], (Undo("Delete".into()), true));
         assert!(!bg_cmds(&only_undo).iter().any(|(c, _)| matches!(c, Paste | PasteShortcut | Redo(_))));
         let only_paste = bg_cmds(&bg(|c| c.clipboard_files = true));
         assert!(only_paste.contains(&(Paste, true)) && only_paste.contains(&(PasteShortcut, true)));
@@ -525,8 +525,8 @@ mod tests {
         let ro = bg_cmds(&bg(|c| {
             c.read_only = true;
             c.clipboard_files = true;
-            c.undo = Some("Silme".into());
-            c.redo = Some("Silme".into());
+            c.undo = Some("Delete".into());
+            c.redo = Some("Delete".into());
         }));
         assert!(!ro.iter().any(|(c, _)| matches!(c, Paste | PasteShortcut | Undo(_) | Redo(_))), "{ro:?}");
         assert!(ro.contains(&(New, false)), "New is there and dimmed");

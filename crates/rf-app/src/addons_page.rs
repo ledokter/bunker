@@ -15,7 +15,6 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::addons::{self, AddonInfo, Manifest};
-use crate::i18n::tx;
 use crate::jdownloader::{self, Build, UpdateEntry};
 use crate::settings_view::{button, card, section};
 use crate::t;
@@ -67,7 +66,7 @@ fn load(cx: &mut App) {
 /// What the add-on is for, in the user's language (the list's own words are English).
 fn description(id: &str) -> Option<&'static str> {
     match id {
-        "hypertask" => Some(t!("Görev yöneticisi: çalışan işlemler, hizmetler ve işlemci, bellek, disk, ağ ve ekran kartı kullanımı")),
+        "hypertask" => Some(t!("Task manager: running processes, services, and CPU, memory, disk, network and graphics card use")),
         _ => None,
     }
 }
@@ -129,7 +128,7 @@ fn update_now(info: AddonInfo, cx: &mut App) {
     if state(cx).busy.contains_key(&info.id) {
         return;
     }
-    let title = format!("{} {} {}", t!("Eklenti güncelleniyor:"), info.name, info.version);
+    let title = format!("{} {} {}", t!("Updating add-on:"), info.name, info.version);
     let id = info.id.clone();
     let on_done: crate::status_center::OnDone = Box::new(move |ok, cx: &mut App| {
         if ok {
@@ -227,7 +226,7 @@ fn remove(id: String, cx: &mut App) {
                     st.errors.remove(&id);
                 }
                 Err(e) => {
-                    st.errors.insert(id, format!("{}: {e}", t!("Kaldırılamadı (program açık olabilir)")));
+                    st.errors.insert(id, format!("{}: {e}", t!("Could not be removed (the program may be running)")));
                 }
             }
             cx.refresh_windows();
@@ -344,23 +343,20 @@ fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     let mut desc = if !st.looked {
         None
     } else if st.dir.is_none() {
-        Some(tx(
-            "İndirme yöneticisi. Son resmî sürümü kurar (winget indirir, parmak izi denetlenir).",
-            "Download manager. Installs the latest official version (downloaded by winget, its fingerprint verified).",
-        ).to_string())
+        Some(t!("Download manager. Installs the latest official version (downloaded by winget, its fingerprint verified).").to_string())
     } else {
         let mut d = match &st.build {
             Some(b) => {
                 let rev = jdownloader::core_revision(b).map(|r| r.to_string()).unwrap_or_else(|| "?".to_string());
-                let mut d = format!("{} {rev}", tx("Derleme", "Revision"));
+                let mut d = format!("{} {rev}", t!("Revision"));
                 if !b.date.is_empty() {
-                    d.push_str(&format!(", {} {}", tx("derlenme tarihi", "built on"), b.date));
+                    d.push_str(&format!(", {} {}", t!("built on"), b.date));
                 }
                 d
             }
-            None => tx("Kurulu", "Installed").to_string(),
+            None => t!("Installed").to_string(),
         };
-        d.push_str(&format!(" · {}", if st.running { tx("çalışıyor", "running") } else { tx("kapalı", "not running") }));
+        d.push_str(&format!(" · {}", if st.running { t!("running") } else { t!("not running") }));
         Some(d)
     };
     if let Some(d) = &mut desc
@@ -374,13 +370,13 @@ fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     } else if let Some(busy) = st.busy {
         div().text_sm().text_color(p.text_secondary).child(busy).into_any_element()
     } else if st.dir.is_none() {
-        button("jd-install", p, tx("Kur", "Install"), |_, cx| {
-            jd_run(tx("Kuruluyor…", "Installing…"), jdownloader::install_blocking, |got, cx| {
+        button("jd-install", p, t!("Install"), |_, cx| {
+            jd_run(t!("Installing…"), jdownloader::install_blocking, |got, cx| {
                 match got {
                     Ok(()) => {
                         let st = jd_state(cx);
                         st.update_available = None;
-                        st.message = Some(tx("JDownloader kuruldu.", "JDownloader is installed.").to_string());
+                        st.message = Some(t!("JDownloader is installed.").to_string());
                     }
                     Err(e) => jd_state(cx).message = Some(e),
                 }
@@ -390,7 +386,7 @@ fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     } else {
         let dir = st.dir.clone().unwrap();
         let mut row = h_flex().gap_2();
-        row = row.child(button("jd-open", p, tx("Aç", "Open"), move |_, cx| {
+        row = row.child(button("jd-open", p, t!("Open"), move |_, cx| {
             let dir = dir.clone();
             cx.spawn(async move |cx| {
                 let _ = cx.background_spawn(async move { jdownloader::start(&dir) }).await;
@@ -398,11 +394,11 @@ fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             })
             .detach();
         }));
-        row = row.child(button("jd-check", p, tx("Güncellemeleri denetle", "Check for updates"), |_, cx| {
-            jd_run(tx("Güncellemeler denetleniyor…", "Checking for updates…"), jdownloader::check_blocking, |got, cx| {
+        row = row.child(button("jd-check", p, t!("Check for updates"), |_, cx| {
+            jd_run(t!("Checking for updates…"), jdownloader::check_blocking, |got, cx| {
                 let (msg, found) = match got {
-                    Ok(true) => (tx("Bir güncelleme var", "An update is available").to_string(), Some(true)),
-                    Ok(false) => (tx("JDownloader güncel", "JDownloader is up to date").to_string(), Some(false)),
+                    Ok(true) => (t!("An update is available").to_string(), Some(true)),
+                    Ok(false) => (t!("JDownloader is up to date").to_string(), Some(false)),
                     Err(e) => (e, None),
                 };
                 let st = jd_state(cx);
@@ -413,17 +409,17 @@ fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             }, cx);
         }));
         if st.update_available == Some(true) {
-            row = row.child(button("jd-update", p, tx("Güncelle", "Update"), |_, cx| {
-                jd_run(tx("Güncelleniyor…", "Updating…"), jdownloader::update_blocking, |got, cx| {
+            row = row.child(button("jd-update", p, t!("Update"), |_, cx| {
+                jd_run(t!("Updating…"), jdownloader::update_blocking, |got, cx| {
                     let st = jd_state(cx);
                     match got {
                         Ok(e) => {
                             st.update_available = Some(false);
                             let what = jd_changes(&e.changes);
                             st.message = Some(if what.is_empty() {
-                                tx("JDownloader güncellendi.", "JDownloader updated.").to_string()
+                                t!("JDownloader updated.").to_string()
                             } else {
-                                format!("{} {what}", tx("Güncellendi:", "Updated:"))
+                                format!("{} {what}", t!("Updated:"))
                             });
                         }
                         Err(e) => st.message = Some(e),
@@ -435,7 +431,7 @@ fn jdownloader_cards(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     };
     out.push(card(p, L::Download, "JDownloader", desc.as_deref(), control));
     if !st.history.is_empty() {
-        out.push(section(p, tx("JDownloader güncellemeleri", "JDownloader updates")));
+        out.push(section(p, t!("JDownloader updates")));
         for e in st.history.iter().take(10) {
             out.push(
                 div()
@@ -459,7 +455,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         div()
             .text_sm()
             .text_color(p.text_secondary)
-            .child(t!("Eklentiler rustyfiles'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, rustyfiles'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır."))
+            .child(t!("Add-ons join rustyfiles as programs of their own: they are downloaded only when you install them, checked against the fingerprint (SHA-256) in rustyfiles' list, and can be removed at any time."))
             .into_any_element(),
     ];
     // (JDownloader is drawn before the add-on list is read: it is installed on its own, and a list that cannot be loaded must not
@@ -468,12 +464,12 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     let st = state(cx);
     let manifest = match &st.manifest {
         None => {
-            out.push(div().pt_3().text_sm().text_color(p.text_secondary).child(t!("Eklenti listesi okunuyor…")).into_any_element());
+            out.push(div().pt_3().text_sm().text_color(p.text_secondary).child(t!("Reading the list of add-ons…")).into_any_element());
             return out;
         }
         Some(Err(e)) => {
             let e = e.clone();
-            out.push(card(p, L::CircleAlert, t!("Eklenti listesi okunamadı"), Some(&e), button("addons-retry", p, t!("Yeniden dene"), |_, cx| {
+            out.push(card(p, L::CircleAlert, t!("The list of add-ons could not be read"), Some(&e), button("addons-retry", p, t!("Try again"), |_, cx| {
                 state(cx).manifest = None;
                 load(cx);
             })));
@@ -485,13 +481,13 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     out.push(card(
         p,
         L::RefreshCw,
-        t!("Eklentileri kendiliğinden güncelle"),
-        Some(t!("Yeni sürüm çıkınca kendiliğinden kurulur. Kapalıyken yeni sürüm durum çubuğunda haber verilir.")),
+        t!("Update add-ons automatically"),
+        Some(t!("A new version is installed by itself. When off, the status bar tells you a new version is there.")),
         crate::settings_view::switch("addons-auto-update", p, auto, move |_, cx| crate::settings::update(cx, |s| s.addons_auto_update = !auto)),
     ));
-    out.push(section(p, t!("Kullanılabilir")));
+    out.push(section(p, t!("Available")));
     if manifest.addons.is_empty() {
-        out.push(div().text_sm().text_color(p.text_secondary).child(t!("Şu an kurulabilecek bir eklenti yok.")).into_any_element());
+        out.push(div().text_sm().text_color(p.text_secondary).child(t!("There are no add-ons to install right now.")).into_any_element());
     }
     for info in manifest.addons {
         let id = info.id.clone();
@@ -501,13 +497,13 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         let available = info.file().is_some();
         let mut facts = Vec::new();
         match &have {
-            Some(h) => facts.push(format!("{} {}", t!("Kurulu:"), h.version)),
-            None => facts.push(format!("{} {}", t!("Sürüm:"), info.version)),
+            Some(h) => facts.push(format!("{} {}", t!("Installed:"), h.version)),
+            None => facts.push(format!("{} {}", t!("Version:"), info.version)),
         }
         if let Some(h) = &have
             && addons::newer(&info.version, &h.version)
         {
-            facts.push(format!("{} {}", t!("Yeni sürüm:"), info.version));
+            facts.push(format!("{} {}", t!("New version:"), info.version));
         }
         facts.push(info.license.clone());
         if let Some(f) = info.file().filter(|f| f.size > 0) {
@@ -524,16 +520,16 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         }
         if !available {
             desc.push('\n');
-            desc.push_str(t!("Bu işlemci için henüz bir sürümü yok."));
+            desc.push_str(t!("There is no build for this processor yet."));
         }
         let control: AnyElement = match (busy, &have) {
             (Some((done, total, cancel)), _) => {
-                let text = if total > 0 { format!("{} {}%", t!("İndiriliyor"), (done * 100 / total.max(1)).min(100)) } else { format!("{} {:.1} MB", t!("İndiriliyor"), done as f64 / 1e6) };
+                let text = if total > 0 { format!("{} {}%", t!("Downloading"), (done * 100 / total.max(1)).min(100)) } else { format!("{} {:.1} MB", t!("Downloading"), done as f64 / 1e6) };
                 h_flex()
                     .gap_2()
                     .items_center()
                     .child(div().text_sm().text_color(p.text_secondary).child(text))
-                    .child(button(SharedString::from(format!("addon-cancel-{id}")), p, t!("İptal"), move |_, _| cancel.store(true, Ordering::Relaxed)))
+                    .child(button(SharedString::from(format!("addon-cancel-{id}")), p, t!("Cancel"), move |_, _| cancel.store(true, Ordering::Relaxed)))
                     .into_any_element()
             }
             (None, Some(h)) => {
@@ -542,7 +538,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                 // to start it").
                 if let Some(exe) = addons::program(&id)
                 {
-                    row = row.child(button(SharedString::from(format!("addon-open-{id}")), p, t!("Aç"), move |_, cx| {
+                    row = row.child(button(SharedString::from(format!("addon-open-{id}")), p, t!("Open"), move |_, cx| {
                         // (the add-on takes rustyfiles' theme and language for its first frame: HyperTask's README)
                         let s = cx.global::<crate::settings::Settings>();
                         let theme = match s.theme {
@@ -562,14 +558,14 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                 }
                 if available && addons::newer(&info.version, &h.version) {
                     let i = info.clone();
-                    row = row.child(button(SharedString::from(format!("addon-update-{id}")), p, t!("Güncelle"), move |_, cx| install(i.clone(), cx)));
+                    row = row.child(button(SharedString::from(format!("addon-update-{id}")), p, t!("Update"), move |_, cx| install(i.clone(), cx)));
                 }
                 let rid = id.clone();
-                row.child(button(SharedString::from(format!("addon-remove-{id}")), p, t!("Kaldır"), move |_, cx| remove(rid.clone(), cx))).into_any_element()
+                row.child(button(SharedString::from(format!("addon-remove-{id}")), p, t!("Remove"), move |_, cx| remove(rid.clone(), cx))).into_any_element()
             }
             (None, None) if available => {
                 let i = info.clone();
-                button(SharedString::from(format!("addon-install-{id}")), p, t!("Kur"), move |_, cx| install(i.clone(), cx))
+                button(SharedString::from(format!("addon-install-{id}")), p, t!("Install"), move |_, cx| install(i.clone(), cx))
             }
             (None, None) => div().into_any_element(),
         };
@@ -585,7 +581,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                     .text_color(p.accent)
                     .cursor_pointer()
                     .hover(|s| s.underline())
-                    .child(format!("{} {}", t!("Kaynak kodu:"), source))
+                    .child(format!("{} {}", t!("Source code:"), source))
                     .on_click(move |_, _, _| open_url(source.clone()))
                     .into_any_element(),
             );

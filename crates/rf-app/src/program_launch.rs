@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 
 use gpui_kit::{App, Window};
 
-use crate::i18n::tx;
 
 pub(crate) fn split_arguments(text: &str) -> anyhow::Result<Vec<OsString>> {
     use std::os::windows::ffi::{OsStrExt, OsStringExt};
@@ -90,7 +89,7 @@ pub(crate) fn launch(program: PathBuf, arguments: Vec<Arg>, folder: Option<PathB
         (program, Vec::new(), None)
     };
     anyhow::ensure!(exe.is_absolute() && accepts_program(&exe) && rf_win::runfind::is_program_file(&exe),
-        "{}", tx("Program bulunamadı.", "Program not found."));
+        "{}", crate::t!("Program not found."));
     // Command can quote paths for an executable or a batch file. Explicit shell command
     // evaluation has its own syntax and must not interpret characters from filenames: cmd gets
     // the paths in double quotes, and a path with a character that would reach cmd's parsing
@@ -99,7 +98,7 @@ pub(crate) fn launch(program: PathBuf, arguments: Vec<Arg>, folder: Option<PathB
     if uses_paths && to_cmd {
         anyhow::ensure!(
             !arguments.iter().any(|a| matches!(a, Arg::Path(p) if p.to_string_lossy().contains(['&', '|', '<', '>', '^', '%', '!', '"', '\r', '\n']))),
-            "{}", tx("Bu bağımsız değişkenleri doğrudan bir .bat veya .cmd dosyasına verin.", "Pass these arguments directly to a .bat or .cmd file."));
+            "{}", crate::t!("Pass these arguments directly to a .bat or .cmd file."));
     }
     if uses_paths && exe.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("powershell") || s.eq_ignore_ascii_case("pwsh")) {
         let all: Vec<String> = existing
@@ -110,7 +109,7 @@ pub(crate) fn launch(program: PathBuf, arguments: Vec<Arg>, folder: Option<PathB
             }))
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
-        anyhow::ensure!(powershell_runs_a_file(&all), "{}", tx("Dosya yollarını geçirmek için PowerShell -File kullanın.", "Use PowerShell -File to pass file paths."));
+        anyhow::ensure!(powershell_runs_a_file(&all), "{}", crate::t!("Use PowerShell -File to pass file paths."));
     }
     let mut command = std::process::Command::new(&exe);
     command.args(existing);
@@ -171,7 +170,7 @@ pub(crate) fn powershell_runs_a_file(args: &[String]) -> bool {
 }
 
 pub(crate) fn launch_error(error: anyhow::Error, window: &mut Window, cx: &mut App) {
-    crate::prompt::notice(tx("Program başlatılamadı", "Could not start the program"), error.to_string(), window, cx);
+    crate::prompt::notice(crate::t!("Could not start the program"), error.to_string(), window, cx);
 }
 
 #[cfg(test)]

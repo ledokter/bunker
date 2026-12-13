@@ -107,7 +107,7 @@ fn shell_links_built_by_hand_load_from_memory_with_everything_the_item_needs() {
         args: Some("--new-window".into()),
         working_dir: Some(r"C:\Work".into()),
         icon: Some((r"%SystemRoot%\System32\shell32.dll".into(), 5)),
-        title: Some("Yeni pencere".into()),
+        title: Some("New window".into()),
         aumid: Some("Vendor.App".into()),
         separator: false,
     };
@@ -120,7 +120,7 @@ fn shell_links_built_by_hand_load_from_memory_with_everything_the_item_needs() {
     assert_eq!(f.target.as_deref(), Some(Path::new(r"C:\Windows\System32\notepad.exe")));
     assert_eq!(f.arguments, "--new-window");
     assert_eq!(f.working_dir.as_deref(), Some(Path::new(r"C:\Work")));
-    assert_eq!(f.title.as_deref(), Some("Yeni pencere"));
+    assert_eq!(f.title.as_deref(), Some("New window"));
     assert_eq!(f.aumid.as_deref(), Some("Vendor.App"));
     let (icon, index) = f.icon.expect("an icon location");
     assert_eq!(index, 5);
@@ -151,8 +151,8 @@ fn an_app_with_an_aumid_reads_its_pins_tasks_and_categories_from_its_two_files()
         id,
         custom_file(&[
             (CategoryKind::Recent, vec![]),
-            (CategoryKind::Named("Sık kullanılanlar".into()), vec![task("Birinci", "--one"), L { separator: true, ..Default::default() }, task("İkinci", "--two"), task("Birinci again", "--one")]),
-            (CategoryKind::Tasks, vec![L { separator: true, ..Default::default() }, task("Yeni pencere", "--new-window"), task("Gizli", "--incognito")]),
+            (CategoryKind::Named("Frequent".into()), vec![task("Birinci", "--one"), L { separator: true, ..Default::default() }, task("İkinci", "--two"), task("Birinci again", "--one")]),
+            (CategoryKind::Tasks, vec![L { separator: true, ..Default::default() }, task("New window", "--new-window"), task("Hidden", "--incognito")]),
         ]),
     );
     be.docs_recent = Some(vec![facts_of(r"C:\docs\pin1.txt")]);
@@ -170,12 +170,12 @@ fn an_app_with_an_aumid_reads_its_pins_tasks_and_categories_from_its_two_files()
     assert_eq!(list.pinned[0].target, JumpTarget::File(r"C:\docs\pin1.txt".into()));
 
     // tasks: the leading separator is dropped, the order kept
-    assert_eq!(list.tasks.iter().map(|t| t.title.as_str()).collect::<Vec<_>>(), vec!["Yeni pencere", "Gizli"]);
+    assert_eq!(list.tasks.iter().map(|t| t.title.as_str()).collect::<Vec<_>>(), vec!["New window", "Hidden"]);
     assert_eq!(list.tasks[0].target, JumpTarget::Link { program: r"C:\Apps\app.exe".into(), arguments: "--new-window".into(), working_dir: None, aumid: None });
 
     // the app's own category: the separator kept between two items, the repeat of the first dropped
     assert_eq!(list.custom.len(), 1);
-    assert_eq!(list.custom[0].name, "Sık kullanılanlar");
+    assert_eq!(list.custom[0].name, "Frequent");
     let kinds: Vec<&str> = list.custom[0].items.iter().map(|i| if i.target == JumpTarget::Separator { "-" } else { i.title.as_str() }).collect();
     assert_eq!(kinds, vec!["Birinci", "-", "İkinci"]);
 
@@ -330,7 +330,7 @@ fn a_packaged_task_with_arguments_hands_them_to_the_activation_call() {
 
 #[test]
 fn a_custom_list_that_names_neither_category_shows_no_automatic_items_and_no_custom_list_shows_recent() {
-    let task = L { target: Some(r"C:\Apps\app.exe".into()), title: Some("Yeni".into()), ..Default::default() };
+    let task = L { target: Some(r"C:\Apps\app.exe".into()), title: Some("New".into()), ..Default::default() };
     let recent_doc = e(1, None, 900, r"C:\docs\r.txt");
     let mut be = Fake::new(&[r"C:\Apps\app.exe", r"C:\docs\r.txt"]);
     be.docs_recent = Some(vec![facts_of(r"C:\docs\r.txt")]);

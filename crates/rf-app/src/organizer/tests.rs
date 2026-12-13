@@ -15,7 +15,7 @@ fn the_texts_of_the_lower_crates_have_english_pairs() {
         (include_str!("../../../rf-core/src/organize/summary.rs"), "T!(\""),
         (include_str!("../../../rf-win/src/organize.rs"), "tx(\""),
     ];
-    let have: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(tr, _)| *tr).collect();
+    let have: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().copied().collect();
     let mut checked = 0;
     for (src, marker) in sources {
         let code = src.split("#[cfg(test)]").next().unwrap();

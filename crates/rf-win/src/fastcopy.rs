@@ -1198,9 +1198,9 @@ pub fn resume(journal: &Path, tracker: Arc<Tracker>) -> anyhow::Result<bool> {
 }
 
 /// Error text for copies that didn't verify (translated by the app).
-pub const NOT_VERIFIED: &str = "Doğrulanamayan dosyalar";
+pub const NOT_VERIFIED: &str = "Files that failed verification";
 /// Shown while copies are read back.
-pub const VERIFYING: &str = "Doğrulanıyor…";
+pub const VERIFYING: &str = "Verifying…";
 
 /// Every folder under `dir` (and `dir`).
 fn walk_dirs(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -1805,7 +1805,7 @@ mod tests {
     fn undo_moves_back_into_a_folder_the_merge_removed() {
         // issue 1632: a merge move deletes the emptied source folder; Undo then moves the files back into a folder that is gone
         let base = base("undo-merge");
-        let (gone, dst) = (base.join("kaynak").join("Fotoğraflar"), base.join("hedef"));
+        let (gone, dst) = (base.join("kaynak").join("Photos"), base.join("hedef"));
         std::fs::create_dir_all(&dst).unwrap();
         std::fs::write(dst.join("resim.jpg"), b"jpg").unwrap();
         assert!(transfer(Transfer::Move, &[dst.join("resim.jpg")], &gone, Arc::new(tracker())).unwrap());

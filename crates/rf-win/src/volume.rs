@@ -36,12 +36,12 @@ impl VolumeInfo {
 pub fn drive_type_name(t: u32) -> &'static str {
     match t {
         2 => "Çıkarılabilir Disk",
-        3 => "Yerel Disk",
-        4 => "Ağ Sürücüsü",
+        3 => "Local Disk",
+        4 => "Network Drive",
         5 => "Optik Sürücü (CD/DVD)",
         6 => "RAM Disk",
         1 => "Bağlı Değil",
-        _ => "Bilinmiyor",
+        _ => "Unknown",
     }
 }
 
@@ -165,11 +165,11 @@ pub fn may_eject(drive_type: u32, external: bool) -> bool {
 /// Fails when files are still open on the drive.
 pub fn eject(drive_letter: char) -> anyhow::Result<()> {
     let letter = drive_letter.to_ascii_uppercase();
-    anyhow::ensure!(letter.is_ascii_uppercase(), crate::tr::tr("Geçersiz sürücü harfi"));
+    anyhow::ensure!(letter.is_ascii_uppercase(), crate::tr::tr("Invalid drive letter"));
     let root = format!("{letter}:\\");
     let rw = wide(&root);
     let t = unsafe { GetDriveTypeW(PCWSTR(rw.as_ptr())) };
-    anyhow::ensure!(may_eject(t, t == 3 && crate::drives::external_bus(letter)), crate::tr::tr("{letter}: sürücüsü çıkarılabilir değil").replace("{letter}", &letter.to_string()));
+    anyhow::ensure!(may_eject(t, t == 3 && crate::drives::external_bus(letter)), crate::tr::tr("Drive {letter}: can't be ejected").replace("{letter}", &letter.to_string()));
     // an external hard disk or SSD: asked of the device manager, which says who refuses; the shell's verb below answered for such
     // a disk with a box of its own and nothing a program can read (see `device_eject`)
     if t == 3 {
@@ -211,7 +211,7 @@ mod tests {
     #[test]
     fn c_drive_info() {
         let v = volume_info(Path::new("C:\\")).unwrap();
-        assert_eq!(v.drive_type, "Yerel Disk");
+        assert_eq!(v.drive_type, "Local Disk");
         assert!(v.total > 0 && v.free <= v.total);
         assert!(!v.filesystem.is_empty());
         assert_eq!(v.serial_string().len(), 9);

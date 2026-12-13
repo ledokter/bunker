@@ -1083,7 +1083,7 @@ pub fn main() {
                 crate::i18n::set(settings::Settings::load().language);
                 rf_win::single_instance::notice(
                     "rustyfiles",
-                    t!("rustyfiles zaten yönetici olarak çalışıyor ve normal açılan bir rustyfiles ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp rustyfiles'ı yeniden açın."),
+                    t!("rustyfiles is already running as administrator, and a normal launch can't reach it. Use that window, or close it and open rustyfiles again."),
                 );
             }
         };

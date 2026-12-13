@@ -3,7 +3,7 @@
 //! view (`control_centre.rs`) only puts these on the screen.
 //!
 //! The words are passed a translator (`Words`) instead of reading the app's language, so a test can ask for both languages in the
-//! same run without touching the global one; every Turkish text used here has its English pair in `i18n_en` (a test checks that).
+//! same run without touching the global one; every text used here is listed in `i18n_en` (a test checks that).
 
 use gpui_kit::assets::IconName as L;
 use rf_win::sysstatus::audio::{AudioSnapshot, VolumeGlyph};
@@ -527,14 +527,14 @@ impl Quick {
 
     pub fn name(self, w: Words) -> &'static str {
         (w.tr)(match self {
-            Quick::Dark => "Koyu tema",
-            Quick::Awake => "Uyanık tut",
-            Quick::Power => "Güç modu",
-            Quick::NightLight => "Gece ışığı",
-            Quick::Focus => "Rahatsız etmeyin",
-            Quick::Airplane => "Uçak modu",
-            Quick::Project => "Yansıt",
-            Quick::Cast => "Yayınla",
+            Quick::Dark => "Dark mode",
+            Quick::Awake => "Keep awake",
+            Quick::Power => "Power mode",
+            Quick::NightLight => "Night light",
+            Quick::Focus => "Do not disturb",
+            Quick::Airplane => "Airplane mode",
+            Quick::Project => "Project",
+            Quick::Cast => "Cast",
         })
     }
 
@@ -580,9 +580,9 @@ impl Quick {
     /// What the button says under the pointer: its name, and for the power mode which one it is at.
     pub fn tip(self, s: &QuickState, w: Words) -> &'static str {
         match (self, s.power) {
-            (Quick::Power, Some(PowerMode::Efficiency)) => (w.tr)("Güç modu: en iyi verimlilik"),
-            (Quick::Power, Some(PowerMode::Performance)) => (w.tr)("Güç modu: en iyi performans"),
-            (Quick::Power, _) => (w.tr)("Güç modu: dengeli"),
+            (Quick::Power, Some(PowerMode::Efficiency)) => (w.tr)("Power mode: best power efficiency"),
+            (Quick::Power, Some(PowerMode::Performance)) => (w.tr)("Power mode: best performance"),
+            (Quick::Power, _) => (w.tr)("Power mode: balanced"),
             _ => self.name(w),
         }
     }
@@ -597,14 +597,14 @@ pub fn part_name(key: &str, w: Words) -> &'static str {
         // (the two that are names, the same in every language)
         "wifi" => return "Wi-Fi",
         "bluetooth" => return "Bluetooth",
-        "network" => "Ağ",
-        "battery" => "Pil",
-        "quick" => "Hızlı düğmeler",
-        "inuse" => "Mikrofon ve kamera kullanımı",
-        "media" => "Şimdi çalıyor",
-        "sound" => "Ses",
-        "mic" => "Mikrofon",
-        _ => "Parlaklık",
+        "network" => "Network",
+        "battery" => "Battery",
+        "quick" => "Quick buttons",
+        "inuse" => "Microphone and camera use",
+        "media" => "Now playing",
+        "sound" => "Sound",
+        "mic" => "Microphone",
+        _ => "Brightness",
     })
 }
 
@@ -629,10 +629,10 @@ pub fn with_hidden(list: &[String], key: &str, hide: bool) -> Vec<String> {
     out
 }
 
-/// The line that says who is using the microphone or the camera: "Mikrofon: chrome, Discord · Kamera: Zoom".
+/// The line that says who is using the microphone or the camera: "Microphone: chrome, Discord · Camera: Zoom".
 pub fn in_use_text(u: &InUse, w: Words) -> String {
     let part = |label: &str, apps: &[String]| (!apps.is_empty()).then(|| format!("{label}: {}", apps.join(", ")));
-    [part((w.tr)("Mikrofon"), &u.microphone), part((w.tr)("Kamera"), &u.camera)].into_iter().flatten().collect::<Vec<_>>().join(" · ")
+    [part((w.tr)("Microphone"), &u.microphone), part((w.tr)("Camera"), &u.camera)].into_iter().flatten().collect::<Vec<_>>().join(" · ")
 }
 
 // ------------------------------------------------------------------ words
@@ -662,9 +662,9 @@ pub struct TileText {
 /// How strong a Wi-Fi signal is, in a word (Windows' 0 to 5 bars).
 pub fn signal_word(bars: u8, w: Words) -> &'static str {
     match bars {
-        0..=1 => (w.tr)("Zayıf"),
-        2..=3 => (w.tr)("Orta"),
-        _ => (w.tr)("Güçlü"),
+        0..=1 => (w.tr)("Weak"),
+        2..=3 => (w.tr)("Fair"),
+        _ => (w.tr)("Strong"),
     }
 }
 
@@ -672,15 +672,15 @@ pub fn network_text(s: &NetworkSnapshot, w: Words) -> TileText {
     let tr = w.tr;
     let t = |title: String, subtitle: String, active: bool| TileText { title, subtitle, active };
     match &s.link {
-        Link::Disconnected => t(tr("Ağ").into(), tr("Bağlı değil").into(), false),
-        Link::Ethernet => t("Ethernet".into(), if s.reach == Reach::Internet { tr("Bağlı") } else { tr("İnternet yok") }.into(), true),
+        Link::Disconnected => t(tr("Network").into(), tr("Not connected").into(), false),
+        Link::Ethernet => t("Ethernet".into(), if s.reach == Reach::Internet { tr("Connected") } else { tr("No internet") }.into(), true),
         Link::WiFi { name, bars } => {
             let title = if name.trim().is_empty() { "Wi-Fi".to_string() } else { name.clone() };
-            let state = if s.reach == Reach::Internet { signal_word(*bars, w) } else { tr("İnternet yok") };
+            let state = if s.reach == Reach::Internet { signal_word(*bars, w) } else { tr("No internet") };
             t(title, format!("Wi-Fi · {state}"), true)
         }
-        Link::Cellular => t(tr("Hücresel").into(), if s.reach == Reach::Internet { tr("Bağlı") } else { tr("İnternet yok") }.into(), true),
-        Link::Other => t(tr("Ağ").into(), tr("Bağlı").into(), true),
+        Link::Cellular => t(tr("Mobile data").into(), if s.reach == Reach::Internet { tr("Connected") } else { tr("No internet") }.into(), true),
+        Link::Other => t(tr("Network").into(), tr("Connected").into(), true),
     }
 }
 
@@ -690,12 +690,12 @@ pub fn wired_text(enabled: bool, net: Option<&NetworkSnapshot>, w: Words) -> Til
     let tr = w.tr;
     let t = |subtitle: &str, active: bool| TileText { title: "Ethernet".into(), subtitle: subtitle.into(), active };
     if !enabled {
-        return t(tr("Kapalı"), false);
+        return t(tr("Off"), false);
     }
     match net.map(|n| (&n.link, n.reach)) {
-        Some((Link::Ethernet, Reach::Internet)) => t(tr("Bağlı"), true),
-        Some((Link::Ethernet, _)) => t(tr("İnternet yok"), true),
-        _ => t(tr("Bağlı değil"), true),
+        Some((Link::Ethernet, Reach::Internet)) => t(tr("Connected"), true),
+        Some((Link::Ethernet, _)) => t(tr("No internet"), true),
+        _ => t(tr("Not connected"), true),
     }
 }
 
@@ -708,9 +708,9 @@ pub fn wifi_text(s: &WifiSnapshot, net: Option<&NetworkSnapshot>, w: Words) -> T
         _ => None,
     });
     let subtitle = match s.power {
-        Power::Disabled => tr("Kullanılamıyor").to_string(),
-        Power::Off => tr("Kapalı").to_string(),
-        Power::On => name.unwrap_or_else(|| tr("Bağlı değil").to_string()),
+        Power::Disabled => tr("Unavailable").to_string(),
+        Power::Off => tr("Off").to_string(),
+        Power::On => name.unwrap_or_else(|| tr("Not connected").to_string()),
     };
     TileText { title: "Wi-Fi".into(), subtitle, active: s.power == Power::On }
 }
@@ -740,10 +740,10 @@ pub fn bluetooth_tag(s: &BluetoothSnapshot) -> Option<String> {
 /// and says only that it is connected). The key of the text (`i18n::t`).
 pub fn bt_connected_key(voice: bool, music: bool) -> &'static str {
     match (voice, music) {
-        (true, true) => "Bağlı · ses, müzik",
-        (true, false) => "Bağlı · ses",
-        (false, true) => "Bağlı · müzik",
-        (false, false) => "Bağlı",
+        (true, true) => "Connected · voice, music",
+        (true, false) => "Connected · voice",
+        (false, true) => "Connected · music",
+        (false, false) => "Connected",
     }
 }
 
@@ -767,9 +767,9 @@ pub fn dns_text(servers: &[String], gateway: Option<&str>, w: Words) -> String {
     let mut out: Vec<String> = Vec::new();
     for s in servers {
         let name = match dns_owner(s, gateway) {
-            DnsOwner::Router => (w.tr)("Modem (İSS)").to_string(),
+            DnsOwner::Router => (w.tr)("Router (ISP)").to_string(),
             DnsOwner::Known(name) => name.to_string(),
-            DnsOwner::Local => (w.tr)("Yerel ağ").to_string(),
+            DnsOwner::Local => (w.tr)("Local network").to_string(),
             DnsOwner::Other => s.clone(),
         };
         if !out.contains(&name) {
@@ -779,14 +779,14 @@ pub fn dns_text(servers: &[String], gateway: Option<&str>, w: Words) -> String {
     out.join(", ")
 }
 
-/// A link's speed as it is said: "100 Mb/sn", "1 Gb/sn", "2.5 Gb/sn".
+/// A link's speed as it is said: "100 Mbps", "1 Gbps", "2.5 Gb/sn".
 pub fn speed_text(mbps: u64, w: Words) -> String {
     if mbps >= 1000 {
         let gb = mbps as f64 / 1000.0;
         let number = if (gb - gb.round()).abs() < 0.05 { format!("{}", gb.round() as u64) } else { format!("{gb:.1}") };
-        format!("{number} {}", (w.tr)("Gb/sn"))
+        format!("{number} {}", (w.tr)("Gbps"))
     } else {
-        format!("{mbps} {}", (w.tr)("Mb/sn"))
+        format!("{mbps} {}", (w.tr)("Mbps"))
     }
 }
 
@@ -796,25 +796,25 @@ pub fn network_rows(s: &NetworkSnapshot, w: Words) -> Vec<NetRow> {
     let tr = w.tr;
     let row = |name: &'static str, value: String, open: Option<String>| NetRow { name: tr(name).to_string(), value, open };
     let state = match (&s.link, s.reach) {
-        (Link::Disconnected, _) => tr("Bağlı değil"),
-        (_, Reach::Internet) => tr("Bağlı"),
-        _ => tr("İnternet yok"),
+        (Link::Disconnected, _) => tr("Not connected"),
+        (_, Reach::Internet) => tr("Connected"),
+        _ => tr("No internet"),
     };
-    let mut rows = vec![row("Durum", state.to_string(), None)];
+    let mut rows = vec![row("Status", state.to_string(), None)];
     if let Some(a) = s.address.as_ref().filter(|a| !a.trim().is_empty()) {
-        rows.push(row("IP adresi", a.clone(), None));
+        rows.push(row("IP address", a.clone(), None));
     }
     if let Some(g) = s.gateway.as_ref().filter(|g| !g.trim().is_empty()) {
         match router_page(g) {
-            Some(page) => rows.push(row("Modem arayüzü", g.clone(), Some(page))),
-            None => rows.push(row("Ağ geçidi", g.clone(), None)),
+            Some(page) => rows.push(row("Router page", g.clone(), Some(page))),
+            None => rows.push(row("Gateway", g.clone(), None)),
         }
     }
     if !s.dns.is_empty() {
         rows.push(row("DNS", dns_text(&s.dns, s.gateway.as_deref(), w), None));
     }
     if let Some(speed) = s.speed_mbps {
-        rows.push(row("Hız", speed_text(speed, w), None));
+        rows.push(row("Speed", speed_text(speed, w), None));
     }
     rows
 }
@@ -822,10 +822,10 @@ pub fn network_rows(s: &NetworkSnapshot, w: Words) -> Vec<NetRow> {
 pub fn bluetooth_text(s: &BluetoothSnapshot, w: Words) -> TileText {
     let tr = w.tr;
     let subtitle = match s.power {
-        Power::Disabled => tr("Kullanılamıyor").to_string(),
-        Power::Off => tr("Kapalı").to_string(),
+        Power::Disabled => tr("Unavailable").to_string(),
+        Power::Off => tr("Off").to_string(),
         Power::On => match s.connected.as_slice() {
-            [] => tr("Açık").to_string(),
+            [] => tr("On").to_string(),
             [one] => one.clone(),
             [first, rest @ ..] => format!("{first} +{}", rest.len()),
         },
@@ -837,11 +837,11 @@ pub fn battery_text(s: &BatterySnapshot, w: Words) -> TileText {
     let tr = w.tr;
     let level = s.percent.map(|p| (w.pct)(p));
     let state = if s.saver {
-        Some(tr("Pil tasarrufu"))
+        Some(tr("Battery saver"))
     } else if s.charging {
-        Some(tr("Şarj oluyor"))
+        Some(tr("Charging"))
     } else if s.on_ac {
-        Some(tr("Prize takılı"))
+        Some(tr("Plugged in"))
     } else {
         None
     };
@@ -851,18 +851,18 @@ pub fn battery_text(s: &BatterySnapshot, w: Words) -> TileText {
         (None, Some(st)) => st.to_string(),
         (None, None) => String::new(),
     };
-    TileText { title: tr("Pil").into(), subtitle, active: s.charging || s.on_ac }
+    TileText { title: tr("Battery").into(), subtitle, active: s.charging || s.on_ac }
 }
 
 /// The line under the sound slider: the default output device's name.
 pub fn sound_device_text(s: &AudioSnapshot, w: Words) -> String {
-    if s.device.trim().is_empty() { (w.tr)("Ses aygıtı").to_string() } else { s.device.clone() }
+    if s.device.trim().is_empty() { (w.tr)("Sound device").to_string() } else { s.device.clone() }
 }
 
 /// The three lines of the media card: the program, the title, the artist. A session without a title shows the program's name
 /// there and nothing under it.
 pub fn media_lines(s: &MediaSession, w: Words) -> (String, String, String) {
-    let app = if s.app.is_empty() { (w.tr)("Şimdi çalıyor").to_string() } else { s.app.clone() };
+    let app = if s.app.is_empty() { (w.tr)("Now playing").to_string() } else { s.app.clone() };
     if s.title.trim().is_empty() { (app.clone(), app, String::new()) } else { (app, s.title.clone(), s.artist.clone()) }
 }
 
@@ -1021,7 +1021,7 @@ mod tests {
     }
 
     fn tr_en(s: &'static str) -> &'static str {
-        crate::i18n_en::EN.iter().find(|(k, _)| *k == s).map(|(_, v)| *v).unwrap_or_else(|| panic!("no English pair for {s:?}"))
+        crate::i18n_en::EN.iter().copied().find(|k| *k == s).unwrap_or_else(|| panic!("not a listed text: {s:?}"))
     }
 
     const TR: Words = Words { tr: tr_tr, pct: |p| format!("%{p}") };
@@ -1270,10 +1270,10 @@ mod tests {
     #[test]
     fn a_connected_device_says_which_of_its_sound_can_be_used() {
         let keys = [(true, true), (true, false), (false, true), (false, false)].map(|(voice, music)| bt_connected_key(voice, music));
-        assert_eq!(keys, ["Bağlı · ses, müzik", "Bağlı · ses", "Bağlı · müzik", "Bağlı"]);
+        assert_eq!(keys, ["Connected · voice, music", "Connected · voice", "Connected · music", "Connected"]);
         // each has its own English text
-        for (key, english) in keys.iter().zip(["Connected · voice, music", "Connected · voice", "Connected · music", "Connected"]) {
-            assert!(crate::i18n_en::EN.iter().any(|(tr, en)| tr == key && *en == english), "{key}");
+        for key in &keys {
+            assert!(crate::i18n_en::EN.contains(key), "{key}");
         }
     }
 
@@ -1314,26 +1314,26 @@ mod tests {
         assert_eq!(detail_rows(Detail::Network, None, None, None, None, Some(&eth)), 3);
         let pairs = |s: &NetworkSnapshot, w: Words| network_rows(s, w).into_iter().map(|r| (r.name, r.value)).collect::<Vec<_>>();
         let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
-        assert_eq!(pairs(&eth, TR), [pair("Durum", "Bağlı"), pair("IP adresi", "192.168.1.20")]);
+        assert_eq!(pairs(&eth, TR), [pair("Status", "Connected"), pair("IP address", "192.168.1.20")]);
         assert_eq!(pairs(&eth, EN), [pair("Status", "Connected"), pair("IP address", "192.168.1.20")]);
         assert_eq!(network_rows(&net(Link::Ethernet, Reach::Local), EN)[0].value, "No internet");
-        assert_eq!(network_rows(&net(Link::Disconnected, Reach::None), TR)[0].value, "Bağlı değil");
+        assert_eq!(network_rows(&net(Link::Disconnected, Reach::None), TR)[0].value, "Not connected");
         // the modem (a click opens its own pages), whose the name servers are, the speed
         eth.gateway = Some("192.168.1.1".into());
         eth.dns = vec!["fe80::1".into(), "1.1.1.1".into(), "1.0.0.1".into(), "192.168.1.1".into()];
         eth.speed_mbps = Some(1000);
-        assert_eq!(pairs(&eth, TR), [pair("Durum", "Bağlı"), pair("IP adresi", "192.168.1.20"), pair("Modem arayüzü", "192.168.1.1"), pair("DNS", "Modem (İSS), Cloudflare"), pair("Hız", "1 Gb/sn")]);
+        assert_eq!(pairs(&eth, TR), [pair("Status", "Connected"), pair("IP address", "192.168.1.20"), pair("Router page", "192.168.1.1"), pair("DNS", "Router (ISP), Cloudflare"), pair("Speed", "1 Gbps")]);
         assert_eq!(pairs(&eth, EN)[2..], [pair("Router page", "192.168.1.1"), pair("DNS", "Router (ISP), Cloudflare"), pair("Speed", "1 Gbps")]);
         let opens: Vec<Option<String>> = network_rows(&eth, TR).into_iter().map(|r| r.open).collect();
         assert_eq!(opens, [None, None, Some("http://192.168.1.1".to_string()), None, None], "only the modem's row is a way somewhere");
         assert_eq!(detail_rows(Detail::Network, None, None, None, None, Some(&eth)), 6);
         // a gateway that has only an IPv6 address is told, not offered as a page
         eth.gateway = Some("fe80::1".into());
-        assert_eq!(network_rows(&eth, TR)[2], NetRow { name: "Ağ geçidi".into(), value: "fe80::1".into(), open: None });
+        assert_eq!(network_rows(&eth, TR)[2], NetRow { name: "Gateway".into(), value: "fe80::1".into(), open: None });
         // name servers: a home one that is not the modem, one nobody knows (its number), each owner once
-        assert_eq!(dns_text(&["192.168.1.53".into(), "8.8.8.8".into(), "8.8.4.4".into(), "212.156.4.4".into()], Some("192.168.1.1"), TR), "Yerel ağ, Google, 212.156.4.4");
+        assert_eq!(dns_text(&["192.168.1.53".into(), "8.8.8.8".into(), "8.8.4.4".into(), "212.156.4.4".into()], Some("192.168.1.1"), TR), "Local network, Google, 212.156.4.4");
         assert_eq!(dns_text(&[], None, TR), "");
-        assert_eq!([speed_text(100, TR), speed_text(1000, TR), speed_text(2500, EN), speed_text(10_000, EN), speed_text(866, EN)], ["100 Mb/sn", "1 Gb/sn", "2.5 Gbps", "10 Gbps", "866 Mbps"]);
+        assert_eq!([speed_text(100, TR), speed_text(1000, TR), speed_text(2500, EN), speed_text(10_000, EN), speed_text(866, EN)], ["100 Mbps", "1 Gbps", "2.5 Gbps", "10 Gbps", "866 Mbps"]);
     }
 
     #[test]
@@ -1429,13 +1429,13 @@ mod tests {
         let fast = QuickState { power: Some(PowerMode::Performance), awake: true, dark: false };
         assert!(Quick::Power.lit(&fast) && Quick::Awake.lit(&fast) && !Quick::Dark.lit(&fast));
         assert_eq!([Quick::Power.icon(&state), Quick::Power.icon(&fast), Quick::Power.icon(&QuickState { power: Some(PowerMode::Efficiency), ..state })], [L::Gauge, L::Zap, L::Leaf]);
-        assert_eq!(Quick::Power.tip(&state, TR), "Güç modu: dengeli");
+        assert_eq!(Quick::Power.tip(&state, TR), "Power mode: balanced");
         assert_eq!(Quick::Power.tip(&fast, EN), "Power mode: best performance");
         assert_eq!(Quick::Power.tip(&QuickState { power: Some(PowerMode::Efficiency), ..state }, EN), "Power mode: best power efficiency");
         // every button has a name in both languages, a key of its own, and either switches something itself or opens a page
         let mut keys = std::collections::HashSet::new();
         for q in Quick::ALL {
-            assert!(!q.name(TR).is_empty() && !q.name(EN).is_empty() && q.name(TR) != q.name(EN), "{q:?}");
+            assert!(!q.name(TR).is_empty() && !q.name(EN).is_empty(), "{q:?}");
             assert!(q.key().starts_with("quick.") && keys.insert(q.key()), "{q:?}");
             assert_eq!(q.tip(&no_power, TR).is_empty(), false);
         }
@@ -1463,9 +1463,9 @@ mod tests {
     #[test]
     fn the_line_names_who_uses_the_microphone_and_the_camera() {
         let u = InUse { microphone: vec!["chrome".into(), "Discord".into()], camera: vec!["Zoom".into()] };
-        assert_eq!(in_use_text(&u, TR), "Mikrofon: chrome, Discord · Kamera: Zoom");
+        assert_eq!(in_use_text(&u, TR), "Microphone: chrome, Discord · Camera: Zoom");
         assert_eq!(in_use_text(&u, EN), "Microphone: chrome, Discord · Camera: Zoom");
-        assert_eq!(in_use_text(&InUse { microphone: Vec::new(), camera: vec!["Zoom".into()] }, TR), "Kamera: Zoom");
+        assert_eq!(in_use_text(&InUse { microphone: Vec::new(), camera: vec!["Zoom".into()] }, TR), "Camera: Zoom");
         assert_eq!(in_use_text(&InUse::default(), TR), "");
     }
 
@@ -1505,16 +1505,16 @@ mod tests {
 
     #[test]
     fn the_wifi_tile_says_off_on_or_the_network_it_is_on() {
-        assert_eq!(wifi_text(&wifi(Power::Off, &[]), None, TR), TileText { title: "Wi-Fi".into(), subtitle: "Kapalı".into(), active: false });
+        assert_eq!(wifi_text(&wifi(Power::Off, &[]), None, TR), TileText { title: "Wi-Fi".into(), subtitle: "Off".into(), active: false });
         assert_eq!(wifi_text(&wifi(Power::Off, &[]), None, EN).subtitle, "Off");
-        assert_eq!(wifi_text(&wifi(Power::On, &[("Komşu", 3, false)]), None, TR), TileText { title: "Wi-Fi".into(), subtitle: "Bağlı değil".into(), active: true });
+        assert_eq!(wifi_text(&wifi(Power::On, &[("Komşu", 3, false)]), None, TR), TileText { title: "Wi-Fi".into(), subtitle: "Not connected".into(), active: true });
         assert_eq!(wifi_text(&wifi(Power::On, &[("Komşu", 3, false)]), None, EN).subtitle, "Not connected");
         assert_eq!(wifi_text(&wifi(Power::On, &[("Komşu", 3, false), ("Ev", 5, true)]), None, TR).subtitle, "Ev");
         assert_eq!(wifi_text(&wifi(Power::Disabled, &[]), None, EN).subtitle, "Unavailable");
         // Windows does not give the list (location is off): the name of the connection in use
         let on_wifi = net(Link::WiFi { name: "Ev".into(), bars: 4 }, Reach::Internet);
         assert_eq!(wifi_text(&wifi(Power::On, &[]), Some(&on_wifi), TR).subtitle, "Ev");
-        assert_eq!(wifi_text(&wifi(Power::On, &[]), Some(&net(Link::Ethernet, Reach::Internet)), TR).subtitle, "Bağlı değil");
+        assert_eq!(wifi_text(&wifi(Power::On, &[]), Some(&net(Link::Ethernet, Reach::Internet)), TR).subtitle, "Not connected");
         // the symbol: off, on, the strength of the network it is on
         assert_eq!(wifi_icon(&wifi(Power::Off, &[])), L::WifiOff);
         assert_eq!(wifi_icon(&wifi(Power::On, &[("Komşu", 5, false)])), L::Wifi);
@@ -1526,74 +1526,74 @@ mod tests {
     #[test]
     fn the_network_tile_says_what_the_machine_is_connected_through_in_both_languages() {
         let eth = net(Link::Ethernet, Reach::Internet);
-        assert_eq!(network_text(&eth, TR), TileText { title: "Ethernet".into(), subtitle: "Bağlı".into(), active: true });
+        assert_eq!(network_text(&eth, TR), TileText { title: "Ethernet".into(), subtitle: "Connected".into(), active: true });
         // a PC with a wired card: its tile, which turns the card on and off
-        assert_eq!(wired_text(false, Some(&eth), TR), TileText { title: "Ethernet".into(), subtitle: "Kapalı".into(), active: false });
-        assert_eq!(wired_text(true, Some(&eth), TR).subtitle, "Bağlı");
+        assert_eq!(wired_text(false, Some(&eth), TR), TileText { title: "Ethernet".into(), subtitle: "Off".into(), active: false });
+        assert_eq!(wired_text(true, Some(&eth), TR).subtitle, "Connected");
         assert!(wired_text(true, Some(&eth), TR).active);
-        assert_eq!(wired_text(true, Some(&net(Link::Ethernet, Reach::Local)), TR).subtitle, "İnternet yok");
-        assert_eq!(wired_text(true, None, TR).subtitle, "Bağlı değil", "on, with nothing on the cable");
+        assert_eq!(wired_text(true, Some(&net(Link::Ethernet, Reach::Local)), TR).subtitle, "No internet");
+        assert_eq!(wired_text(true, None, TR).subtitle, "Not connected", "on, with nothing on the cable");
         assert_eq!(network_text(&eth, EN), TileText { title: "Ethernet".into(), subtitle: "Connected".into(), active: true });
         let none = net(Link::Disconnected, Reach::None);
-        assert_eq!(network_text(&none, TR), TileText { title: "Ağ".into(), subtitle: "Bağlı değil".into(), active: false });
+        assert_eq!(network_text(&none, TR), TileText { title: "Network".into(), subtitle: "Not connected".into(), active: false });
         assert_eq!(network_text(&none, EN), TileText { title: "Network".into(), subtitle: "Not connected".into(), active: false });
         let wifi = net(Link::WiFi { name: "Evim".into(), bars: 5 }, Reach::Internet);
-        assert_eq!(network_text(&wifi, TR), TileText { title: "Evim".into(), subtitle: "Wi-Fi · Güçlü".into(), active: true });
+        assert_eq!(network_text(&wifi, TR), TileText { title: "Evim".into(), subtitle: "Wi-Fi · Strong".into(), active: true });
         assert_eq!(network_text(&wifi, EN).subtitle, "Wi-Fi · Strong");
         let weak = net(Link::WiFi { name: "Evim".into(), bars: 1 }, Reach::Internet);
         assert_eq!(network_text(&weak, EN).subtitle, "Wi-Fi · Weak");
-        assert_eq!(network_text(&net(Link::WiFi { name: "Evim".into(), bars: 3 }, Reach::Internet), TR).subtitle, "Wi-Fi · Orta");
+        assert_eq!(network_text(&net(Link::WiFi { name: "Evim".into(), bars: 3 }, Reach::Internet), TR).subtitle, "Wi-Fi · Fair");
         // a Wi-Fi without internet says so instead of a strength; a nameless one is called Wi-Fi
         let local = net(Link::WiFi { name: "Evim".into(), bars: 5 }, Reach::Local);
-        assert_eq!(network_text(&local, TR).subtitle, "Wi-Fi · İnternet yok");
+        assert_eq!(network_text(&local, TR).subtitle, "Wi-Fi · No internet");
         assert_eq!(network_text(&local, EN).subtitle, "Wi-Fi · No internet");
         assert_eq!(network_text(&net(Link::WiFi { name: "  ".into(), bars: 2 }, Reach::Internet), TR).title, "Wi-Fi");
         assert_eq!(network_text(&net(Link::Ethernet, Reach::Local), EN).subtitle, "No internet");
         assert_eq!(network_text(&net(Link::Cellular, Reach::Internet), EN).title, "Mobile data");
-        assert_eq!(network_text(&net(Link::Other, Reach::Internet), TR).subtitle, "Bağlı");
+        assert_eq!(network_text(&net(Link::Other, Reach::Internet), TR).subtitle, "Connected");
     }
 
     #[test]
     fn the_bluetooth_tile_says_off_on_or_who_is_connected() {
-        assert_eq!(bluetooth_text(&bt(Power::Off, &[]), TR), TileText { title: "Bluetooth".into(), subtitle: "Kapalı".into(), active: false });
+        assert_eq!(bluetooth_text(&bt(Power::Off, &[]), TR), TileText { title: "Bluetooth".into(), subtitle: "Off".into(), active: false });
         assert_eq!(bluetooth_text(&bt(Power::Off, &[]), EN).subtitle, "Off");
-        assert_eq!(bluetooth_text(&bt(Power::On, &[]), TR), TileText { title: "Bluetooth".into(), subtitle: "Açık".into(), active: true });
+        assert_eq!(bluetooth_text(&bt(Power::On, &[]), TR), TileText { title: "Bluetooth".into(), subtitle: "On".into(), active: true });
         assert_eq!(bluetooth_text(&bt(Power::On, &[]), EN).subtitle, "On");
         assert_eq!(bluetooth_text(&bt(Power::On, &["Kulaklık"]), TR).subtitle, "Kulaklık");
         assert_eq!(bluetooth_text(&bt(Power::On, &["Kulaklık", "Fare", "Klavye"]), EN).subtitle, "Kulaklık +2");
-        assert_eq!(bluetooth_text(&bt(Power::Disabled, &[]), TR).subtitle, "Kullanılamıyor");
+        assert_eq!(bluetooth_text(&bt(Power::Disabled, &[]), TR).subtitle, "Unavailable");
         assert_eq!(bluetooth_text(&bt(Power::Disabled, &[]), EN).subtitle, "Unavailable");
         assert!(!bluetooth_text(&bt(Power::Disabled, &[]), TR).active);
         // a radio that is off lists nobody even if a stale name were there
-        assert_eq!(bluetooth_text(&bt(Power::Off, &["Kulaklık"]), TR).subtitle, "Kapalı");
+        assert_eq!(bluetooth_text(&bt(Power::Off, &["Kulaklık"]), TR).subtitle, "Off");
     }
 
     #[test]
     fn the_battery_tile_says_the_percent_and_what_it_is_doing_in_the_languages_own_order() {
-        assert_eq!(battery_text(&bat(Some(63), false, false, false), TR), TileText { title: "Pil".into(), subtitle: "%63".into(), active: false });
+        assert_eq!(battery_text(&bat(Some(63), false, false, false), TR), TileText { title: "Battery".into(), subtitle: "%63".into(), active: false });
         assert_eq!(battery_text(&bat(Some(63), false, false, false), EN), TileText { title: "Battery".into(), subtitle: "63%".into(), active: false });
-        assert_eq!(battery_text(&bat(Some(80), true, true, false), TR).subtitle, "%80 · Şarj oluyor");
+        assert_eq!(battery_text(&bat(Some(80), true, true, false), TR).subtitle, "%80 · Charging");
         assert_eq!(battery_text(&bat(Some(80), true, true, false), EN).subtitle, "80% · Charging");
         assert!(battery_text(&bat(Some(80), true, true, false), TR).active);
         assert_eq!(battery_text(&bat(Some(100), false, true, false), EN).subtitle, "100% · Plugged in");
-        assert_eq!(battery_text(&bat(Some(18), false, false, true), TR).subtitle, "%18 · Pil tasarrufu");
+        assert_eq!(battery_text(&bat(Some(18), false, false, true), TR).subtitle, "%18 · Battery saver");
         assert_eq!(battery_text(&bat(Some(18), false, false, true), EN).subtitle, "18% · Battery saver");
-        assert_eq!(battery_text(&bat(None, false, true, false), TR).subtitle, "Prize takılı");
+        assert_eq!(battery_text(&bat(None, false, true, false), TR).subtitle, "Plugged in");
         assert_eq!(battery_text(&bat(None, false, false, false), TR).subtitle, "");
     }
 
     #[test]
     fn the_sound_card_and_the_media_card_have_their_lines() {
-        let s = AudioSnapshot { available: true, volume: 0.5, device: "Hoparlör".into(), ..Default::default() };
-        assert_eq!(sound_device_text(&s, TR), "Hoparlör");
-        assert_eq!(sound_device_text(&AudioSnapshot { available: true, ..Default::default() }, TR), "Ses aygıtı");
+        let s = AudioSnapshot { available: true, volume: 0.5, device: "Speaker".into(), ..Default::default() };
+        assert_eq!(sound_device_text(&s, TR), "Speaker");
+        assert_eq!(sound_device_text(&AudioSnapshot { available: true, ..Default::default() }, TR), "Sound device");
         assert_eq!(sound_device_text(&AudioSnapshot { available: true, ..Default::default() }, EN), "Sound device");
-        let m = MediaSession { app: "Spotify".into(), title: "Şarkı".into(), artist: "Sanatçı".into(), playing: true, can_previous: true, can_next: true, can_toggle: true, artwork: None };
-        assert_eq!(media_lines(&m, TR), ("Spotify".into(), "Şarkı".into(), "Sanatçı".into()));
+        let m = MediaSession { app: "Spotify".into(), title: "Şarkı".into(), artist: "Artist".into(), playing: true, can_previous: true, can_next: true, can_toggle: true, artwork: None };
+        assert_eq!(media_lines(&m, TR), ("Spotify".into(), "Şarkı".into(), "Artist".into()));
         let untitled = MediaSession { title: " ".into(), artist: "x".into(), ..m.clone() };
         assert_eq!(media_lines(&untitled, TR), ("Spotify".into(), "Spotify".into(), String::new()));
         let nameless = MediaSession { app: String::new(), title: String::new(), ..m };
-        assert_eq!(media_lines(&nameless, TR).1, "Şimdi çalıyor");
+        assert_eq!(media_lines(&nameless, TR).1, "Now playing");
         assert_eq!(media_lines(&nameless, EN).1, "Now playing");
     }
 

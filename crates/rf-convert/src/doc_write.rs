@@ -692,7 +692,7 @@ mod tests {
         let Block::Para(p) = &back.blocks[1] else { panic!("{:?}", back.blocks[1]) };
         assert!(p.iter().any(|s| s.bold && s.text == "kalın"));
         assert!(p.iter().any(|s| s.italic && s.text == "eğik"));
-        assert!(p.iter().any(|s| s.code && s.text == "kod"));
+        assert!(p.iter().any(|s| s.code && s.text == "code"));
         assert!(p.iter().any(|s| s.link.as_deref() == Some("https://example.com/a")));
         assert!(back.blocks.iter().any(|b| matches!(b, Block::Table { rows, .. } if rows.len() == 2)));
         let lists: Vec<_> = back.blocks.iter().filter(|b| matches!(b, Block::List { .. })).collect();

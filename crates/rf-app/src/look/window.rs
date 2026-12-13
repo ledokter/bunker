@@ -11,7 +11,6 @@ use gpui_kit::*;
 
 use super::geometry::{self, Rect};
 use super::viewer::{HelpButton, HelpItem, Prepared, Probe, Viewer, pick};
-use crate::i18n::tx;
 use crate::look::config::LookSettings;
 use crate::t;
 use crate::theme::{self, Palette};
@@ -138,7 +137,7 @@ impl Viewer for Opening {
             .justify_center()
             .gap_2()
             .child(Icon::new(L::LoaderCircle).size(px(20.)).text_color(p.text_secondary))
-            .child(div().text_sm().text_color(p.text_secondary).child(t!("Açılıyor…")))
+            .child(div().text_sm().text_color(p.text_secondary).child(t!("Opening…")))
             .into_any_element()
     }
 }
@@ -517,17 +516,17 @@ impl LookWindow {
     /// `width`: the window's width (logical px), which the bar's own content must stay within.
     fn render_bar(&mut self, p: &Palette, width: f32, cx: &mut Context<Self>) -> impl IntoElement {
         let show_reload = cx.global::<LookSettings>().look_show_reload;
-        let run_tip: SharedString = if self.is_executable() { t!("Çalıştır").into() } else { t!("Aç").into() };
+        let run_tip: SharedString = if self.is_executable() { t!("Run").into() } else { t!("Open").into() };
         let overlay = self.overlay_titlebar;
         let buttons = h_flex()
             .gap_0p5()
             .items_center()
-            .child(self.button("look-pin", if self.pinned { L::PinOff } else { L::Pin }, t!("Sabitle").into(), self.pinned, p).on_click(
+            .child(self.button("look-pin", if self.pinned { L::PinOff } else { L::Pin }, t!("Pin").into(), self.pinned, p).on_click(
                 cx.listener(|_, _, _, cx| {
                     cx.defer(super::LookManager::pin_current);
                 }),
             ))
-            .child(self.button("look-top", L::Layers, t!("Üstte tut").into(), self.topmost, p).on_click(cx.listener(|v, _, _, cx| {
+            .child(self.button("look-top", L::Layers, t!("Keep on top").into(), self.topmost, p).on_click(cx.listener(|v, _, _, cx| {
                 let on = !v.topmost;
                 v.set_topmost(on, cx);
                 // remembered for the next preview too: the choice is made here, not only in Settings
@@ -538,9 +537,9 @@ impl LookWindow {
                     });
                 }
             })))
-            .child(self.button("look-share", L::Share, t!("Paylaş").into(), false, p).on_click(cx.listener(|v, _, window, cx| v.share(window, cx))))
+            .child(self.button("look-share", L::Share, t!("Share").into(), false, p).on_click(cx.listener(|v, _, window, cx| v.share(window, cx))))
             .child(
-                self.button("look-openwith", L::SquareArrowOutUpRight, t!("Birlikte aç").into(), false, p)
+                self.button("look-openwith", L::SquareArrowOutUpRight, t!("Open with").into(), false, p)
                     .on_click(cx.listener(|v, _, _, _| v.open_with())),
             )
             .child(self.button("look-open", L::ExternalLink, run_tip, false, p).on_click(cx.listener(|v, _, window, _| {
@@ -548,13 +547,13 @@ impl LookWindow {
                 window.remove_window();
             })))
             .when(show_reload, |d| {
-                d.child(self.button("look-reload", L::RefreshCw, t!("Yeniden yükle").into(), false, p).on_click(cx.listener(|v, _, window, cx| {
+                d.child(self.button("look-reload", L::RefreshCw, t!("Reload").into(), false, p).on_click(cx.listener(|v, _, window, cx| {
                     v.reload(window, cx);
                 })))
             })
             // what can be done here and with which keys, with a button for each (the user, 2026-12-13)
             .child(
-                self.button("look-help", L::CircleQuestionMark, tx("Kısayollar ve komutlar (F1)", "Shortcuts and commands (F1)").into(), self.help_open, p)
+                self.button("look-help", L::CircleQuestionMark, t!("Shortcuts and commands (F1)").into(), self.help_open, p)
                     .on_click(cx.listener(|v, _, _, cx| {
                         v.help_open = !v.help_open;
                         v.more_open = false;
@@ -562,10 +561,10 @@ impl LookWindow {
                     })),
             )
             // full screen also with F11 and a double click on a video; a button says it is there (the user, 2026-12-13)
-            .child(self.button("look-fullscreen", L::Maximize, crate::i18n::tx("Tam ekran (F11)", "Full screen (F11)").into(), false, p).on_click(
+            .child(self.button("look-fullscreen", L::Maximize, t!("Full screen (F11)").into(), false, p).on_click(
                 cx.listener(|_, _, window, _| window.toggle_fullscreen()),
             ))
-            .child(self.button("look-more", L::Ellipsis, t!("Diğer").into(), self.more_open, p).on_click(cx.listener(|v, _, _, cx| {
+            .child(self.button("look-more", L::Ellipsis, t!("More").into(), self.more_open, p).on_click(cx.listener(|v, _, _, cx| {
                 v.more_open = !v.more_open;
                 v.help_open = false;
                 cx.notify();
@@ -623,12 +622,12 @@ impl LookWindow {
             .shadow_lg()
             .text_color(p.text)
             .when(!show_reload, |d| {
-                d.child(item("more-reload", t!("Yeniden yükle")).on_click(cx.listener(|v, _, window, cx| {
+                d.child(item("more-reload", t!("Reload")).on_click(cx.listener(|v, _, window, cx| {
                     v.more_open = false;
                     v.reload(window, cx);
                 })))
             })
-            .child(item("more-copy", t!("Yolu kopyala")).on_click(cx.listener(|v, _, _, cx| {
+            .child(item("more-copy", t!("Copy path")).on_click(cx.listener(|v, _, _, cx| {
                 cx.write_to_clipboard(ClipboardItem::new_string(v.path.to_string_lossy().into_owned()));
                 v.more_open = false;
                 cx.notify();
@@ -700,12 +699,12 @@ impl LookWindow {
                 })
                 .collect()
         };
-        let (full, prev, next) = (tx("Tam ekran", "Full screen"), tx("Önceki dosya", "Previous file"), tx("Sonraki dosya", "Next file"));
-        let (reload, open, close) = (tx("Yeniden yükle", "Reload"), tx("Varsayılan programla aç", "Open with the default program"), tx("Önizlemeyi kapat", "Close the preview"));
+        let (full, prev, next) = (t!("Full screen"), t!("Previous file"), t!("Next file"));
+        let (reload, open, close) = (t!("Reload"), t!("Open with the default program"), t!("Close the preview"));
         let window_rows = vec![
             row(full.into(), "F11", vec![small("help-full".into(), L::Maximize, full.into()).on_click(cx.listener(|_, _, window, _| window.toggle_fullscreen())).into_any_element()]),
             row(
-                tx("Önceki / sonraki dosya", "Previous / next file").into(),
+                t!("Previous / next file").into(),
                 "← → · ↑ ↓",
                 vec![
                     small("help-prev".into(), L::ArrowLeft, prev.into()).on_click(|_, _, _| crate::look::app::step(false)).into_any_element(),
@@ -715,7 +714,7 @@ impl LookWindow {
             row(reload.into(), "F5", vec![small("help-reload".into(), L::RefreshCw, reload.into()).on_click(cx.listener(|v, _, window, cx| v.reload(window, cx))).into_any_element()]),
             row(
                 open.into(),
-                tx("Enter", "Enter"),
+                t!("Enter"),
                 vec![small("help-open".into(), L::ExternalLink, open.into())
                     .on_click(cx.listener(|v, _, window, _| {
                         v.open_file();
@@ -725,11 +724,11 @@ impl LookWindow {
             ),
             row(
                 close.into(),
-                &format!("{} · {}", tx("Esc", "Esc"), tx("Boşluk", "Space")),
+                &format!("{} · {}", t!("Esc"), t!("Space")),
                 vec![small("help-close".into(), L::X, close.into()).on_click(|_, window, _| window.remove_window()).into_any_element()],
             ),
-            row(tx("Seçili metni kopyala", "Copy the selected text").into(), "Ctrl + C", vec![]),
-            row(tx("Bu tabloyu göster veya gizle", "Show or hide this table").into(), "F1", vec![]),
+            row(t!("Copy the selected text").into(), "Ctrl + C", vec![]),
+            row(t!("Show or hide this table").into(), "F1", vec![]),
         ];
         v_flex()
             .id("look-help")
@@ -755,8 +754,8 @@ impl LookWindow {
                     .pt_2()
                     .items_center()
                     .justify_between()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(tx("Kısayollar ve komutlar", "Shortcuts and commands")))
-                    .child(small("help-x".into(), L::X, tx("Kapat", "Close").into()).on_click(cx.listener(|v, _, _, cx| {
+                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(t!("Shortcuts and commands")))
+                    .child(small("help-x".into(), L::X, t!("Close").into()).on_click(cx.listener(|v, _, _, cx| {
                         v.help_open = false;
                         cx.notify();
                     }))),
@@ -770,15 +769,15 @@ impl LookWindow {
                     .border_color(p.border)
                     .text_xs()
                     .text_color(p.text_secondary)
-                    .child(div().flex_1().child(tx("Eylem", "Action")))
-                    .child(div().w(px(150.)).child(tx("Kısayol", "Shortcut")))
-                    .child(div().w(px(60.)).flex().justify_end().child(tx("Düğme", "Button"))),
+                    .child(div().flex_1().child(t!("Action")))
+                    .child(div().w(px(150.)).child(t!("Shortcut")))
+                    .child(div().w(px(60.)).flex().justify_end().child(t!("Button"))),
             )
             .when(!viewer_rows.is_empty(), |d| {
-                d.child(section(tx("Bu dosya", "This file")))
+                d.child(section(t!("This file")))
                     .children(viewer_rows.iter().enumerate().map(|(i, item)| row(item.label.clone(), &item.keys, viewer_buttons(item, i))).collect::<Vec<_>>())
             })
-            .child(section(tx("Pencere", "Window")))
+            .child(section(t!("Window")))
             .children(window_rows)
     }
 

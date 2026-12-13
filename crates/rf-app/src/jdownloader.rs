@@ -13,7 +13,6 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::tx;
 
 /// JDownloader's winget package: the official installer, hosted by installer.jdownloader.org (winget checks its SHA-256).
 pub(crate) const WINGET_ID: &str = "AppWork.JDownloader";
@@ -86,9 +85,9 @@ pub(crate) fn ensure_api_enabled(dir: &Path) -> Result<bool, String> {
         return Ok(false);
     }
     if let Some(parent) = file.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", tx("cfg klasörü oluşturulamadı", "Could not create the cfg folder")))?;
+        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", crate::t!("Could not create the cfg folder")))?;
     }
-    std::fs::write(&file, new).map_err(|e| format!("{}: {e}", tx("JDownloader'ın ayarı yazılamadı", "Could not write JDownloader's setting")))?;
+    std::fs::write(&file, new).map_err(|e| format!("{}: {e}", crate::t!("Could not write JDownloader's setting")))?;
     Ok(true)
 }
 
@@ -113,7 +112,7 @@ pub(crate) fn start(dir: &Path) -> Result<(), String> {
         .current_dir(dir)
         .spawn()
         .map(|_| ())
-        .map_err(|e| format!("{}: {e}", tx("JDownloader açılamadı", "JDownloader could not be started")))
+        .map_err(|e| format!("{}: {e}", crate::t!("JDownloader could not be started")))
 }
 
 /// Waits until JDownloader is up (`up` true) or down, asking every 2 s; false when `limit` passed without that.
@@ -140,7 +139,7 @@ pub(crate) fn install_blocking() -> Result<(), String> {
         .args(["install", "--id", WINGET_ID, "-e", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"])
         .creation_flags(CREATE_NO_WINDOW)
         .output()
-        .map_err(|e| format!("{}: {e}", tx("winget başlatılamadı", "winget could not be started")))?;
+        .map_err(|e| format!("{}: {e}", crate::t!("winget could not be started")))?;
     if !out.status.success() {
         // (the reason sits at the end of winget's output; the beginning is its spinner)
         let mut all = out.stdout;
@@ -150,9 +149,9 @@ pub(crate) fn install_blocking() -> Result<(), String> {
         while at > 0 && !text.is_char_boundary(at) {
             at -= 1;
         }
-        return Err(format!("{} ({} {}): {}", tx("winget başarısız", "winget failed"), tx("kod", "code"), out.status.code().unwrap_or(-1), text[at..].trim()));
+        return Err(format!("{} ({} {}): {}", crate::t!("winget failed"), crate::t!("code"), out.status.code().unwrap_or(-1), text[at..].trim()));
     }
-    let dir = install_dir().ok_or_else(|| tx("Kurulum bitti ama JDownloader2.exe bulunamadı", "The install finished but JDownloader2.exe was not found").to_string())?;
+    let dir = install_dir().ok_or_else(|| crate::t!("The install finished but JDownloader2.exe was not found").to_string())?;
     ensure_api_enabled(&dir).map(|_| ())
 }
 
@@ -160,20 +159,20 @@ pub(crate) fn install_blocking() -> Result<(), String> {
 /// reads its answer. Blocking: it is called away from the interface thread.
 pub(crate) fn check_blocking() -> Result<bool, String> {
     if !running() {
-        let dir = install_dir().ok_or_else(|| tx("JDownloader kurulu değil", "JDownloader is not installed").to_string())?;
+        let dir = install_dir().ok_or_else(|| crate::t!("JDownloader is not installed").to_string())?;
         ensure_api_enabled(&dir)?;
         start(&dir)?;
         // (JDownloader takes a moment to open; if it never answers, opening it once by hand is what makes it read the settings we
         // may have just written)
         if !wait_until(true, Duration::from_secs(120)) {
-            return Err(tx("JDownloader açılmadı; bir kez elle başlatın.", "JDownloader did not come up; start it once by hand.").to_string());
+            return Err(crate::t!("JDownloader did not come up; start it once by hand.").to_string());
         }
     }
-    api("update/runUpdateCheck", Duration::from_secs(30)).map_err(|e| format!("{}: {e}", tx("Güncelleme araması başlatılamadı", "Could not start the update check")))?;
+    api("update/runUpdateCheck", Duration::from_secs(30)).map_err(|e| format!("{}: {e}", crate::t!("Could not start the update check")))?;
     // (JDownloader asks its servers in its own time; the answer is there a little later)
     std::thread::sleep(Duration::from_secs(15));
     api("update/isUpdateAvailable", Duration::from_secs(30))
-        .map_err(|e| format!("{}: {e}", tx("Güncelleme sonucu okunamadı", "Could not read the update check's answer")))
+        .map_err(|e| format!("{}: {e}", crate::t!("Could not read the update check's answer")))
         .map(|v| v.as_bool().unwrap_or(false))
 }
 
@@ -224,17 +223,17 @@ fn push_history(e: &UpdateEntry) {
 /// Installs the update JDownloader is holding: it is told to restart and update (it closes, installs and comes back by itself),
 /// and what changed is read out of `build.json` around it and remembered. Blocking: it is called away from the interface thread.
 pub(crate) fn update_blocking() -> Result<UpdateEntry, String> {
-    let dir = install_dir().ok_or_else(|| tx("JDownloader kurulu değil", "JDownloader is not installed").to_string())?;
-    let before = read_build(&dir).ok_or_else(|| tx("JDownloader'ın build.json dosyası okunamadı", "Could not read JDownloader's build.json").to_string())?;
+    let dir = install_dir().ok_or_else(|| crate::t!("JDownloader is not installed").to_string())?;
+    let before = read_build(&dir).ok_or_else(|| crate::t!("Could not read JDownloader's build.json").to_string())?;
     // (JDownloader cuts the connection when it closes for the update: an error here is the normal case)
     let _ = api("update/restartAndUpdate", Duration::from_secs(30));
     if !wait_until(false, Duration::from_secs(60)) {
-        return Err(tx("JDownloader güncelleme için kapanmadı", "JDownloader did not close for the update").to_string());
+        return Err(crate::t!("JDownloader did not close for the update").to_string());
     }
     if !wait_until(true, Duration::from_secs(300)) {
-        return Err(tx("JDownloader güncellemeden sonra açılmadı", "JDownloader did not come back up after the update").to_string());
+        return Err(crate::t!("JDownloader did not come back up after the update").to_string());
     }
-    let after = read_build(&dir).ok_or_else(|| tx("JDownloader'ın build.json dosyası okunamadı", "Could not read JDownloader's build.json").to_string())?;
+    let after = read_build(&dir).ok_or_else(|| crate::t!("Could not read JDownloader's build.json").to_string())?;
     let e = UpdateEntry { when: chrono::Local::now().format("%Y-%m-%d %H:%M").to_string(), changes: diff(&before, &after) };
     push_history(&e);
     Ok(e)
