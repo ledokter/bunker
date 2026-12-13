@@ -10,7 +10,8 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::geometry::{self, Rect};
-use super::viewer::{Prepared, Probe, Viewer, pick};
+use super::viewer::{HelpButton, HelpItem, Prepared, Probe, Viewer, pick};
+use crate::i18n::tx;
 use crate::look::config::LookSettings;
 use crate::t;
 use crate::theme::{self, Palette};
@@ -58,6 +59,8 @@ pub struct LookWindow {
     /// The bar over the content is on the screen (only for `overlay_titlebar`; the other bar is always there).
     chrome_shown: bool,
     more_open: bool,
+    /// The help table (the "?" button, F1): stays open from file to file, until closed.
+    help_open: bool,
     pub(crate) busy: bool,
     /// Gövdeden sürükleme dosyayı dışarı sürükler (kendi sürüklemesi olmayan içerikte).
     pub(crate) drag_by_body: bool,
@@ -236,6 +239,7 @@ impl LookWindow {
             overlay_titlebar: false,
             chrome_shown: false,
             more_open: false,
+            help_open: false,
             busy: false,
             drag_by_body: true,
             drag_from: None,
@@ -548,12 +552,22 @@ impl LookWindow {
                     v.reload(window, cx);
                 })))
             })
+            // what can be done here and with which keys, with a button for each (the user, 2026-12-13)
+            .child(
+                self.button("look-help", L::CircleQuestionMark, tx("Kısayollar ve komutlar (F1)", "Shortcuts and commands (F1)").into(), self.help_open, p)
+                    .on_click(cx.listener(|v, _, _, cx| {
+                        v.help_open = !v.help_open;
+                        v.more_open = false;
+                        cx.notify();
+                    })),
+            )
             // full screen also with F11 and a double click on a video; a button says it is there (the user, 2026-12-13)
             .child(self.button("look-fullscreen", L::Maximize, crate::i18n::tx("Tam ekran (F11)", "Full screen (F11)").into(), false, p).on_click(
                 cx.listener(|_, _, window, _| window.toggle_fullscreen()),
             ))
             .child(self.button("look-more", L::Ellipsis, t!("Diğer").into(), self.more_open, p).on_click(cx.listener(|v, _, _, cx| {
                 v.more_open = !v.more_open;
+                v.help_open = false;
                 cx.notify();
             })));
         TitleBar::new()
@@ -638,6 +652,136 @@ impl LookWindow {
             }))
     }
 
+    /// The help table: Action | Shortcut | Button, the shown file's rows first (its viewer's), then the window's. A click on a button
+    /// leaves the table open (Zoom in can be clicked again and again), except the ones that close the window.
+    fn render_help(&self, p: &Palette, width: f32, cx: &mut Context<Self>) -> impl IntoElement {
+        let key_chip = |k: &str| div().px_1().rounded(px(3.)).bg(p.hover).text_xs().text_color(p.text_secondary).whitespace_nowrap().child(k.to_string());
+        let keys_cell = |keys: &str| {
+            h_flex().w(px(150.)).flex_shrink_0().flex_wrap().gap_1().children(keys.split(" · ").map(|k| key_chip(k)).collect::<Vec<_>>())
+        };
+        let small = |id: ElementId, icon: L, tip: SharedString| {
+            div()
+                .id(id)
+                .size(px(26.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(theme::RADIUS_SM)
+                .hover(|s| s.bg(p.hover))
+                .active(|s| s.bg(p.pressed))
+                .child(Icon::new(icon).size(px(14.)))
+                .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip.clone()).build(w, cx))
+        };
+        let row = |label: SharedString, keys: &str, buttons: Vec<AnyElement>| {
+            h_flex()
+                .gap_2()
+                .py_1()
+                .items_center()
+                .border_b_1()
+                .border_color(p.border)
+                .child(div().flex_1().min_w_0().text_sm().child(label))
+                .child(keys_cell(keys))
+                .child(h_flex().w(px(60.)).flex_shrink_0().justify_end().gap_0p5().children(buttons))
+        };
+        let section = |title: &'static str| div().pt_3().pb_1().text_xs().font_weight(FontWeight::SEMIBOLD).text_color(p.text_secondary).child(title);
+        let viewer_rows: Vec<HelpItem> = self.viewer.help();
+        let viewer_buttons = |item: &HelpItem, row_ix: usize| -> Vec<AnyElement> {
+            item.buttons
+                .iter()
+                .enumerate()
+                .map(|(i, b): (usize, &HelpButton)| {
+                    let action = b.action.clone();
+                    small(ElementId::NamedInteger("help-viewer".into(), (row_ix * 8 + i) as u64), b.icon, b.tip.clone())
+                        .on_click(cx.listener(move |_, _, window, cx| {
+                            action(window, cx);
+                            cx.notify();
+                        }))
+                        .into_any_element()
+                })
+                .collect()
+        };
+        let (full, prev, next) = (tx("Tam ekran", "Full screen"), tx("Önceki dosya", "Previous file"), tx("Sonraki dosya", "Next file"));
+        let (reload, open, close) = (tx("Yeniden yükle", "Reload"), tx("Varsayılan programla aç", "Open with the default program"), tx("Önizlemeyi kapat", "Close the preview"));
+        let window_rows = vec![
+            row(full.into(), "F11", vec![small("help-full".into(), L::Maximize, full.into()).on_click(cx.listener(|_, _, window, _| window.toggle_fullscreen())).into_any_element()]),
+            row(
+                tx("Önceki / sonraki dosya", "Previous / next file").into(),
+                "← → · ↑ ↓",
+                vec![
+                    small("help-prev".into(), L::ArrowLeft, prev.into()).on_click(|_, _, _| crate::look::app::step(false)).into_any_element(),
+                    small("help-next".into(), L::ArrowRight, next.into()).on_click(|_, _, _| crate::look::app::step(true)).into_any_element(),
+                ],
+            ),
+            row(reload.into(), "F5", vec![small("help-reload".into(), L::RefreshCw, reload.into()).on_click(cx.listener(|v, _, window, cx| v.reload(window, cx))).into_any_element()]),
+            row(
+                open.into(),
+                tx("Enter", "Enter"),
+                vec![small("help-open".into(), L::ExternalLink, open.into())
+                    .on_click(cx.listener(|v, _, window, _| {
+                        v.open_file();
+                        window.remove_window();
+                    }))
+                    .into_any_element()],
+            ),
+            row(
+                close.into(),
+                &format!("{} · {}", tx("Esc", "Esc"), tx("Boşluk", "Space")),
+                vec![small("help-close".into(), L::X, close.into()).on_click(|_, window, _| window.remove_window()).into_any_element()],
+            ),
+            row(tx("Seçili metni kopyala", "Copy the selected text").into(), "Ctrl + C", vec![]),
+            row(tx("Bu tabloyu göster veya gizle", "Show or hide this table").into(), "F1", vec![]),
+        ];
+        v_flex()
+            .id("look-help")
+            .absolute()
+            .top(theme::TITLEBAR_H)
+            .right_0()
+            .bottom_0()
+            // (a narrow window: the table takes all of it rather than squeezing its columns)
+            .w(px(if width < 420.0 { width } else { 380. }))
+            .px_3()
+            .pb_3()
+            .overflow_y_scroll()
+            // a press in the table is not also a press on the content under it (a video would pause)
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_scroll(|_, _, cx| cx.stop_propagation())
+            .bg(p.card_bg)
+            .border_l_1()
+            .border_color(p.border)
+            .shadow_lg()
+            .text_color(p.text)
+            .child(
+                h_flex()
+                    .pt_2()
+                    .items_center()
+                    .justify_between()
+                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(tx("Kısayollar ve komutlar", "Shortcuts and commands")))
+                    .child(small("help-x".into(), L::X, tx("Kapat", "Close").into()).on_click(cx.listener(|v, _, _, cx| {
+                        v.help_open = false;
+                        cx.notify();
+                    }))),
+            )
+            .child(
+                h_flex()
+                    .gap_2()
+                    .pt_2()
+                    .pb_1()
+                    .border_b_1()
+                    .border_color(p.border)
+                    .text_xs()
+                    .text_color(p.text_secondary)
+                    .child(div().flex_1().child(tx("Eylem", "Action")))
+                    .child(div().w(px(150.)).child(tx("Kısayol", "Shortcut")))
+                    .child(div().w(px(60.)).flex().justify_end().child(tx("Düğme", "Button"))),
+            )
+            .when(!viewer_rows.is_empty(), |d| {
+                d.child(section(tx("Bu dosya", "This file")))
+                    .children(viewer_rows.iter().enumerate().map(|(i, item)| row(item.label.clone(), &item.keys, viewer_buttons(item, i))).collect::<Vec<_>>())
+            })
+            .child(section(tx("Pencere", "Window")))
+            .children(window_rows)
+    }
+
     /// Görüntüleyicinin içeriği; gövdeden sürükleme dosyayı dışarı sürükler.
     fn render_content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let inner = self.viewer.render(window, cx);
@@ -689,6 +833,7 @@ impl Render for LookWindow {
         let width = f32::from(window.viewport_size().width);
         let bar = show_bar.then(|| self.render_bar(&p, width, cx).into_any_element());
         let more = self.more_open.then(|| self.render_more(&p, cx).into_any_element());
+        let help = self.help_open.then(|| self.render_help(&p, width, cx).into_any_element());
         div()
             .id("look-root")
             // a press in the preview while Space is held: letting Space go does not close it (issue 404)
@@ -724,6 +869,16 @@ impl Render for LookWindow {
                     return;
                 }
                 match k {
+                    // Esc closes the help table first, the window only after
+                    "escape" if v.help_open => {
+                        v.help_open = false;
+                        cx.notify();
+                    }
+                    "f1" => {
+                        v.help_open = !v.help_open;
+                        v.more_open = false;
+                        cx.notify();
+                    }
                     "escape" | "space" => window.remove_window(),
                     "enter" => {
                         v.open_file();
@@ -762,6 +917,7 @@ impl Render for LookWindow {
                     )
                 }
             })
+            .when_some(help, |d, h| d.child(h))
             .when_some(more, |d, m| d.child(m))
     }
 }

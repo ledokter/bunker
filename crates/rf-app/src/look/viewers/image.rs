@@ -10,6 +10,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -17,7 +18,8 @@ use rf_win::look::decode::DecodedSource;
 use rf_win::thumbs::Bgra;
 
 use super::zoom;
-use crate::look::viewer::{MoreItem, Prepared, Probe, ThemeChoice, Viewer};
+use crate::i18n::tx;
+use crate::look::viewer::{HelpButton, HelpItem, MoreItem, Prepared, Probe, ThemeChoice, Viewer};
 use crate::look::config::LookSettings;
 use crate::settings::LookImageTheme;
 use crate::t;
@@ -88,6 +90,9 @@ impl Viewer for ImageViewer {
             item(t!("Panoya kopyala"), |v, _, cx| v.copy(cx)),
             item(t!("PNG olarak kaydet…"), |v, _, cx| v.save_png(cx)),
             item(t!("Renkleri ters çevir"), |v, _, cx| v.toggle_invert(cx)),
+            item(tx("90° sağa döndür", "Rotate 90° right"), |v, _, cx| v.rotate(true, cx)),
+            item(tx("90° sola döndür", "Rotate 90° left"), |v, _, cx| v.rotate(false, cx)),
+            item(tx("Hizalama ızgarası", "Alignment grid"), |v, _, cx| v.toggle_grid(cx)),
             item(t!("EXIF bilgisi"), |v, _, cx| {
                 v.show_exif = !v.show_exif;
                 cx.notify();
@@ -102,6 +107,46 @@ impl Viewer for ImageViewer {
                 cx.notify();
             }),
         ]
+    }
+    fn help(&self) -> Vec<HelpItem> {
+        let Some(v) = self.view.clone() else { return vec![] };
+        let button = |icon, tip: &'static str, f: fn(&mut ImageView, &mut Window, &mut Context<ImageView>)| {
+            let v = v.clone();
+            HelpButton { icon, tip: tip.into(), action: Rc::new(move |window: &mut Window, cx: &mut App| v.update(cx, |iv, cx| f(iv, window, cx))) }
+        };
+        let row = |label: &'static str, keys: String, buttons: Vec<HelpButton>| HelpItem { label: label.into(), keys: keys.into(), buttons };
+        let (zoom_in, zoom_out) = (tx("Yakınlaştır", "Zoom in"), tx("Uzaklaştır", "Zoom out"));
+        let (fit, actual) = (tx("Pencereye sığdır", "Fit to window"), tx("Gerçek boyut (%100)", "Actual size (100%)"));
+        let (right, left, grid) = (tx("90° sağa döndür", "Rotate 90° right"), tx("90° sola döndür", "Rotate 90° left"), tx("Hizalama ızgarası", "Alignment grid"));
+        let shift = tx("Shift", "Shift");
+        vec![
+            row(zoom_in, format!("Ctrl + {} · Ctrl + +", tx("tekerlek yukarı", "wheel up")), vec![button(L::ZoomIn, zoom_in, |v, w, cx| v.zoom_by(1.0, w, cx))]),
+            row(zoom_out, format!("Ctrl + {} · Ctrl + -", tx("tekerlek aşağı", "wheel down")), vec![button(L::ZoomOut, zoom_out, |v, w, cx| v.zoom_by(-1.0, w, cx))]),
+            row(fit, format!("{} · Ctrl + 0", tx("Çift tık", "Double-click")), vec![button(L::Scan, fit, |v, _, cx| v.zoom_fit(cx))]),
+            row(actual, "Ctrl + 1".into(), vec![button(L::Search, actual, |v, w, cx| v.zoom_actual(w, cx))]),
+            row(tx("Yakınlaştırılmış resmi kaydır", "Move the zoomed picture"), tx("Tıkla ve sürükle", "Click and drag").into(), vec![]),
+            row(right, "Ctrl + R".into(), vec![button(L::RotateCw, right, |v, _, cx| v.rotate(true, cx))]),
+            row(left, format!("Ctrl + {shift} + R"), vec![button(L::RotateCcw, left, |v, _, cx| v.rotate(false, cx))]),
+            row(grid, "Ctrl + G".into(), vec![button(L::Grid3x3, grid, |v, _, cx| v.toggle_grid(cx))]),
+        ]
+    }
+    /// Ctrl with + - 0 1 (zoom), R (rotate; with Shift the other way) and G (the grid), as in the usual picture viewers. The window
+    /// hands a viewer only the keys with a modifier.
+    fn on_key(&mut self, key: &str, mods: &Modifiers, window: &mut Window, cx: &mut App) -> bool {
+        let Some(v) = self.view.clone() else { return false };
+        if !mods.control || mods.alt || mods.platform {
+            return false;
+        }
+        match key {
+            "+" | "=" | "plus" => v.update(cx, |v, cx| v.zoom_by(1.0, window, cx)),
+            "-" | "minus" => v.update(cx, |v, cx| v.zoom_by(-1.0, window, cx)),
+            "0" => v.update(cx, |v, cx| v.zoom_fit(cx)),
+            "1" => v.update(cx, |v, cx| v.zoom_actual(window, cx)),
+            "r" => v.update(cx, |v, cx| v.rotate(!mods.shift, cx)),
+            "g" => v.update(cx, |v, cx| v.toggle_grid(cx)),
+            _ => return false,
+        }
+        true
     }
     fn cleanup(&mut self) {
         if let Some(active) = self.active.take() {
@@ -196,6 +241,15 @@ pub struct ImageView {
     show_exif: bool,
     raw_detail: Option<Task<()>>,
     pending_actions: PendingActions,
+    /// Quarter turns clockwise the user asked for (0 to 3): the preview only, the file is never changed.
+    rotation: u8,
+    /// Quarter turns the pixels in `frames` and `thumb` carry now; they catch up with `rotation` off the UI thread (a 24 MP
+    /// photo is 96 MB to move), and new pixels (the full picture after the thumbnail, a RAW's detail) start again from 0.
+    turned: u8,
+    turn_task: Option<Task<()>>,
+    turn_generation: u64,
+    /// The alignment grid over the picture.
+    grid: bool,
     _tasks: Vec<Task<()>>,
 }
 
@@ -316,6 +370,11 @@ impl ImageView {
             show_exif: false,
             raw_detail: None,
             pending_actions: PendingActions::default(),
+            rotation: 0,
+            turned: 0,
+            turn_task: None,
+            turn_generation: 0,
+            grid: false,
             _tasks: Vec::new(),
         };
         // pencere kapanınca ya da başka dosyaya geçilince GPU dokuları bırakılır
@@ -369,6 +428,8 @@ impl ImageView {
                     if v.active.get() && v.frames.is_empty() {
                         v.dims.get_or_insert((t.width as f32, t.height as f32));
                         v.thumb = render_image(&t);
+                        v.turned = 0;
+                        v.catch_up_rotation(cx);
                         cx.notify();
                     }
                 });
@@ -410,6 +471,9 @@ impl ImageView {
                 if let Some(t) = self.thumb.take() {
                     cx.drop_image(t, None);
                 }
+                // new pixels, upright: the turn the user asked for is made again on them
+                self.turned = 0;
+                self.catch_up_rotation(cx);
                 self.state = State::Ready;
                 if self.frames.len() > 1 {
                     self.animate(cx);
@@ -590,6 +654,91 @@ impl ImageView {
         .detach();
     }
 
+    /// The wheel's zoom from the keyboard or a button: the middle of the window stays where it is.
+    pub fn zoom_by(&mut self, notches: f32, window: &mut Window, cx: &mut Context<Self>) {
+        let area = area_of(window);
+        let Some((z, fit, _)) = self.layout(area) else { return };
+        let nz = zoom::step(z, fit, notches);
+        self.offset = zoom::zoom_offset(self.offset, (area.0 / 2.0, area.1 / 2.0), z, nz);
+        self.zoom = if (nz - fit).abs() < 1e-6 { None } else { Some(nz) };
+        self.show_label(cx);
+        cx.notify();
+    }
+
+    /// The whole picture in the window, as a double click does.
+    pub fn zoom_fit(&mut self, cx: &mut Context<Self>) {
+        self.zoom = None;
+        self.show_label(cx);
+        cx.notify();
+    }
+
+    /// One picture pixel to one screen pixel, around the middle of the window.
+    pub fn zoom_actual(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let area = area_of(window);
+        let Some((z, fit, _)) = self.layout(area) else { return };
+        self.offset = zoom::zoom_offset(self.offset, (area.0 / 2.0, area.1 / 2.0), z, 1.0);
+        self.zoom = if (1.0 - fit).abs() < 1e-6 { None } else { Some(1.0) };
+        self.show_label(cx);
+        cx.notify();
+    }
+
+    pub fn toggle_grid(&mut self, cx: &mut Context<Self>) {
+        self.grid = !self.grid;
+        cx.notify();
+    }
+
+    /// A quarter turn of the shown picture (the file stays as it is; "Save as PNG" and "Copy" take the picture as shown).
+    pub fn rotate(&mut self, clockwise: bool, cx: &mut Context<Self>) {
+        self.rotation = (self.rotation + if clockwise { 1 } else { 3 }) % 4;
+        self.catch_up_rotation(cx);
+    }
+
+    /// Turns the pixels from where they are (`turned`) to where the user wants them (`rotation`), off the UI thread. A newer turn
+    /// asked meanwhile drops this one's result (the generation) and starts from the pixels as they are.
+    fn catch_up_rotation(&mut self, cx: &mut Context<Self>) {
+        self.turn_generation = self.turn_generation.wrapping_add(1);
+        self.turn_task = None;
+        let turns = (self.rotation + 4 - self.turned) % 4;
+        if turns == 0 || (self.frames.is_empty() && self.thumb.is_none()) {
+            return;
+        }
+        // an inversion on its way works on the unturned pixels: it is made again once they are turned
+        self.invert_generation = self.invert_generation.wrapping_add(1);
+        self.invert_task = None;
+        let (frames, thumb) = (self.frames.clone(), self.thumb.clone());
+        let (generation, target) = (self.turn_generation, self.rotation);
+        let turn = move |img: &Arc<RenderImage>| {
+            let b = pixels_of(img)?;
+            let (data, width, height) = rotate_bgra(&b.data, b.width, b.height, turns);
+            render_image_owned(Bgra { width, height, data })
+        };
+        let work = cx.background_spawn(async move {
+            let frames = frames.iter().map(&turn).collect::<Option<Vec<_>>>();
+            (frames, thumb.as_ref().and_then(turn))
+        });
+        self.turn_task = Some(cx.spawn(async move |this, cx| {
+            let (frames, thumb) = work.await;
+            let _ = this.update(cx, |v, cx| {
+                if !v.active.get() || v.turn_generation != generation {
+                    return;
+                }
+                v.turn_task = None;
+                let Some(frames) = frames else { return };
+                for img in std::mem::replace(&mut v.frames, frames).into_iter().chain(std::mem::replace(&mut v.thumb, thumb)) {
+                    cx.drop_image(img, None);
+                }
+                if turns % 2 == 1 {
+                    v.dims = v.dims.map(|(w, h)| (h, w));
+                }
+                v.turned = target;
+                v.zoom = None;
+                v.offset = (0.0, 0.0);
+                v.refresh_inversion(cx);
+                cx.notify();
+            });
+        }));
+    }
+
     fn show_label(&mut self, cx: &mut Context<Self>) {
         self.label_until = Some(Instant::now() + Duration::from_millis(900));
         self.label_task = Some(cx.spawn(async move |this, cx| {
@@ -687,6 +836,9 @@ impl Render for ImageView {
                 );
             }
             root = root.child(gpui_kit::img(img_src).absolute().left(px(ox)).top(px(oy)).w(px(shown.0)).h(px(shown.1)).object_fit(ObjectFit::Fill));
+            if self.grid {
+                root = root.child(grid_overlay(ox, oy, shown));
+            }
         } else if let State::Failed(e) = &self.state {
             root = root.child(
                 v_flex()
@@ -730,13 +882,74 @@ impl Render for ImageView {
     }
 }
 
+/// `px` (BGRA, `w` × `h`) turned `turns` quarter turns clockwise; gives the pixels and their new width and height.
+fn rotate_bgra(px: &[u8], w: u32, h: u32, turns: u8) -> (Vec<u8>, u32, u32) {
+    let (w, h) = (w as usize, h as usize);
+    let turns = turns % 4;
+    let (nw, nh) = if turns % 2 == 1 { (h, w) } else { (w, h) };
+    let mut out = vec![0u8; px.len()];
+    for y in 0..h {
+        for x in 0..w {
+            let (nx, ny) = match turns {
+                1 => (h - 1 - y, x),
+                2 => (w - 1 - x, h - 1 - y),
+                3 => (y, w - 1 - x),
+                _ => (x, y),
+            };
+            let (from, to) = ((y * w + x) * 4, (ny * nw + nx) * 4);
+            out[to..to + 4].copy_from_slice(&px[from..from + 4]);
+        }
+    }
+    (out, nw as u32, nh as u32)
+}
+
+/// The alignment grid over a picture shown at (`ox`, `oy`), `shown` big: a line every twelfth, the thirds marked more (the rule of
+/// thirds), each white line with a dark one beside it so it shows on a light picture too. Plain boxes without listeners: the
+/// picture's own drag and wheel go on working through them.
+fn grid_overlay(ox: f32, oy: f32, shown: (f32, f32)) -> Div {
+    let mut d = div().absolute().left(px(ox)).top(px(oy)).w(px(shown.0)).h(px(shown.1)).overflow_hidden();
+    for i in 1..12 {
+        let alpha = if i % 4 == 0 { 0.55 } else { 0.22 };
+        let (x, y) = ((shown.0 * i as f32 / 12.0).round(), (shown.1 * i as f32 / 12.0).round());
+        d = d
+            .child(div().absolute().left(px(x + 1.0)).top_0().bottom_0().w(px(1.)).bg(hsla(0., 0., 0., 0.25)))
+            .child(div().absolute().left(px(x)).top_0().bottom_0().w(px(1.)).bg(hsla(0., 0., 1., alpha)))
+            .child(div().absolute().top(px(y + 1.0)).left_0().right_0().h(px(1.)).bg(hsla(0., 0., 0., 0.25)))
+            .child(div().absolute().top(px(y)).left_0().right_0().h(px(1.)).bg(hsla(0., 0., 1., alpha)));
+    }
+    d
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
 
     use rf_win::thumbs::Bgra;
 
-    use super::{FileStamp, ImageAction, PendingActions, detail_improves, encode_png, invert_pixels};
+    use super::{FileStamp, ImageAction, PendingActions, detail_improves, encode_png, invert_pixels, rotate_bgra};
+
+    /// A 2 × 3 picture whose pixels carry their number: a quarter turn each way puts them where they belong, four bring it back.
+    #[test]
+    fn a_quarter_turn_moves_every_pixel_where_it_belongs() {
+        // 0 1
+        // 2 3
+        // 4 5
+        let px: Vec<u8> = (0u8..6).flat_map(|n| [n, n, n, 255]).collect();
+        let first = |v: &[u8]| v.chunks(4).map(|p| p[0]).collect::<Vec<_>>();
+        let (cw, w, h) = rotate_bgra(&px, 2, 3, 1);
+        assert_eq!((w, h), (3, 2));
+        assert_eq!(first(&cw), [4, 2, 0, 5, 3, 1], "clockwise: the left column becomes the top row, bottom first");
+        let (ccw, _, _) = rotate_bgra(&px, 2, 3, 3);
+        assert_eq!(first(&ccw), [1, 3, 5, 0, 2, 4], "anticlockwise: the right column becomes the top row");
+        let (half, w, h) = rotate_bgra(&px, 2, 3, 2);
+        assert_eq!((w, h), (2, 3));
+        assert_eq!(first(&half), [5, 4, 3, 2, 1, 0]);
+        let mut back = (px.clone(), 2, 3);
+        for _ in 0..4 {
+            back = rotate_bgra(&back.0, back.1, back.2, 1);
+        }
+        assert_eq!(back, (px, 2, 3), "four quarter turns give the picture back");
+    }
 
     #[test]
     fn detail_must_add_pixels_without_changing_the_crop() {

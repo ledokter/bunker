@@ -107,6 +107,22 @@ pub struct MoreItem {
     pub action: Rc<dyn Fn(&mut Window, &mut App)>,
 }
 
+/// One row of the preview's help table (the "?" button, F1): what it does, the keys or the mouse gesture that do it, and buttons
+/// that do it with a click (the user, 2026-12-13: "buttons to act with the mouse too").
+#[derive(Clone)]
+pub struct HelpItem {
+    pub label: SharedString,
+    pub keys: SharedString,
+    pub buttons: Vec<HelpButton>,
+}
+
+#[derive(Clone)]
+pub struct HelpButton {
+    pub icon: gpui_kit::assets::IconName,
+    pub tip: SharedString,
+    pub action: Rc<dyn Fn(&mut Window, &mut App)>,
+}
+
 pub trait Viewer: 'static {
     fn name(&self) -> &'static str;
     fn priority(&self) -> i32;
@@ -122,6 +138,10 @@ pub trait Viewer: 'static {
     fn prepare(&mut self, f: &Probe, cx: &mut App) -> Prepared;
     fn render(&mut self, window: &mut Window, cx: &mut App) -> AnyElement;
     fn more_menu(&self) -> Vec<MoreItem> {
+        vec![]
+    }
+    /// The rows this viewer adds to the help table, above the window's own.
+    fn help(&self) -> Vec<HelpItem> {
         vec![]
     }
     /// Pencerenin işlemediği (değiştiricili) tuşlar; işlendiyse true.
