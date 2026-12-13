@@ -34,7 +34,7 @@ windows-collections.workspace = true
 notify.workspace = true
 windows-registry = "0.6"
 rayon.workspace = true
-# the duplicate finder's content hashes (#1378); the same crate rf-nearby already uses
+# the duplicate finder's content hashes (#1378)
 blake3 = "1"
 chrono.workspace = true
 serde.workspace = true

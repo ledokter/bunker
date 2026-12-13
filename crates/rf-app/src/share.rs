@@ -2,7 +2,7 @@
 //!
 //! WHY NOT WINDOWS' SHARE SHEET ANY MORE: the sheet (`rf_win::share`, issue 48) stayed an empty frosted window on some PCs and froze
 //! the app with it, and what it offers cannot be changed. The menu offers what is asked for most: a new e-mail with the files
-//! attached, copying the files or their paths, Ferry to the network's other devices, and the user's own programs, which they add,
+//! attached, copying the files or their paths, and the user's own programs, which they add,
 //! change and remove in Settings > Appearance like the toolbar's commands (`crate::quick_commands::CommandList::Share`).
 
 use std::path::PathBuf;
@@ -48,7 +48,6 @@ fn items(paths: &[PathBuf], cx: &App) -> Vec<Item> {
         let label = if paths.len() > 1 { tx("Yolları kopyala", "Copy the paths") } else { tx("Yolu kopyala", "Copy the path") };
         v.push(Item::action(label, MenuIcon::Lucide(L::Link), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))));
     }
-    v.push(Item::sub(t!("Ferry ile gönder"), MenuIcon::Lucide(L::Send), crate::ferry::menu_items(paths, cx)));
     let own = cx.global::<crate::settings::Settings>().share_targets.clone();
     if !own.is_empty() {
         v.push(Item::Separator);

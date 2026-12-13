@@ -35,7 +35,6 @@ pub enum Page {
     Actions,
     Tags,
     Look,
-    Ferry,
     Search,
     Addons,
     Advanced,
@@ -44,7 +43,7 @@ pub enum Page {
     About,
 }
 
-const PAGES: [(Page, L, &str); 17] = [
+const PAGES: [(Page, L, &str); 16] = [
     (Page::General, L::Settings, "Genel"),
     (Page::Appearance, L::Palette, "Görünüm"),
     (Page::Dock, L::PanelBottom, "Dock"),
@@ -56,7 +55,6 @@ const PAGES: [(Page, L, &str); 17] = [
     (Page::Tags, L::Tag, "Etiketler"),
     (Page::Look, L::Eye, "DirectLook"),
     (Page::Search, L::Search, "HyperSearch"),
-    (Page::Ferry, L::Send, "Ferry"),
     (Page::Addons, L::Package, "Eklentiler"),
     (Page::Advanced, L::Wrench, "Gelişmiş"),
     (Page::Speed, L::Gauge, "Hız testi"),
@@ -66,9 +64,8 @@ const PAGES: [(Page, L, &str); 17] = [
 
 /// The pages that are experimental: marked with a small "Deneysel" pill in the page list and "(deneysel)" in their title. The mark is
 /// NOT part of the page name in [`PAGES`], so the search and the translations still know the pages as "Dock" and "Masaüstü".
-fn experimental(page: Page) -> bool {
-    // (the Dock and the desktop are no longer experimental since 1.0.7)
-    matches!(page, Page::Ferry)
+fn experimental(_page: Page) -> bool {
+    false
 }
 
 /// The heading of a page: its name, and "(deneysel)" after it for an experimental page.
@@ -327,7 +324,7 @@ fn collect(p: &Palette, s: &Settings, cx: &mut App) -> Vec<Found> {
     COLLECT.with(|c| c.borrow_mut().take()).unwrap_or_default()
 }
 
-/// The old flat page a sub-page is the home of (`nav::from_old`'s other way): its experimental mark and Ferry's "seen" come from it.
+/// The old flat page a sub-page is the home of (`nav::from_old`'s other way): its experimental mark comes from it.
 fn old_page_of(sub: Sub) -> Option<Page> {
     PAGES.iter().map(|x| x.0).find(|&pg| nav::from_old(pg).sub == Some(sub))
 }
@@ -439,7 +436,6 @@ fn build_page(page: Page, p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyEle
         Page::Actions => actions(p, s, cx),
         Page::Tags => tags(p, cx),
         Page::Look => look(p, s, cx),
-        Page::Ferry => crate::ferry::page(p, s, cx),
         Page::Search => quick_search_cards(p, s, cx),
         Page::Addons => crate::addons_page::page(p, cx),
         // the developer tools are a part of Gelişmiş (they had a page of their own)
@@ -1085,7 +1081,6 @@ fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&s
 pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, scroll: &ScrollHandle) -> AnyElement {
     use gpui_kit::component::input::InputState;
     let at = ui(cx).at;
-    let page = at.sub.and_then(old_page_of);
     PAGE_SCROLL.with(|h| *h.borrow_mut() = Some(scroll.clone()));
     let s = cx.global::<Settings>().clone();
     let search = match ui(cx).search.clone() {
@@ -1170,16 +1165,12 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
                 }),
         );
     }
-    // (Ferry's page on screen shows this PC to everyone while it is: `ferry::page_seen`)
     {
         let u = ui(cx);
         u.result_for = result_for_now(&query, u.result_for.as_deref());
         u.query_now = query.clone();
     }
     let page_shown = shows_page(&query, ui(cx).result_for.as_deref());
-    if page_shown && page == Some(Page::Ferry) {
-        crate::ferry::page_seen(window.window_handle(), cx);
-    }
     let cat_name = nav::CATS.iter().find(|c| c.0 == at.cat).map(|c| crate::i18n::t(c.2)).unwrap_or_default();
     let mut path: Option<AnyElement> = None;
     let (title, body): (String, Vec<AnyElement>) = if page_shown {
@@ -3482,8 +3473,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 &pp,
                 crate::i18n::tx("Paylaş menüsündeki uygulamalar", "Apps in the Share menu"),
                 Some(crate::i18n::tx(
-                    "Paylaş menüsünde e-posta, Ferry ve kopyalamanın yanında görünen kendi programlarınız; {selection} paylaşılan dosyaları ekler.",
-                    "Your own programs, shown in the Share menu beside e-mail, Ferry and copying; {selection} passes the shared files.",
+                    "Paylaş menüsünde e-posta ve kopyalamanın yanında görünen kendi programlarınız; {selection} paylaşılan dosyaları ekler.",
+                    "Your own programs, shown in the Share menu beside e-mail and copying; {selection} passes the shared files.",
                 )),
                 button("add-share-target", &pp, crate::i18n::tx("Uygulama ekle", "Add app"), |window, cx| crate::quick_commands::edit(crate::quick_commands::CommandList::Share, None, window, cx)),
             ));
@@ -6396,7 +6387,7 @@ mod desktop_page_tests {
     fn the_experimental_pages_are_marked_and_the_mark_is_not_part_of_their_names() {
         crate::dock_page::while_turkish(|| {
             let exp: Vec<Page> = PAGES.iter().map(|x| x.0).filter(|p| experimental(*p)).collect();
-            assert_eq!(exp, [Page::Ferry], "exactly these (the Dock and the desktop are no longer experimental)");
+            assert_eq!(exp, [], "exactly these (the Dock and the desktop are no longer experimental)");
             for (page, _, name) in PAGES {
                 let title = page_title(page, name);
                 if experimental(page) {

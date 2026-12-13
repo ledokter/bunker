@@ -3123,7 +3123,6 @@
  "969b13a9": "Impossible d'ouvrir la messagerie. Choisissez une application de messagerie par défaut dans les paramètres de Windows.",
  "a7025240": "Application de partage",
  "5043f552": "Applications du menu Partager",
- "bc12870f": "Vos propres programmes, affichés dans le menu Partager à côté de l'e-mail, de Ferry et de la copie ; {selection} transmet les fichiers partagés.",
  "caac83f8": "Ajouter une application",
  "5c9415f3": "Une nouvelle version s'installe d'elle-même. Désactivé, la barre d'état signale qu'une nouvelle version est disponible.",
  "15e67c72": "En bas au-dessus des Paramètres, dans la liste sous les Étiquettes, ou parmi les dossiers épinglés",
@@ -3173,5 +3172,6 @@
  "633614be": "schtasks n'a pas pu être lancé.",
  "0ac9ac57": "Nettoyer l'espace libre quand le PC est inactif",
  "11f774a9": "La tâche n'a pas pu être modifiée :",
- "1657963b": "Sur secteur uniquement, après {n} minutes sans activité. Sur un SSD, Windows efface les cellules libérées (TRIM) ; sur un disque dur, l'espace libre est recouvert de données aléatoires. 10 Go restent toujours libres. Les droits administrateur sont demandés une seule fois."
+ "1657963b": "Sur secteur uniquement, après {n} minutes sans activité. Sur un SSD, Windows efface les cellules libérées (TRIM) ; sur un disque dur, l'espace libre est recouvert de données aléatoires. 10 Go restent toujours libres. Les droits administrateur sont demandés une seule fois.",
+ "43348667": "Vos propres programmes, affichés dans le menu Partager à côté de l'e-mail et de la copie ; {selection} transmet les fichiers partagés."
 }

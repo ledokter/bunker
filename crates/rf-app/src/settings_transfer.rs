@@ -15,7 +15,7 @@ pub const DIALOGS_KEY: &str = "open_save_dialogs";
 pub const PROGRAM_KEYS: &[&str] = &["git_path", "ide_path", "terminal_path", "text_editor_path", "open_rules", "toolbar_commands", "app_icon", "theme_folder"];
 
 /// What this PC keeps to itself: the history of searches and of the folders open, the sessions, the folders apps' dialogs start in,
-/// the weather city, and Ferry's name and inbox. Left out of an export (a private security report: an exported file shared with others
+/// the weather city. Left out of an export (a private security report: an exported file shared with others
 /// carried them), and kept as they are at an import.
 pub const PRIVATE_KEYS: &[&str] = &[
     "search_history",
@@ -26,8 +26,6 @@ pub const PRIVATE_KEYS: &[&str] = &[
     "saved_sessions",
     "dialog_folders",
     "dock_weather_city",
-    "ferry_name",
-    "ferry_inbox",
     "recent_cleared_ms",
     "window",
 ];
@@ -131,8 +129,6 @@ pub fn apply_import(text: String, dialogs: Option<bool>, take_programs: bool, cx
             s.search_history = old.search_history.clone();
             s.dialog_folders = old.dialog_folders.clone();
             s.dock_weather_city = old.dock_weather_city.clone();
-            s.ferry_name = old.ferry_name.clone();
-            s.ferry_inbox = old.ferry_inbox.clone();
             s.recent_cleared_ms = old.recent_cleared_ms;
             if !take_programs {
                 s.git_path = old.git_path.clone();

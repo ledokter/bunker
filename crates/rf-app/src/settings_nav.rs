@@ -68,7 +68,6 @@ pub enum Sub {
     LookContent,
     LookTypes,
     Addons,
-    Ferry,
     Organizer,
     Performance,
     Admin,
@@ -123,7 +122,7 @@ const fn s(sub: Sub, cat: Cat, icon: L, name: &'static str, blurb: &'static str,
 }
 
 /// Every sub-page, in the order of its category's cards.
-pub static SUBS: [SubInfo; 46] = [
+pub static SUBS: [SubInfo; 45] = [
     s(Sub::GeneralLanguage, Cat::General, L::Languages, "Dil ve bölge", "Arayüzün dili, tarih ve boyut biçimi", true),
     s(Sub::GeneralStartup, Cat::General, L::Power, "Başlangıç", "Açılışta ne açılır, Windows ile başlatma, arka planda çalışma", true),
     s(Sub::GeneralOps, Cat::General, L::ListChecks, "İşlemler ve bildirimler", "Kopyalama ilerlemesi, bitince bildirim ve ses", true),
@@ -162,7 +161,6 @@ pub static SUBS: [SubInfo; 46] = [
     s(Sub::LookContent, Cat::Look, L::FileText, "İçerik", "Resim zemini, videolar, metin", true),
     s(Sub::LookTypes, Cat::Look, L::FileType, "Önizlenecek dosyalar", "Hangi dosyaların önizleneceği", true),
     s(Sub::Addons, Cat::Addons, L::Package, "Eklentiler", "Eklentileri kurma ve kaldırma", true),
-    s(Sub::Ferry, Cat::Addons, L::Send, "Ferry", "Yakındaki cihazlara dosya gönderme", true),
     s(Sub::Organizer, Cat::Addons, L::WandSparkles, "Dosya düzenleyici", "Klasörleri kurallarla düzenleme", true),
     s(Sub::Performance, Cat::Advanced, L::Gauge, "Performans", "Çizim yöntemi, performans bilgisi", true),
     s(Sub::Admin, Cat::Advanced, L::ShieldCheck, "Yönetici izinleri", "Yönetici izni gereken özellikler", true),
@@ -221,7 +219,6 @@ pub fn from_old(page: Page) -> Place {
         Page::Actions => Sub::Shortcuts,
         Page::Tags => Sub::Tags,
         Page::Look => Sub::LookWindow,
-        Page::Ferry => Sub::Ferry,
         Page::Search => Sub::HyperSearch,
         Page::Addons => Sub::Addons,
         Page::Advanced => Sub::Performance,
@@ -252,6 +249,8 @@ pub fn place_from_arg(name: &str) -> Place {
         "about" => Place::sub(Sub::About),
         // (DirectLook's own "Settings": its page, as before the categories)
         "directlook" => Place::sub(Sub::LookWindow),
+        // Ferry (gone since 1.4) had a page of its own: an old link opens General
+        "ferry" => Place::cat(Cat::General),
         // a category's own name: its list of cards; anything else is DirectLook's, what the argument was first made for
         other => CATS.iter().find(|c| arg_of_cat(c.0) == other).map_or(Place::sub(Sub::LookWindow), |c| Place::cat(c.0)),
     }
@@ -316,7 +315,6 @@ pub fn arg_of(sub: Sub) -> &'static str {
         Sub::LookContent => "content",
         Sub::LookTypes => "files",
         Sub::Addons => "addons",
-        Sub::Ferry => "ferry",
         Sub::Organizer => "organizer",
         Sub::Performance => "performance",
         Sub::Admin => "admin",

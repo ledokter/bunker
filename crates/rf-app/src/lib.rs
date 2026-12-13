@@ -21,7 +21,6 @@ mod bench_view;
 mod brand;
 mod settings_transfer;
 mod donate;
-mod ferry;
 mod addons;
 mod addons_page;
 mod jdownloader;
@@ -1323,8 +1322,6 @@ pub fn main() {
         // the folder organizer's watchers (only if a rule runs by itself); not in helper processes
         if primary_instance {
             organizer::init(cx);
-            // Ferry (off until the user turns it on): only the main process listens
-            ferry::init(cx);
             // the season's decorations say once that they are on, and where they are turned off
             seasonal::notice_once(cx);
         }

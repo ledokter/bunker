@@ -3,7 +3,7 @@
 //! until the user sends it there.
 //!
 //! WHY: the Share button opened Windows' share sheet, which on some PCs stays an empty frosted window and freezes the app; the
-//! Share menu of our own offers what is asked for most (mail, Ferry, the user's own programs) without it.
+//! Share menu of our own offers what is asked for most (mail, the user's own programs) without it.
 
 use std::path::PathBuf;
 

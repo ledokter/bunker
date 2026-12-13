@@ -1660,18 +1660,6 @@ pub struct Settings {
     /// first start does) and clears this. Off by itself afterwards.
     pub desktop_copy_windows: bool,
 
-    // ---- Ferry (sending files to rustyfiles on the network's other devices; Settings -> "Ferry"; crates/rf-nearby and ferry.rs)
-    /// Ferry runs in the main process (off by default: it listens on a network port, and Windows' firewall may ask about that).
-    pub ferry_enabled: bool,
-    /// Who sees this PC: nobody, its trusted devices (the default), or everyone. "Everyone" lasts ten minutes and a start reads it as
-    /// trusted devices.
-    pub ferry_visibility: FerryVisibility,
-    /// The name the other devices show for this PC; empty: the PC's own name.
-    pub ferry_name: String,
-    /// Where received files go; empty: the Downloads folder.
-    pub ferry_inbox: String,
-    /// Files from a trusted device are taken without asking, into the folder above (on).
-    pub ferry_auto_accept_trusted: bool,
 }
 
 /// Settings -> General: closing the window's only tab.
@@ -1694,16 +1682,6 @@ pub enum NewTabOpens {
     Current,
     /// The folder in `new_tab_folder` (a discussion of 2026-11-25: "a folder of your choice for what the + button opens").
     Folder,
-}
-
-/// Settings -> Ferry: who sees this PC.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum FerryVisibility {
-    Off,
-    #[default]
-    Trusted,
-    Everyone,
 }
 
 /// Where the Recycle Bin sits in the sidebar (PR 847).
@@ -2077,11 +2055,6 @@ impl Default for Settings {
             desktop_corner_radius: 0,
             desktop_live_wallpaper: false,
             desktop_copy_windows: false,
-            ferry_enabled: false,
-            ferry_visibility: FerryVisibility::Trusted,
-            ferry_name: String::new(),
-            ferry_inbox: String::new(),
-            ferry_auto_accept_trusted: true,
         }
     }
 }
@@ -2779,8 +2752,6 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
         // after the save: the dock process reads the file when it is told to reload
         crate::dock::control::sync_process(&s);
     });
-    // (Ferry follows its settings: started, stopped, started anew, or shown to others differently)
-    crate::ferry::apply(cx);
     if icon_pack_changed || theme_changed {
         // A newly installed pack must be visible without a restart, and a system-theme switch must pick the other variant.
         crate::icon_theme::clear_caches();
