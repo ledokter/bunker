@@ -462,6 +462,42 @@ impl FolderView {
         // The commands seldom needed come with Shift held (Shift+right-click, Shift+F10), as Explorer's extended commands do, or always
         // with Settings › General › "Always show every command" (the full menus are long).
         let full = shift_down() || cx.global::<crate::settings::Settings>().menu_show_all;
+        // "Protect": encryption in GnuPG's format, a file hidden in a picture, VeraCrypt (protect.rs). Local items only, as shredding
+        // (up to 200 items: what each is, file or folder, is asked of the disk)
+        if !in_archive && !items.is_empty() && items.len() <= 200 {
+            let plain = |p: &PathBuf| !p.to_string_lossy().starts_with("::") && !rf_win::ftp::is_remote(p) && !rf_win::localized::is_network(p);
+            let mut sub: Vec<Item> = Vec::new();
+            let drive = match items {
+                [one] => rf_win::veracrypt::root_letter(one),
+                _ => None,
+            };
+            if let Some(letter) = drive.filter(|l| rf_win::veracrypt::is_mounted_volume(*l)) {
+                sub.push(Item::action(t!("Dismount (VeraCrypt)"), icon(L::HardDrive), act(me, move |v, w, cx| v.veracrypt_dismount(letter, w, cx))));
+            } else if drive.is_none() && items.iter().all(|p| plain(p)) {
+                let files = items.iter().all(|p| p.is_file());
+                if files && items.iter().all(|p| rf_win::openpgp::is_encrypted_name(p)) {
+                    sub.push(Item::action(t!("Decrypt (OpenPGP)…"), icon(L::ShieldCheck), act(me, |v, w, cx| v.decrypt_pgp_selected(w, cx))));
+                } else if items.iter().any(|p| p.is_file()) {
+                    sub.push(Item::action(t!("Encrypt with a password (OpenPGP)…"), icon(L::Lock), act(me, |v, w, cx| v.encrypt_pgp_selected(w, cx))));
+                }
+                if crate::protect::cover_and_secret(items).is_some() {
+                    sub.push(Item::action(t!("Hide in a picture…"), icon(L::EyeOff), act(me, |v, w, cx| v.hide_in_picture_selected(w, cx))));
+                }
+                if let [one] = items {
+                    if one.is_file() && rf_win::stego::supported(one) {
+                        sub.push(Item::action(t!("Find a hidden file…"), icon(L::Image), act(me, |v, w, cx| v.reveal_hidden_selected(w, cx))));
+                    }
+                    // a container has no signature: by its name (.hc, .tc), or any file from the full menu
+                    if one.is_file() && (rf_win::veracrypt::is_container_name(one) || full) {
+                        sub.push(Item::action(t!("Mount with VeraCrypt…"), icon(L::HardDrive), act(me, |v, w, cx| v.veracrypt_mount_selected(w, cx))));
+                    }
+                }
+            }
+            if drive.is_none() {
+                sub.push(Item::action(t!("New VeraCrypt container…"), icon(L::HardDrive), act(me, |v, w, cx| v.veracrypt_new(w, cx))));
+            }
+            v.push(Item::sub(t!("Protect"), icon(L::ShieldCheck), sub));
+        }
         if full && !in_archive {
             v.push(Item::action(t!("Duplicate"), icon(L::CopyPlus), act(me, |v, _, cx| v.duplicate_selected(cx))).hint(crate::keymap_editor::menu_keys("Ctrl+Alt+D", cx)));
             // which programs hold these open (the reason a delete or a move says another program uses a file)

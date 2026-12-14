@@ -49,6 +49,9 @@ pub mod fastdelete;
 pub mod fastrecycle;
 // secure deletion: overwrite then remove (the "Shred permanently…" of the menu, and the free-space wipe)
 pub mod shred;
+pub mod openpgp;
+pub mod stego;
+pub mod veracrypt;
 pub mod fileops;
 pub mod foldersize;
 pub mod everything;

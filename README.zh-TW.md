@@ -11,10 +11,29 @@
 </p>
 
 <p align="center">
-  <img alt="BUNKER" src="crates/rf-app/assets/bunker.png" width="160">
+  <img alt="BUNKER" src="docs/readme/bunker-banner.png" width="640">
 </p>
 
-<h1 align="center">BUNKER</h1>
+<p align="center">
+  <a href="https://github.com/ledokter/bunker/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ledokter/bunker?style=for-the-badge&label=release&color=F3C752&labelColor=191818"></a>
+  <a href="https://github.com/ledokter/bunker/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ledokter/bunker/total?style=for-the-badge&label=downloads&color=F3C752&labelColor=191818"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2EA043?style=for-the-badge&labelColor=191818"></a>
+  <a href="https://github.com/ledokter/bunker/actions/workflows/release.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/ledokter/bunker/release.yml?style=for-the-badge&label=build&labelColor=191818"></a>
+</p>
+
+<p align="center">
+  <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white&labelColor=191818">
+  <img alt="100% Rust" src="https://img.shields.io/badge/100%25-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=191818">
+  <img alt="49 languages" src="https://img.shields.io/badge/languages-49-8957E5?style=for-the-badge&labelColor=191818">
+</p>
+
+<p align="center">
+  <a href="PRIVACY.md"><img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-F3C752?style=for-the-badge&labelColor=191818"></a>
+  <img alt="Shred: NIST SP 800-88" src="https://img.shields.io/badge/shred-NIST%20SP%20800--88-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="OpenPGP: GnuPG compatible" src="https://img.shields.io/badge/OpenPGP-GnuPG%20compatible-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="Steganography: Argon2id + ChaCha20-Poly1305" src="https://img.shields.io/badge/stego-Argon2id%20%2B%20ChaCha20--Poly1305-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="VeraCrypt" src="https://img.shields.io/badge/VeraCrypt-integrated-F3C752?style=for-the-badge&labelColor=191818">
+</p>
 
 <p align="center">
   <b>一款快速的 Windows 檔案管理員，讓您的檔案始終在您的掌控之下。</b><br>
@@ -38,11 +57,28 @@ BUNKER 是 [rustyfiles](https://github.com/gelenmedya/rustyfiles) 的一個 fork
 - **搜尋。** 各磁碟機的名稱索引，以及快速搜尋（<kbd>Alt</kbd>+<kbd>Space</kbd>），找應用程式、檔案、書籤與 Windows 設定。
 - **預覽（DirectLook）。** 選取檔案按 <kbd>Space</kbd>：圖片、影片與音訊、文字與程式碼、PDF、壓縮檔內容。全螢幕（<kbd>F11</kbd>）、高達 800% 的縮放、旋轉與圖片對齊格線，還有列出全部快速鍵的說明表（<kbd>F1</kbd>）。
 - **Windows。** 可選擇作為預設檔案管理員，包括 <kbd>Win</kbd>+<kbd>E</kbd> 與其他程式的開啟、儲存對話方塊。實驗性：取代工作列的 Dock，與一層自己的桌面。
-- **48 種語言**，跟隨系統。
+- **49 種語言**，跟隨系統。
 
 ## BUNKER 新增的功能
 
 **粉碎檔案與資料夾。** <kbd>Shift</kbd>+右鍵 › *Shred permanently…*（或在 設定 › 內容功能表 › 「右鍵選單中一律顯示所有命令」中開啟；傳統 Windows 功能表裡沒有這個命令）。每個位元組都會以隨機資料從頭到尾覆寫一次（NIST SP 800-88「Clear」），隱藏資料流也不例外；壓縮檔會先解壓，好讓真實大小也被覆寫；檔名在刪除前用三次重新命名抹掉；絕不跟隨連結。一律以點擊確認。
+
+**加密、隱藏、VeraCrypt：*保護* 選單。** 按右鍵 › *保護*：
+
+- *以密碼加密（OpenPGP）…* 會在檔案旁邊寫出 `name.gpg`，寫法與 GnuPG 所寫的完全相同
+  （AES-256，含其完整性檢查）：GnuPG、Gpg4win 的 Kleopatra 和所有 PGP 程式都能開啟它，而
+  *解密（OpenPGP）…* 也能開啟它們的檔案，`.asc` 包括在內。純 Rust，無須安裝任何東西；已與
+  GnuPG 2.4 做過雙向核對。
+- *藏入圖片…*（選取一張圖片與一個檔案）會把檔案藏進該圖片的 PNG 複本裡。
+  比常見的「LSB」工具更強：檔案先經加密（Argon2id、ChaCha20-Poly1305），內容毫無可辨識之處，
+  其位元以由密碼決定的順序打散，每個像素值隨機移動 +1 或 −1（即 LSB matching，卡方與 RS 測試
+  都偵測不到），且每四個值中至多一個承載一個位元。*尋找隱藏的檔案…* 可將其取回；密碼錯誤與
+  圖片裡什麼都沒有，結果完全相同。請把圖片當作檔案傳送：通訊軟體與社群網路會重新壓縮圖片，
+  破壞其中所藏的東西。
+- 對 `.hc` 容器（<kbd>Shift</kbd> 選單中的任何檔案）使用 *以 VeraCrypt 掛接…*，在其磁碟機上使用
+  *卸載（VeraCrypt）*，另有 *新增 VeraCrypt 容器…*。加密由 VeraCrypt 執行，密碼在它自己的
+  視窗中詢問，因此絕不會出現在命令列上。必須先安裝
+  （`winget install IDRIX.VeraCrypt`）。
 
 **電腦閒置時抹除可用空間。** 一條 Windows 排程工作，只在使用市電時：SSD 上做 TRIM；硬碟上僅在釋放過空間時覆寫可用空間；一律保留 10 GB 空間。就算工作被中止，Windows 也會刪除填充檔。
 

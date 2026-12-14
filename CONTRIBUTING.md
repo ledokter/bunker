@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="BUNKER" src="docs/readme/bunker-banner.png" width="360">
+</p>
+
 # Contributing to BUNKER
 
 Thanks for wanting to help!

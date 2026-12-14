@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="BUNKER" src="docs/readme/bunker-banner.png" width="360">
+</p>
+
 # Privacy policy
 
 BUNKER has no telemetry, no analytics, no crash reporting and no accounts. It does not collect, store or send any information about

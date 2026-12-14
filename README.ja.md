@@ -11,10 +11,29 @@
 </p>
 
 <p align="center">
-  <img alt="BUNKER" src="crates/rf-app/assets/bunker.png" width="160">
+  <img alt="BUNKER" src="docs/readme/bunker-banner.png" width="640">
 </p>
 
-<h1 align="center">BUNKER</h1>
+<p align="center">
+  <a href="https://github.com/ledokter/bunker/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ledokter/bunker?style=for-the-badge&label=release&color=F3C752&labelColor=191818"></a>
+  <a href="https://github.com/ledokter/bunker/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ledokter/bunker/total?style=for-the-badge&label=downloads&color=F3C752&labelColor=191818"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2EA043?style=for-the-badge&labelColor=191818"></a>
+  <a href="https://github.com/ledokter/bunker/actions/workflows/release.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/ledokter/bunker/release.yml?style=for-the-badge&label=build&labelColor=191818"></a>
+</p>
+
+<p align="center">
+  <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white&labelColor=191818">
+  <img alt="100% Rust" src="https://img.shields.io/badge/100%25-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=191818">
+  <img alt="49 languages" src="https://img.shields.io/badge/languages-49-8957E5?style=for-the-badge&labelColor=191818">
+</p>
+
+<p align="center">
+  <a href="PRIVACY.md"><img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-F3C752?style=for-the-badge&labelColor=191818"></a>
+  <img alt="Shred: NIST SP 800-88" src="https://img.shields.io/badge/shred-NIST%20SP%20800--88-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="OpenPGP: GnuPG compatible" src="https://img.shields.io/badge/OpenPGP-GnuPG%20compatible-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="Steganography: Argon2id + ChaCha20-Poly1305" src="https://img.shields.io/badge/stego-Argon2id%20%2B%20ChaCha20--Poly1305-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="VeraCrypt" src="https://img.shields.io/badge/VeraCrypt-integrated-F3C752?style=for-the-badge&labelColor=191818">
+</p>
 
 <p align="center">
   <b>ファイルをあなたの管理下に保つ、Windows 用の高速なファイル マネージャー。</b><br>
@@ -38,11 +57,29 @@ BUNKER は、Özer Güzel さん（[gelenmedya](https://github.com/gelenmedya)�
 - **検索。** ドライブの名前インデックスと、クイック検索（<kbd>Alt</kbd>+<kbd>Space</kbd>）。アプリ、ファイル、ブックマーク、Windows の設定が対象です。
 - **プレビュー (DirectLook)。** ファイルを選んで <kbd>Space</kbd> を押すと:画像、動画と音声、テキストとコード、PDF、アーカイブの中身。全画面（<kbd>F11</kbd>）、最大 800% の拡大、回転と画像用の整列グリッド、そして全ショートカットのヘルプ表（<kbd>F1</kbd>）。
 - **Windows。** 好みで既定のファイル マネージャーに。<kbd>Win</kbd>+<kbd>E</kbd> や他アプリの「開く」「保存」ダイアログも。実験的な機能:タスクバーの代わりの Dock と、専用のデスクトップ。
-- **48 言語**、システムの言語に合わせます。
+- **49 言語**、システムの言語に合わせます。
 
 ## BUNKER の追加機能
 
 **ファイルとフォルダーのシュレッド。** <kbd>Shift</kbd>+右クリック › *Shred permanently…*（または設定 › コンテキスト メニュー › 「右クリック メニューに常にすべてのコマンドを表示」をオンにします。クラシックな Windows メニューにはこのコマンドはありません）。すべてのバイトが、隠しストリームも含めて、端から端までランダム データで 1 回上書きされます（NIST SP 800-88 の「Clear」）。圧縮されたファイルは、その本来のサイズが上書きされるよう、先に展開されます。名前は、ファイルを取り除く前に 3 回のリネームで消去されます。リンクをたどることは、決してありません。必ずクリックによる確認が入ります。
+
+**暗号化、隠蔽、VeraCrypt: *保護*メニュー。** 右クリック › *保護*:
+
+- *パスワードで暗号化(OpenPGP)…* は `name.gpg` をファイルのそばに書き出します。GnuPGが書くのと
+  まったく同じ形式です（AES-256、その完全性チェック付き）。GnuPG、Gpg4winのKleopatraをはじめ
+  あらゆるPGPプログラムがこれを開け、*復号(OpenPGP)…* は相手のもの（`.asc` を含む）も開けます。
+  純粋なRust製でインストールは不要。GnuPG 2.4と双方向に検証済みです。
+- *画像に隠す…*（画像とファイルを選択）は、ファイルを画像のPNGコピーの中に隠します。定番の
+  「LSB」ツールより強固です。ファイルは（Argon2id、ChaCha20-Poly1305）でまず暗号化され、
+  識別できるものは何も含まれず、そのビットはパスワードから導いた順序で散らされます。各ピクセル値は
+  ランダムに+1か−1だけ動き（LSBマッチングで、カイ二乗検定とRS検定では見えません）、ビットを運ぶのは
+  最大でも4つに1つの値だけです。*隠されたファイルを検索…* で取り出せます。間違ったパスワードでも、
+  中身のない画像でも、答えは同じです。画像はファイルとして送ってください。メッセンジャーや
+  SNSは画像を再圧縮して、隠れていたものを壊してしまいます。
+- `.hc` コンテナ（<kbd>Shift</kbd>のメニューにある任意のファイル）に *VeraCryptでマウント…*、
+  そのドライブに *マウント解除(VeraCrypt)*、*新規VeraCryptコンテナ…*。実際の暗号化はVeraCryptが
+  行い、パスワードは専用のウィンドウで尋ねるので、コマンドラインに現れることはありません。
+  インストールが必要です（`winget install IDRIX.VeraCrypt`）。
 
 **PC が暇な間に空き領域をワイプ。** Windows のスケジュール済みタスク。AC 電源のときだけ:SSD では TRIM、HDD では空きができたときにだけ空き領域を上書き、そして常に 10 GB を空けておきます。フィル用ファイルは、タスクが止まっていても Windows が削除します。
 

@@ -11,10 +11,29 @@
 </p>
 
 <p align="center">
-  <img alt="BUNKER" src="crates/rf-app/assets/bunker.png" width="160">
+  <img alt="BUNKER" src="docs/readme/bunker-banner.png" width="640">
 </p>
 
-<h1 align="center">BUNKER</h1>
+<p align="center">
+  <a href="https://github.com/ledokter/bunker/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ledokter/bunker?style=for-the-badge&label=release&color=F3C752&labelColor=191818"></a>
+  <a href="https://github.com/ledokter/bunker/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ledokter/bunker/total?style=for-the-badge&label=downloads&color=F3C752&labelColor=191818"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2EA043?style=for-the-badge&labelColor=191818"></a>
+  <a href="https://github.com/ledokter/bunker/actions/workflows/release.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/ledokter/bunker/release.yml?style=for-the-badge&label=build&labelColor=191818"></a>
+</p>
+
+<p align="center">
+  <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white&labelColor=191818">
+  <img alt="100% Rust" src="https://img.shields.io/badge/100%25-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white&labelColor=191818">
+  <img alt="49 languages" src="https://img.shields.io/badge/languages-49-8957E5?style=for-the-badge&labelColor=191818">
+</p>
+
+<p align="center">
+  <a href="PRIVACY.md"><img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-F3C752?style=for-the-badge&labelColor=191818"></a>
+  <img alt="Shred: NIST SP 800-88" src="https://img.shields.io/badge/shred-NIST%20SP%20800--88-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="OpenPGP: GnuPG compatible" src="https://img.shields.io/badge/OpenPGP-GnuPG%20compatible-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="Steganography: Argon2id + ChaCha20-Poly1305" src="https://img.shields.io/badge/stego-Argon2id%20%2B%20ChaCha20--Poly1305-F3C752?style=for-the-badge&labelColor=191818">
+  <img alt="VeraCrypt" src="https://img.shields.io/badge/VeraCrypt-integrated-F3C752?style=for-the-badge&labelColor=191818">
+</p>
 
 <p align="center">
   <b>Быстрый файловый менеджер для Windows, который держит ваши файлы под вашим контролем.</b><br>
@@ -51,7 +70,7 @@ BUNKER — это форк [rustyfiles](https://github.com/gelenmedya/rustyfiles
 - **Windows.** По желанию — файловый менеджер по умолчанию, включая <kbd>Win</kbd>+<kbd>E</kbd> и
   окна Открыть и Сохранить других программ. Экспериментально: Dock вместо панели задач и собственный
   рабочий стол.
-- **48 языков**, в зависимости от языка системы.
+- **49 языков**, в зависимости от языка системы.
 
 ## Что BUNKER добавляет
 
@@ -61,6 +80,25 @@ BUNKER — это форк [rustyfiles](https://github.com/gelenmedya/rustyfiles
 до конца (NIST SP 800-88 «Clear»), включая скрытые потоки; сжатые файлы сначала распаковываются,
 чтобы их настоящий размер тоже был перезаписан; имя затирается тремя переименованиями, прежде чем
 файл будет удалён; переход по ссылкам никогда не выполняется. Всегда подтверждается щелчком.
+
+**Шифруйте, прячьте, VeraCrypt: меню *Защитить*.** Щёлкните правой кнопкой мыши › *Защитить*:
+
+- *Зашифровать с паролем (OpenPGP)…* записывает `name.gpg` рядом с файлом — в точности как это делает
+  GnuPG (AES-256 со своей проверкой целостности): его откроют GnuPG, Kleopatra из Gpg4win и любая
+  PGP-программа, а *Расшифровать (OpenPGP)…* открывает и их файлы, включая `.asc`. Чистый Rust, ничего
+  устанавливать не нужно; совместимость с GnuPG 2.4 проверена в обе стороны.
+- *Скрыть в изображении…* (выберите изображение и файл) прячет файл внутри PNG-копии изображения.
+  Сильнее привычных «LSB»-инструментов: файл сначала шифруется (Argon2id, ChaCha20-Poly1305)
+  так, что в нём не остаётся ничего узнаваемого, его биты рассыпаются в порядке, выводимом из пароля,
+  каждое значение пикселя случайно сдвигается на +1 или −1 (LSB matching, которого не видят
+  тесты хи-квадрат и RS), и не более одного значения из четырёх несёт бит. *Найти скрытый файл…*
+  вернёт его; неверный пароль и изображение, в котором ничего нет, дают одинаковый ответ. Отправляйте
+  изображение как файл: мессенджеры и соцсети пережимают изображения и уничтожают то, что в них спрятано.
+- *Подключить через VeraCrypt…* — на контейнере `.hc` (любой файл из меню <kbd>Shift</kbd>),
+  *Отключить (VeraCrypt)* — на его диске, *Новый контейнер VeraCrypt…*. VeraCrypt выполняет
+  шифрование и запрашивает пароль в собственном окне, поэтому он никогда не появляется в командной
+  строке. Программу нужно установить
+  (`winget install IDRIX.VeraCrypt`).
 
 **Очистка свободного места, пока ПК простаивает.** Плановая задача Windows, только при питании от
 сети: TRIM на SSD, перезапись свободного места на жёстких дисках только когда оно освободилось,

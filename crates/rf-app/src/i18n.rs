@@ -1,5 +1,6 @@
 //! UI language. English is the source: the English text is the key, `t!("New folder")`, and every other language comes from
-//! `locales/<code>.json` (embedded at build time, see build.rs). The texts were written in Turkish until 1.4, which removed Turkish.
+//! `locales/<code>.json` (embedded at build time, see build.rs). The texts were written in Turkish until 1.4; Turkish,
+//! removed in 1.4.0, came back in 1.4.1 as a locale file like the others (`tr.json`: the creator of rustyfiles is Turkish).
 //!
 //! `t!("New folder")` returns the string for the active language. Everything is looked up at render time (nothing is cached at
 //! startup), so switching the language only needs a window refresh. Strings produced on worker threads (e.g. date-group labels in
@@ -40,7 +41,7 @@ impl Lang {
     pub fn from_code(code: &str) -> Lang {
         match code {
             "system" => Lang::System,
-            // (Turkish, removed in 1.4, falls back to the Windows language like any other code no file has)
+            // ("tr", stored by 1.3 and earlier, is the code of tr.json again)
             "en" | "en-US" => Lang::En,
             c => LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(c)).map_or(Lang::System, |i| Lang::Other(i as u16)),
         }
@@ -143,6 +144,7 @@ const NATIVE: &[(&str, &str)] = &[
     ("sv-SE", "Svenska"),
     ("ta", "தமிழ்"),
     ("th-TH", "ไทย"),
+    ("tr", "Türkçe"),
     ("uk-UA", "Українська"),
     ("vi", "Tiếng Việt"),
     ("zh-Hans", "简体中文"),
@@ -430,11 +432,13 @@ mod tests {
 
     #[test]
     fn codes_round_trip_and_windows_tags_match() {
-        assert_eq!(Lang::from_code("tr"), Lang::System, "Turkish, removed in 1.4: the Windows language");
+        let tr = Lang::Other(LOCALES.iter().position(|l| l.0 == "tr").expect("tr.json") as u16);
+        assert_eq!(Lang::from_code("tr"), tr, "Turkish as 1.3 stored it");
+        assert_eq!(tr.native_name(), "Türkçe");
         assert_eq!(Lang::from_code("en"), Lang::En);
         assert_eq!(Lang::from_code("system"), Lang::System);
         assert_eq!(Lang::from_code("xx-YY"), Lang::System);
-        assert_eq!(match_tag("tr-TR"), Lang::En);
+        assert_eq!(match_tag("tr-TR"), tr, "a Turkish Windows");
         assert_eq!(match_tag("en-US"), Lang::En);
         for l in Lang::all() {
             assert_eq!(Lang::from_code(l.code()), l);
@@ -451,7 +455,6 @@ mod tests {
         if let Some(i) = LOCALES.iter().position(|l| l.0 == "es-419") {
             assert_eq!(match_tag("es-MX"), Lang::Other(i as u16));
         }
-        assert!(LOCALES.iter().all(|l| !l.0.starts_with("tr")), "Turkish was removed in 1.4");
     }
 
     #[test]

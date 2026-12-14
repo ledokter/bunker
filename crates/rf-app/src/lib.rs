@@ -68,6 +68,7 @@ mod video_thumb_helper;
 mod installer;
 mod open_rules_page;
 mod ops;
+mod protect;
 mod multi_rename;
 mod organizer;
 mod picker;

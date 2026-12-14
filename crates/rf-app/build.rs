@@ -43,7 +43,7 @@ fn build_info() {
 }
 
 /// `locales/<code>.json` (UI translations, `{"<id>": "text"}`) embedded as
-/// `LOCALES: &[(code, json)]`, sorted by code. Files starting with "_" are not locales; tr.json is included by i18n.rs.
+/// `LOCALES: &[(code, json)]`, sorted by code. Files starting with "_" are not locales.
 fn locales() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
     println!("cargo:rerun-if-changed={}", dir.display());

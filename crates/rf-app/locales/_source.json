@@ -16100,5 +16100,200 @@
   "key": "@ago_day",
   "en": "{n} d ago",
   "note": "a relative time, the number in it: where {n} goes in this language"
+ },
+ {
+  "id": "130906a3",
+  "key": "Dismount (VeraCrypt)",
+  "en": "Dismount (VeraCrypt)"
+ },
+ {
+  "id": "596d4854",
+  "key": "Decrypt (OpenPGP)…",
+  "en": "Decrypt (OpenPGP)…"
+ },
+ {
+  "id": "6dcc5ef0",
+  "key": "Encrypt with a password (OpenPGP)…",
+  "en": "Encrypt with a password (OpenPGP)…"
+ },
+ {
+  "id": "325d8327",
+  "key": "Hide in a picture…",
+  "en": "Hide in a picture…"
+ },
+ {
+  "id": "9b259d3d",
+  "key": "Find a hidden file…",
+  "en": "Find a hidden file…"
+ },
+ {
+  "id": "2de4bb52",
+  "key": "Mount with VeraCrypt…",
+  "en": "Mount with VeraCrypt…"
+ },
+ {
+  "id": "f631c97a",
+  "key": "New VeraCrypt container…",
+  "en": "New VeraCrypt container…"
+ },
+ {
+  "id": "d1dc2b2c",
+  "key": "Protect",
+  "en": "Protect"
+ },
+ {
+  "id": "9e02a12c",
+  "key": "Encrypting:",
+  "en": "Encrypting:"
+ },
+ {
+  "id": "7014a9f4",
+  "key": "Decrypting:",
+  "en": "Decrypting:"
+ },
+ {
+  "id": "69dbd792",
+  "key": "Hiding in a picture:",
+  "en": "Hiding in a picture:"
+ },
+ {
+  "id": "e9a813ca",
+  "key": "Looking for a hidden file:",
+  "en": "Looking for a hidden file:"
+ },
+ {
+  "id": "efdfa4ac",
+  "key": "Mounting with VeraCrypt:",
+  "en": "Mounting with VeraCrypt:"
+ },
+ {
+  "id": "11eb31ca",
+  "key": "Dismounting VeraCrypt volume",
+  "en": "Dismounting VeraCrypt volume"
+ },
+ {
+  "id": "5c856ddc",
+  "key": "{m} could not be done. First: {name}: {why}",
+  "en": "{m} could not be done. First: {name}: {why}"
+ },
+ {
+  "id": "595a0eea",
+  "key": "Wrong password, or the file was changed (a file encrypted to a key opens in Kleopatra).",
+  "en": "Wrong password, or the file was changed (a file encrypted to a key opens in Kleopatra)."
+ },
+ {
+  "id": "542cdc2d",
+  "key": "This file is not an encrypted OpenPGP message.",
+  "en": "This file is not an encrypted OpenPGP message."
+ },
+ {
+  "id": "09724a80",
+  "key": "Nothing found: the password is wrong, or nothing is hidden in this picture.",
+  "en": "Nothing found: the password is wrong, or nothing is hidden in this picture."
+ },
+ {
+  "id": "d35573ff",
+  "key": "Too big for this picture: it can hide {room}, the file needs {need}. Take a larger picture.",
+  "en": "Too big for this picture: it can hide {room}, the file needs {need}. Take a larger picture."
+ },
+ {
+  "id": "631e73c0",
+  "key": "VeraCrypt is not installed. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt",
+  "en": "VeraCrypt is not installed. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt"
+ },
+ {
+  "id": "be39ec45",
+  "key": "The volume was not mounted: wrong password, cancelled, or not a VeraCrypt container.",
+  "en": "The volume was not mounted: wrong password, cancelled, or not a VeraCrypt container."
+ },
+ {
+  "id": "0aa08c58",
+  "key": "The volume is still mounted: a program has a file open on it.",
+  "en": "The volume is still mounted: a program has a file open on it."
+ },
+ {
+  "id": "4d0ed725",
+  "key": "Password (8 characters or more)",
+  "en": "Password (8 characters or more)"
+ },
+ {
+  "id": "5e8e19a0",
+  "key": "The password needs 8 characters or more.",
+  "en": "The password needs 8 characters or more."
+ },
+ {
+  "id": "47bd8876",
+  "key": "Type the password again. Without it nothing can be opened: keep it safe.",
+  "en": "Type the password again. Without it nothing can be opened: keep it safe."
+ },
+ {
+  "id": "cda39f3a",
+  "key": "The two passwords differ.",
+  "en": "The two passwords differ."
+ },
+ {
+  "id": "613adc9f",
+  "key": "Type the password.",
+  "en": "Type the password."
+ },
+ {
+  "id": "283ebe73",
+  "key": "will be encrypted into .gpg files beside them (OpenPGP, AES-256), which GnuPG and Kleopatra open too. The originals stay: shred them afterwards if they must go.",
+  "en": "will be encrypted into .gpg files beside them (OpenPGP, AES-256), which GnuPG and Kleopatra open too. The originals stay: shred them afterwards if they must go."
+ },
+ {
+  "id": "1f471c16",
+  "key": "Encrypt with a password",
+  "en": "Encrypt with a password"
+ },
+ {
+  "id": "084f0df6",
+  "key": "will be decrypted beside the encrypted files.",
+  "en": "will be decrypted beside the encrypted files."
+ },
+ {
+  "id": "1967dc3a",
+  "key": "Decrypt",
+  "en": "Decrypt"
+ },
+ {
+  "id": "816daf16",
+  "key": "\"{file}\" will be hidden in a copy of \"{picture}\", made as a PNG beside it; the two stay as they are. This picture can hide {room}. Send the copy as a file: a messenger or a social network that recompresses pictures destroys what is hidden.",
+  "en": "\"{file}\" will be hidden in a copy of \"{picture}\", made as a PNG beside it; the two stay as they are. This picture can hide {room}. Send the copy as a file: a messenger or a social network that recompresses pictures destroys what is hidden."
+ },
+ {
+  "id": "60c7bf61",
+  "key": "Hide in a picture",
+  "en": "Hide in a picture"
+ },
+ {
+  "id": "ddd2309c",
+  "key": "\"{picture}\": the file hidden in it is written beside it.",
+  "en": "\"{picture}\": the file hidden in it is written beside it."
+ },
+ {
+  "id": "c6e07783",
+  "key": "Find a hidden file",
+  "en": "Find a hidden file"
+ },
+ {
+  "id": "6a45af62",
+  "key": "Mount with VeraCrypt",
+  "en": "Mount with VeraCrypt"
+ },
+ {
+  "id": "9a911b5e",
+  "key": "No drive letter is free.",
+  "en": "No drive letter is free."
+ },
+ {
+  "id": "c707df6e",
+  "key": "VeraCrypt is not installed",
+  "en": "VeraCrypt is not installed"
+ },
+ {
+  "id": "4b3fb9e7",
+  "key": "VeraCrypt makes and opens encrypted volumes. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt",
+  "en": "VeraCrypt makes and opens encrypted volumes. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt"
  }
 ]

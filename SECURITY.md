@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="BUNKER" src="docs/readme/bunker-banner.png" width="360">
+</p>
+
 # Security policy
 
 ## Supported versions
@@ -33,7 +37,9 @@ users or the network, Git repositories, settings imports, other apps' Open / Sav
 
 In scope: the BUNKER app for Windows, its Open / Save dialog component, the Dock and desktop,
 DirectLook, the archive and copy engines, shredding and the free space wipe, the random generator,
-the metadata cleaner, and the updater. A problem that is also in rustyfiles is best reported to
+the metadata cleaner, the OpenPGP encryption, the hiding of files in pictures, how VeraCrypt is started
+(VeraCrypt's own encryption is VeraCrypt's: report it to [VeraCrypt](https://github.com/veracrypt/VeraCrypt/security)),
+and the updater. A problem that is also in rustyfiles is best reported to
 [gelenmedya/rustyfiles](https://github.com/gelenmedya/rustyfiles/security) as well. Out of scope: problems that need an attacker who already runs code as your user or as an
 administrator, and bugs in Windows itself (report those to Microsoft).
 

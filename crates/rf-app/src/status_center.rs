@@ -1919,6 +1919,156 @@ pub fn strip_metadata(cx: &mut App, paths: Vec<std::path::PathBuf>) {
     });
 }
 
+/// "Encrypt with a password (OpenPGP)…": each file written encrypted beside itself as `name.gpg`, as GnuPG writes it
+/// (rf_win::openpgp). The originals stay: shredding them is the user's own next step.
+pub fn encrypt_pgp(cx: &mut App, paths: Vec<std::path::PathBuf>, password: String) {
+    cx.defer(move |cx| {
+        let title = format!("{} {}", t!("Encrypting:"), named(&paths));
+        let (reread, noted) = reread_after();
+        let on_done: OnDone = Box::new(move |_, cx| reread(cx));
+        let listed = paths.clone();
+        let id = start_with_id(cx, title, move |t| {
+            noted.note_made(&parents(&paths));
+            each_file(&paths, &t, |p| rf_win::openpgp::encrypt_file(p, &password, &rf_win::openpgp::encrypted_path(p)))
+        }, Some(on_done));
+        set_names(cx, id, &listed);
+    });
+}
+
+/// "Decrypt (OpenPGP)…": each `.gpg`, `.pgp` or `.asc` file decrypted beside itself, under the name it carries.
+pub fn decrypt_pgp(cx: &mut App, paths: Vec<std::path::PathBuf>, password: String) {
+    cx.defer(move |cx| {
+        let title = format!("{} {}", t!("Decrypting:"), named(&paths));
+        let (reread, noted) = reread_after();
+        let on_done: OnDone = Box::new(move |_, cx| reread(cx));
+        let listed = paths.clone();
+        let id = start_with_id(cx, title, move |t| {
+            noted.note_made(&parents(&paths));
+            each_file(&paths, &t, |p| rf_win::openpgp::decrypt_file(p, &password, p.parent().unwrap_or(Path::new("."))).map(|_| ()))
+        }, Some(on_done));
+        set_names(cx, id, &listed);
+    });
+}
+
+/// "Hide in a picture…": `secret` hidden in `cover`'s pixels (rf_win::stego), written as a new PNG beside the picture (the
+/// picture's own name, or "name (2).png"). The picture and the file stay as they were.
+pub fn hide_in_picture(cx: &mut App, cover: std::path::PathBuf, secret: std::path::PathBuf, password: String) {
+    cx.defer(move |cx| {
+        let title = format!("{} {}", t!("Hiding in a picture:"), named(std::slice::from_ref(&secret)));
+        let (reread, noted) = reread_after();
+        let on_done: OnDone = Box::new(move |_, cx| reread(cx));
+        let listed = vec![cover.clone()];
+        let id = start_with_id(cx, title, move |t| {
+            let dir = cover.parent().unwrap_or(Path::new(".")).to_path_buf();
+            noted.note_made(std::slice::from_ref(&dir));
+            let stem = cover.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "picture".into());
+            let out = rf_win::stego::free_name(&dir, &format!("{stem}.png"));
+            each_file(std::slice::from_ref(&secret), &t, |s| rf_win::stego::hide(&cover, s, &password, &out))
+        }, Some(on_done));
+        set_names(cx, id, &listed);
+    });
+}
+
+/// "Find a hidden file…": the file hidden in `picture`, written beside it under its own name.
+pub fn reveal_from_picture(cx: &mut App, picture: std::path::PathBuf, password: String) {
+    cx.defer(move |cx| {
+        let title = format!("{} {}", t!("Looking for a hidden file:"), named(std::slice::from_ref(&picture)));
+        let (reread, noted) = reread_after();
+        let on_done: OnDone = Box::new(move |_, cx| reread(cx));
+        let listed = vec![picture.clone()];
+        let id = start_with_id(cx, title, move |t| {
+            let dir = picture.parent().unwrap_or(Path::new(".")).to_path_buf();
+            noted.note_made(std::slice::from_ref(&dir));
+            each_file(std::slice::from_ref(&picture), &t, |p| rf_win::stego::reveal_to(p, &password, &dir).map(|_| ()))
+        }, Some(on_done));
+        set_names(cx, id, &listed);
+    });
+}
+
+/// "Mount with VeraCrypt…": VeraCrypt asks for the password in its own window and mounts the container on the last free
+/// letter; the finished card opens the drive.
+pub fn veracrypt_mount(cx: &mut App, container: std::path::PathBuf) {
+    cx.defer(move |cx| {
+        let Some(letter) = rf_win::veracrypt::free_letter() else { return };
+        let title = format!("{} {}", t!("Mounting with VeraCrypt:"), named(std::slice::from_ref(&container)));
+        let id = start_with_id(cx, title, move |t| each_file(std::slice::from_ref(&container), &t, |c| rf_win::veracrypt::mount(c, letter)), None);
+        set_extras(cx, id, None, Some(std::path::PathBuf::from(format!("{letter}:\\"))), None);
+    });
+}
+
+/// "Dismount (VeraCrypt)" on a mounted volume's drive. Never forced: a file still open on it keeps it mounted, and says so.
+pub fn veracrypt_dismount(cx: &mut App, letter: char) {
+    cx.defer(move |cx| {
+        // nothing of ours may hold a folder of the drive
+        let root = std::path::PathBuf::from(format!("{letter}:\\"));
+        crate::workspace::release_paths(std::slice::from_ref(&root), cx);
+        let title = format!("{} {letter}:", t!("Dismounting VeraCrypt volume"));
+        start_with_id(cx, title, move |t| each_file(std::slice::from_ref(&root), &t, |_| rf_win::veracrypt::dismount(letter)), None);
+    });
+}
+
+/// The folders `paths` are in, each once.
+fn parents(paths: &[std::path::PathBuf]) -> Vec<std::path::PathBuf> {
+    let mut v: Vec<std::path::PathBuf> = paths.iter().filter_map(|p| p.parent().map(Path::to_path_buf)).collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
+/// `work` on each path in turn, on the worker thread, with the progress and the cancel button; the failures said at the end in
+/// the user's words (`protect_why`).
+fn each_file(paths: &[std::path::PathBuf], t: &Arc<Tracker>, work: impl Fn(&Path) -> anyhow::Result<()>) -> anyhow::Result<bool> {
+    let mut failed: Vec<(String, String)> = Vec::new();
+    let count = paths.len().max(1);
+    for (i, p) in paths.iter().enumerate() {
+        if t.cancel.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.to_string_lossy().into_owned());
+        (t.on_progress)(1000, (i * 1000 / count) as u32, Some(name.clone()));
+        if let Err(e) = work(p) {
+            log::info!("protect: {} ({e:#})", p.display());
+            failed.push((name, protect_why(&e)));
+        }
+    }
+    (t.on_progress)(1000, 1000, None);
+    match failed.len() {
+        0 => Ok(true),
+        1 => anyhow::bail!("{}: {}", failed[0].0, failed[0].1),
+        m => anyhow::bail!(
+            "{}",
+            t!("{m} could not be done. First: {name}: {why}")
+                .replace("{m}", &m.to_string())
+                .replace("{name}", &failed[0].0)
+                .replace("{why}", &failed[0].1)
+        ),
+    }
+}
+
+/// What went wrong with an encryption, a hidden file or VeraCrypt, in the user's language when it is one of the known cases.
+fn protect_why(e: &anyhow::Error) -> String {
+    use rf_win::{openpgp, stego, veracrypt};
+    if e.is::<openpgp::WrongPassword>() {
+        t!("Wrong password, or the file was changed (a file encrypted to a key opens in Kleopatra).").to_string()
+    } else if e.is::<openpgp::NotEncrypted>() {
+        t!("This file is not an encrypted OpenPGP message.").to_string()
+    } else if e.is::<stego::NotFound>() {
+        t!("Nothing found: the password is wrong, or nothing is hidden in this picture.").to_string()
+    } else if let Some(big) = e.downcast_ref::<stego::TooBig>() {
+        t!("Too big for this picture: it can hide {room}, the file needs {need}. Take a larger picture.")
+            .replace("{room}", &rf_core::format::size(big.room))
+            .replace("{need}", &rf_core::format::size(big.need))
+    } else if e.is::<veracrypt::NotInstalled>() {
+        t!("VeraCrypt is not installed. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt").to_string()
+    } else if e.is::<veracrypt::NotMounted>() {
+        t!("The volume was not mounted: wrong password, cancelled, or not a VeraCrypt container.").to_string()
+    } else if e.is::<veracrypt::StillMounted>() {
+        t!("The volume is still mounted: a program has a file open on it.").to_string()
+    } else {
+        format!("{e:#}")
+    }
+}
+
 /// The work of [`strip_metadata`] (on the worker thread), file by file.
 fn strip_work(paths: &[std::path::PathBuf], t: &Arc<Tracker>) -> anyhow::Result<bool> {
     let (mut cleaned, mut untouched, mut other) = (0usize, 0usize, 0usize);
