@@ -3215,5 +3215,11 @@
  "6a45af62": "Monter med VeraCrypt",
  "9a911b5e": "Intet drevbogstav er ledigt.",
  "c707df6e": "VeraCrypt er ikke installeret",
- "4b3fb9e7": "VeraCrypt opretter og åbner krypterede drev. Installer det fra veracrypt.fr, eller med: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt opretter og åbner krypterede drev. Installer det fra veracrypt.fr, eller med: winget install IDRIX.VeraCrypt",
+ "973b965d": "Lad agenter styre BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" lader agenter som Claude Code eller Hermes finde, beskrive og vise dine filer, og \"BUNKER call\" gør det samme for scripts. De handler kun på de drev, der er afkrydset nedenfor. Kun programmer fra denne Windows-bruger kan spørge, og hver forespørgsel føres i en journal.",
+ "ba363845": "Agenter må handle på dette drev",
+ "95dfe69d": "Agenter må handle i denne mappe",
+ "3c31a8ef": "Agenternes journal",
+ "cb8a23cb": "Hver forespørgsel fra en agent: værktøjet, dets argumenter, resultatet og tidspunktet."
 }

@@ -1207,6 +1207,11 @@ pub struct Settings {
     /// Settings › Advanced › "Let scripts read the open folders": `bunker --state` answers with the open windows' tabs, folders
     /// and selection (issue 690). Off by default.
     pub state_api: bool,
+    /// Settings › Advanced › "Let agents drive BUNKER": `bunker --mcp` and `bunker call` (agent_api, decisions D-43, D-57 to D-66).
+    /// Off by default.
+    pub agents_api: bool,
+    /// The drives and folders agents may act in ("C:\\", "D:\\Photos"): nothing until the user ticks some (D-58).
+    pub agents_roots: Vec<String>,
     pub single_click: ClickPref,
     pub open_folders_in_new_tab: bool,
     pub confirm_delete: DeletePref,
@@ -1880,6 +1885,8 @@ impl Default for Settings {
             show_overlays: true,
             show_checkboxes: false,
             state_api: false,
+            agents_api: false,
+            agents_roots: Vec::new(),
             single_click: ClickPref::Never,
             open_folders_in_new_tab: false,
             confirm_delete: DeletePref::PermanentOnly,
@@ -2738,6 +2745,9 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     }
     if s.state_api != old.state_api {
         crate::state_api::apply(s.state_api, cx);
+    }
+    if s.agents_api != old.agents_api || s.agents_roots != old.agents_roots {
+        crate::agent_api::apply(s.agents_api, &s.agents_roots, cx);
     }
     s.apply_side_effects();
     apply_component_theme(cx);

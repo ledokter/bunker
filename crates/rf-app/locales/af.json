@@ -3215,5 +3215,11 @@
  "6a45af62": "Monteer met VeraCrypt",
  "9a911b5e": "Geen skyfletter is vry nie.",
  "c707df6e": "VeraCrypt is nie geïnstalleer nie",
- "4b3fb9e7": "VeraCrypt skep en maak geënkripteerde volumes oop. Installeer dit van veracrypt.fr, of met: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt skep en maak geënkripteerde volumes oop. Installeer dit van veracrypt.fr, of met: winget install IDRIX.VeraCrypt",
+ "973b965d": "Laat agente BUNKER bestuur",
+ "382bedf4": "\"BUNKER --mcp\" laat agente soos Claude Code of Hermes u lêers soek, beskryf en wys, en \"BUNKER call\" doen dieselfde vir skripte. Hulle werk slegs op die skywe hieronder aangevink. Slegs programme van hierdie Windows-gebruiker kan vra, en elke versoek word in 'n joernaal geskryf.",
+ "ba363845": "Agente mag op hierdie skyf optree",
+ "95dfe69d": "Agente mag in hierdie gids optree",
+ "3c31a8ef": "Joernaal van agente",
+ "cb8a23cb": "Elke versoek van 'n agent: die hulpmiddel, sy argumente, die uitkoms en die tyd."
 }

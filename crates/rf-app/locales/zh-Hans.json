@@ -3215,5 +3215,11 @@
  "6a45af62": "用 VeraCrypt 装载",
  "9a911b5e": "没有空闲的盘符。",
  "c707df6e": "未安装 VeraCrypt",
- "4b3fb9e7": "VeraCrypt 用于创建和打开加密卷。请从 veracrypt.fr 安装，或使用：winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt 用于创建和打开加密卷。请从 veracrypt.fr 安装，或使用：winget install IDRIX.VeraCrypt",
+ "973b965d": "让智能体操控 BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" 可让 Claude Code 或 Hermes 等智能体查找、描述和显示您的文件，\"BUNKER call\" 则为脚本提供同样的功能。它们仅能操作下方勾选的驱动器。只有此 Windows 用户的程序才能发出请求，且每个请求都会写入日志。",
+ "ba363845": "智能体可操作此驱动器",
+ "95dfe69d": "智能体可操作此文件夹",
+ "3c31a8ef": "智能体日志",
+ "cb8a23cb": "智能体的每个请求：工具、参数、结果和时间。"
 }

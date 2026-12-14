@@ -3215,5 +3215,11 @@
  "6a45af62": "Připojit pomocí VeraCryptu",
  "9a911b5e": "Žádné písmeno disku není volné.",
  "c707df6e": "VeraCrypt není nainstalován",
- "4b3fb9e7": "VeraCrypt vytváří a otevírá šifrované svazky. Nainstalujte ho z veracrypt.fr, nebo pomocí: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt vytváří a otevírá šifrované svazky. Nainstalujte ho z veracrypt.fr, nebo pomocí: winget install IDRIX.VeraCrypt",
+ "973b965d": "Nechte agenty řídit BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" umožňuje agentům, jako je Claude Code nebo Hermes, vyhledávat, popisovat a zobrazovat vaše soubory, a \"BUNKER call\" dělá totéž pro skripty. Jednají pouze na jednotkách zaškrtnutých níže. Žádat mohou pouze programy tohoto uživatele systému Windows a každý požadavek se zapisuje do žurnálu.",
+ "ba363845": "Agenti mohou na této jednotce působit",
+ "95dfe69d": "Agenti mohou v této složce působit",
+ "3c31a8ef": "Žurnál agentů",
+ "cb8a23cb": "Každý požadavek agenta: nástroj, jeho argumenty, výsledek a čas."
 }

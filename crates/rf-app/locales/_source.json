@@ -16295,5 +16295,35 @@
   "id": "4b3fb9e7",
   "key": "VeraCrypt makes and opens encrypted volumes. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt",
   "en": "VeraCrypt makes and opens encrypted volumes. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt"
+ },
+ {
+  "id": "973b965d",
+  "key": "Let agents drive BUNKER",
+  "en": "Let agents drive BUNKER"
+ },
+ {
+  "id": "382bedf4",
+  "key": "\"BUNKER --mcp\" lets agents such as Claude Code or Hermes find, describe and show your files, and \"BUNKER call\" does the same for scripts. They act only on the drives ticked below. Only programs of this Windows user can ask, and every request is written to a journal.",
+  "en": "\"BUNKER --mcp\" lets agents such as Claude Code or Hermes find, describe and show your files, and \"BUNKER call\" does the same for scripts. They act only on the drives ticked below. Only programs of this Windows user can ask, and every request is written to a journal."
+ },
+ {
+  "id": "ba363845",
+  "key": "Agents may act on this drive",
+  "en": "Agents may act on this drive"
+ },
+ {
+  "id": "95dfe69d",
+  "key": "Agents may act in this folder",
+  "en": "Agents may act in this folder"
+ },
+ {
+  "id": "3c31a8ef",
+  "key": "Agents' journal",
+  "en": "Agents' journal"
+ },
+ {
+  "id": "cb8a23cb",
+  "key": "Every request of an agent: the tool, its arguments, the outcome and the time.",
+  "en": "Every request of an agent: the tool, its arguments, the outcome and the time."
  }
 ]

@@ -100,6 +100,7 @@ pub mod signature;
 pub mod shell_switch;
 pub mod desktop_colour;
 pub mod statepipe;
+pub mod agentpipe;
 pub mod compat;
 pub mod folder_custom;
 pub mod fileactions;

@@ -3215,5 +3215,11 @@
  "6a45af62": "Monto me VeraCrypt",
  "9a911b5e": "Nuk ka shkronjë disku të lirë.",
  "c707df6e": "VeraCrypt nuk është i instaluar",
- "4b3fb9e7": "VeraCrypt krijon dhe hap vëllime të kriptuara. Instaloje nga veracrypt.fr, ose me: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt krijon dhe hap vëllime të kriptuara. Instaloje nga veracrypt.fr, ose me: winget install IDRIX.VeraCrypt",
+ "973b965d": "Lejo agentët të kontrollojnë BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" i lejon agentët si Claude Code ose Hermes të gjejnë, përshkruajnë dhe shfaqin skedarët tuaj, dhe \"BUNKER call\" bën të njëjtën gjë për skriptet. Ata veprojnë vetëm mbi njësitë e shënuara më poshtë. Vetëm programet e këtij përdoruesi Windows mund të kërkojnë, dhe çdo kërkesë shkruhet në një ditar.",
+ "ba363845": "Agentët mund të veprojnë mbi këtë njësi",
+ "95dfe69d": "Agentët mund të veprojnë në këtë dosje",
+ "3c31a8ef": "Ditari i agentëve",
+ "cb8a23cb": "Çdo kërkesë e një agenti: mjeti, argumentet e tij, rezultati dhe koha."
 }

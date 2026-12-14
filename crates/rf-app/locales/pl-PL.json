@@ -3215,5 +3215,11 @@
  "6a45af62": "Zamontuj za pomocą VeraCrypt",
  "9a911b5e": "Brak wolnej litery dysku.",
  "c707df6e": "VeraCrypt nie jest zainstalowany",
- "4b3fb9e7": "VeraCrypt tworzy i otwiera zaszyfrowane woluminy. Zainstaluj go z witryny veracrypt.fr lub za pomocą: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt tworzy i otwiera zaszyfrowane woluminy. Zainstaluj go z witryny veracrypt.fr lub za pomocą: winget install IDRIX.VeraCrypt",
+ "973b965d": "Pozwól agentom sterować BUNKEREM",
+ "382bedf4": "\"BUNKER --mcp\" pozwala agentom takim jak Claude Code czy Hermes znajdować, opisywać i wyświetlać Twoje pliki, a \"BUNKER call\" robi to samo dla skryptów. Działają tylko na dyskach zaznaczonych poniżej. Tylko programy tego użytkownika Windows mogą wysyłać żądania, a każde z nich jest zapisywane do dziennika.",
+ "ba363845": "Agenty mogą działać na tym dysku",
+ "95dfe69d": "Agenty mogą działać w tym folderze",
+ "3c31a8ef": "Dziennik agentów",
+ "cb8a23cb": "Każde żądanie agenta: narzędzie, jego argumenty, wynik i czas."
 }

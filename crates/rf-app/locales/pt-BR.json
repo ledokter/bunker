@@ -3215,5 +3215,11 @@
  "6a45af62": "Montar com VeraCrypt",
  "9a911b5e": "Nenhuma letra de unidade está livre.",
  "c707df6e": "O VeraCrypt não está instalado",
- "4b3fb9e7": "O VeraCrypt cria e abre volumes criptografados. Instale-o a partir de veracrypt.fr, ou com: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "O VeraCrypt cria e abre volumes criptografados. Instale-o a partir de veracrypt.fr, ou com: winget install IDRIX.VeraCrypt",
+ "973b965d": "Deixe os agentes controlarem o BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" permite que agentes como Claude Code ou Hermes localizem, descrevam e mostrem seus arquivos, e \"BUNKER call\" faz o mesmo para scripts. Eles atuam apenas nas unidades marcadas abaixo. Somente os programas deste usuário do Windows podem pedir, e cada solicitação é registrada em um diário.",
+ "ba363845": "Agentes podem atuar nesta unidade",
+ "95dfe69d": "Agentes podem atuar nesta pasta",
+ "3c31a8ef": "Diário dos agentes",
+ "cb8a23cb": "Cada solicitação de um agente: a ferramenta, os argumentos, o resultado e a hora."
 }

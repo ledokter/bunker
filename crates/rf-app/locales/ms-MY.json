@@ -3215,5 +3215,11 @@
  "6a45af62": "Lekap dengan VeraCrypt",
  "9a911b5e": "Tiada huruf pemacu yang kosong.",
  "c707df6e": "VeraCrypt tidak dipasang",
- "4b3fb9e7": "VeraCrypt mencipta dan membuka volum yang disulitkan. Pasangnya daripada veracrypt.fr, atau dengan: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt mencipta dan membuka volum yang disulitkan. Pasangnya daripada veracrypt.fr, atau dengan: winget install IDRIX.VeraCrypt",
+ "973b965d": "Biarkan agen mengawal BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" membolehkan agen seperti Claude Code atau Hermes mencari, menerangkan dan memaparkan fail anda, dan \"BUNKER call\" melakukan perkara yang sama untuk skrip. Mereka hanya bertindak pada cakera yang ditanda di bawah. Hanya program pengguna Windows ini yang boleh meminta, dan setiap permintaan dicatat dalam jurnal.",
+ "ba363845": "Agen boleh bertindak pada cakera ini",
+ "95dfe69d": "Agen boleh bertindak dalam folder ini",
+ "3c31a8ef": "Jurnal agen",
+ "cb8a23cb": "Setiap permintaan agen: alat, argumennya, hasil dan masa."
 }

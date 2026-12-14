@@ -3215,5 +3215,11 @@
  "6a45af62": "以 VeraCrypt 掛接",
  "9a911b5e": "沒有閒置的磁碟機代號。",
  "c707df6e": "未安裝 VeraCrypt",
- "4b3fb9e7": "VeraCrypt 用於建立與開啟加密磁碟區。請從 veracrypt.fr 安裝，或使用：winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt 用於建立與開啟加密磁碟區。請從 veracrypt.fr 安裝，或使用：winget install IDRIX.VeraCrypt",
+ "973b965d": "讓代理程式操控 BUNKER",
+ "382bedf4": "「BUNKER --mcp」可讓 Claude Code 或 Hermes 等代理程式尋找、描述及顯示您的檔案，而「BUNKER call」可對指令碼執行相同的操作。它們只能在下方勾選的磁碟上操作。只有此 Windows 使用者的程式可以提出要求，且每個要求都會寫入日誌。",
+ "ba363845": "代理程式可在這個磁碟上操作",
+ "95dfe69d": "代理程式可在這個資料夾內操作",
+ "3c31a8ef": "代理程式日誌",
+ "cb8a23cb": "代理程式的每個要求：工具、引數、結果與時間。"
 }

@@ -3212,4 +3212,10 @@ pub const EN: &[&str] = &[
     "No drive letter is free.",
     "VeraCrypt is not installed",
     "VeraCrypt makes and opens encrypted volumes. Install it from veracrypt.fr, or with: winget install IDRIX.VeraCrypt",
+    "Let agents drive BUNKER",
+    "\"BUNKER --mcp\" lets agents such as Claude Code or Hermes find, describe and show your files, and \"BUNKER call\" does the same for scripts. They act only on the drives ticked below. Only programs of this Windows user can ask, and every request is written to a journal.",
+    "Agents may act on this drive",
+    "Agents may act in this folder",
+    "Agents' journal",
+    "Every request of an agent: the tool, its arguments, the outcome and the time.",
 ];

@@ -4,6 +4,8 @@ mod actions;
 mod legacy;
 mod admin_helper;
 mod state_api;
+mod agent_api;
+mod agent_cli;
 mod convert_audio;
 mod convert_cli;
 mod convert_defaults;
@@ -742,6 +744,14 @@ pub fn main() {
     if std::env::args().nth(1).as_deref() == Some("--state") {
         std::process::exit(state_api::cli_main());
     }
+    // `--mcp`: an MCP server on stdin/stdout for agents; `call <tool> [<json>]`: one tool for scripts (see agent_cli, agent_api)
+    if std::env::args().nth(1).as_deref() == Some(agent_cli::MCP_ARG) {
+        std::process::exit(agent_cli::mcp_main());
+    }
+    if std::env::args().nth(1).as_deref() == Some(agent_cli::CALL_ARG) {
+        let rest: Vec<String> = std::env::args().skip(2).collect();
+        std::process::exit(agent_cli::call_main(&rest));
+    }
     // `convert <files...> --to <format>`: the converter from a terminal or a script, no window (see convert_cli)
     if std::env::args().nth(1).as_deref() == Some(convert_cli::ARG) {
         let rest: Vec<String> = std::env::args().skip(2).collect();
@@ -1261,6 +1271,12 @@ pub fn main() {
         if pick.is_none() && !quick_search && (std::env::var_os("BUNKER_CONFIG_DIR").is_none() || std::env::var_os("BUNKER_STATE_API").is_some()) {
             let on = cx.global::<settings::Settings>().state_api;
             state_api::apply(on, cx);
+        }
+        // (a test copy with settings of its own leaves the pipe to the user's BUNKER unless asked: BUNKER_AGENTS_API)
+        if pick.is_none() && !quick_search && (std::env::var_os("BUNKER_CONFIG_DIR").is_none() || std::env::var_os("BUNKER_AGENTS_API").is_some()) {
+            let s = cx.global::<settings::Settings>();
+            let (on, roots) = (s.agents_api, s.agents_roots.clone());
+            agent_api::apply(on, &roots, cx);
         }
         if pick.is_none() && !quick_search && !multi {
             dock::control::start_if_wanted(cx.global::<settings::Settings>());

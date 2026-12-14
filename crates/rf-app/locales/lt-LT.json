@@ -3215,5 +3215,11 @@
  "6a45af62": "Prijungti naudojant VeraCrypt",
  "9a911b5e": "Nėra laisvos disko raidės.",
  "c707df6e": "VeraCrypt neįdiegtas",
- "4b3fb9e7": "VeraCrypt kuria ir atidaro užšifruotus tomus. Įdiekite iš veracrypt.fr, arba naudodami: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt kuria ir atidaro užšifruotus tomus. Įdiekite iš veracrypt.fr, arba naudodami: winget install IDRIX.VeraCrypt",
+ "973b965d": "Leisti agentams valdyti BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" leidžia agentams, tokiems kaip Claude Code arba Hermes, rasti, apibūdinti ir rodyti jūsų failus, o \"BUNKER call\" tą patį daro scenarijams. Jie veikia tik žemiau pažymėtuose diskuose. Klausti gali tik šio Windows naudotojo programos, o kiekviena užklausa įrašoma į žurnalą.",
+ "ba363845": "Agentai gali veikti šiame diske",
+ "95dfe69d": "Agentai gali veikti šiame aplanke",
+ "3c31a8ef": "Agentų žurnalas",
+ "cb8a23cb": "Kiekviena agento užklausa: įrankis, jo argumentai, rezultatas ir laikas."
 }

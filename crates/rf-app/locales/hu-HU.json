@@ -3215,5 +3215,11 @@
  "6a45af62": "Csatolás VeraCrypttal",
  "9a911b5e": "Nincs szabad meghajtóbetűjel.",
  "c707df6e": "A VeraCrypt nincs telepítve",
- "4b3fb9e7": "A VeraCrypt titkosított köteteket hoz létre és nyit meg. Telepítse a veracrypt.fr-ről vagy ezzel: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "A VeraCrypt titkosított köteteket hoz létre és nyit meg. Telepítse a veracrypt.fr-ről vagy ezzel: winget install IDRIX.VeraCrypt",
+ "973b965d": "Ügynökök vezérelhetik a BUNKER-t",
+ "382bedf4": "A „BUNKER --mcp” lehetővé teszi, hogy az olyan ügynökök, mint a Claude Code vagy a Hermes, megtalálják, leírják és megjelenítsék a fájljait, a „BUNKER call” pedig ugyanezt teszi a szkriptek esetében. Csak az alább bejelölt meghajtókon működhetnek. Csak ennek a Windows-felhasználónak a programjai kérdezhetnek, és minden kérés naplózásra kerül.",
+ "ba363845": "Az ügynökök ezen a meghajtón működhetnek",
+ "95dfe69d": "Az ügynökök ebben a mappában működhetnek",
+ "3c31a8ef": "Az ügynökök naplója",
+ "cb8a23cb": "Minden ügynöki kérés: az eszköz, az argumentumai, az eredmény és az idő."
 }

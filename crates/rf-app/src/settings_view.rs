@@ -5535,7 +5535,65 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("\"BUNKER --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it.")),
             sw("state-api", p, s.state_api, |s, v| s.state_api = v),
         ),
+        // decisions D-43, D-57 to D-66: agents and scripts drive BUNKER through `bunker --mcp` and `bunker call` (agent_api)
+        card(
+            p,
+            L::Cpu,
+            t!("Let agents drive BUNKER"),
+            Some(t!("\"BUNKER --mcp\" lets agents such as Claude Code or Hermes find, describe and show your files, and \"BUNKER call\" does the same for scripts. They act only on the drives ticked below. Only programs of this Windows user can ask, and every request is written to a journal.")),
+            sw("agents-api", p, s.agents_api, |s, v| s.agents_api = v),
+        ),
     ]);
+    if s.agents_api {
+        // (letters only: a drive's label and size are read off the interface's thread elsewhere; an empty card reader must not stall
+        // this page)
+        let present: Vec<char> = ('A'..='Z').filter(|l| rf_win::drives::letter_present(*l)).collect();
+        for letter in present {
+            let root = format!("{letter}:\\");
+            let on = s.agents_roots.iter().any(|r| r.eq_ignore_ascii_case(&root));
+            out.push(sub(
+                p,
+                &format!("{letter}:"),
+                Some(t!("Agents may act on this drive")),
+                switch(SharedString::from(format!("agents-drive-{letter}")), p, on, move |_, cx| {
+                    let root = root.clone();
+                    crate::settings::update(cx, move |s| {
+                        if s.agents_roots.iter().any(|r| r.eq_ignore_ascii_case(&root)) {
+                            s.agents_roots.retain(|r| !r.eq_ignore_ascii_case(&root));
+                        } else {
+                            s.agents_roots.push(root);
+                        }
+                    });
+                }),
+            ));
+        }
+        // folders ticked some other way (a settings file written by hand): shown, and removable
+        for (i, folder) in s.agents_roots.iter().filter(|r| r.len() > 3).cloned().enumerate() {
+            let key = folder.clone();
+            out.push(sub(
+                p,
+                &folder,
+                Some(t!("Agents may act in this folder")),
+                button(("agents-folder", i), p, t!("Remove"), move |_, cx| {
+                    let key = key.clone();
+                    crate::settings::update(cx, move |s| s.agents_roots.retain(|r| *r != key));
+                }),
+            ));
+        }
+        out.push(sub(
+            p,
+            t!("Agents' journal"),
+            Some(t!("Every request of an agent: the tool, its arguments, the outcome and the time.")),
+            button("agents-journal", p, t!("Show in folder"), |_, cx| {
+                if let Some(path) = crate::agent_api::journal_path() {
+                    let msg = if path.exists() { format!("{}{}", crate::workspace::SELECT_TAB_PREFIX, path.display()) } else { path.parent().map(|d| d.display().to_string()).unwrap_or_default() };
+                    if path.parent().is_some_and(|d| d.exists()) {
+                        cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
+                    }
+                }
+            }),
+        ));
+    }
     part_at(out.len(), Sub::Diagnostics);
     out.extend([
         card(

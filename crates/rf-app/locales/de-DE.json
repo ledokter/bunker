@@ -3215,5 +3215,11 @@
  "6a45af62": "Mit VeraCrypt einbinden",
  "9a911b5e": "Kein Laufwerksbuchstabe ist frei.",
  "c707df6e": "VeraCrypt ist nicht installiert",
- "4b3fb9e7": "VeraCrypt erstellt und öffnet verschlüsselte Datenträger. Installiere es von veracrypt.fr oder mit: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt erstellt und öffnet verschlüsselte Datenträger. Installiere es von veracrypt.fr oder mit: winget install IDRIX.VeraCrypt",
+ "973b965d": "Agents BUNKER steuern lassen",
+ "382bedf4": "\"BUNKER --mcp\" ermöglicht Agents wie Claude Code oder Hermes, Ihre Dateien zu finden, zu beschreiben und anzuzeigen, und \"BUNKER call\" macht dasselbe für Skripte. Sie wirken nur auf die unten angehakten Laufwerke. Nur Programme dieses Windows-Benutzers können anfragen, und jede Anfrage wird in einem Journal festgehalten.",
+ "ba363845": "Agents dürfen auf diesem Laufwerk agieren",
+ "95dfe69d": "Agents dürfen in diesem Ordner agieren",
+ "3c31a8ef": "Agents-Journal",
+ "cb8a23cb": "Jede Anfrage eines Agents: das Tool, seine Argumente, das Ergebnis und die Uhrzeit."
 }

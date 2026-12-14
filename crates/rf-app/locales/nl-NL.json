@@ -3215,5 +3215,11 @@
  "6a45af62": "Koppelen met VeraCrypt",
  "9a911b5e": "Er is geen stationsletter vrij.",
  "c707df6e": "VeraCrypt is niet geïnstalleerd",
- "4b3fb9e7": "VeraCrypt maakt en opent versleutelde volumes. Installeer het vanaf veracrypt.fr, of met: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt maakt en opent versleutelde volumes. Installeer het vanaf veracrypt.fr, of met: winget install IDRIX.VeraCrypt",
+ "973b965d": "Laat agents BUNKER besturen",
+ "382bedf4": "\"BUNKER --mcp\" laat agents zoals Claude Code of Hermes uw bestanden zoeken, beschrijven en weergeven, en \"BUNKER call\" doet hetzelfde voor scripts. Ze werken alleen op de hieronder aangevinkte schijven. Alleen programma's van deze Windows-gebruiker kunnen verzoeken doen, en elk verzoek wordt in een journaal opgeschreven.",
+ "ba363845": "Agents mogen op deze schijf werken",
+ "95dfe69d": "Agents mogen in deze map werken",
+ "3c31a8ef": "Journaal van agents",
+ "cb8a23cb": "Elk verzoek van een agent: de tool, de argumenten, de uitkomst en het tijdstip."
 }

@@ -3215,5 +3215,11 @@
  "6a45af62": "VeraCrypt로 탑재",
  "9a911b5e": "빈 드라이브 문자가 없습니다.",
  "c707df6e": "VeraCrypt가 설치되어 있지 않습니다",
- "4b3fb9e7": "VeraCrypt는 암호화 볼륨을 만들고 엽니다. veracrypt.fr에서 설치하거나 다음 명령으로: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt는 암호화 볼륨을 만들고 엽니다. veracrypt.fr에서 설치하거나 다음 명령으로: winget install IDRIX.VeraCrypt",
+ "973b965d": "에이전트가 BUNKER를 제어하도록 허용",
+ "382bedf4": "\"BUNKER --mcp\"는 Claude Code 또는 Hermes 같은 에이전트가 내 파일을 찾고, 설명하고, 표시할 수 있게 하며, \"BUNKER call\"은 스크립트에 대해 같은 작업을 수행합니다. 이들은 아래에서 체크한 드라이브에서만 작동합니다. 이 Windows 사용자의 프로그램만 요청할 수 있으며, 모든 요청은 저널에 기록됩니다.",
+ "ba363845": "이 드라이브에서 에이전트 작업 허용",
+ "95dfe69d": "이 폴더에서 에이전트 작업 허용",
+ "3c31a8ef": "에이전트 저널",
+ "cb8a23cb": "에이전트의 모든 요청: 도구, 인수, 결과 및 시간."
 }

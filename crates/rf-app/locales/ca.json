@@ -3215,5 +3215,11 @@
  "6a45af62": "Munta amb VeraCrypt",
  "9a911b5e": "No queda cap lletra d'unitat lliure.",
  "c707df6e": "VeraCrypt no està instal·lat",
- "4b3fb9e7": "VeraCrypt crea i obre volums xifrats. Instal·la'l des de veracrypt.fr, o amb: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt crea i obre volums xifrats. Instal·la'l des de veracrypt.fr, o amb: winget install IDRIX.VeraCrypt",
+ "973b965d": "Permet que els agents controlin BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" permet que agents com Claude Code o Hermes trobin, describin i mostrin els teus fitxers, i \"BUNKER call\" fa el mateix per als scripts. Actuen només en les unitats marcades a continuació. Només els programes d'aquest usuari de Windows poden fer peticions, i cada petició queda registrada en un diari.",
+ "ba363845": "Els agents poden actuar en aquesta unitat",
+ "95dfe69d": "Els agents poden actuar en aquesta carpeta",
+ "3c31a8ef": "Diari dels agents",
+ "cb8a23cb": "Cada petició d'un agent: l'eina, els seus arguments, el resultat i l'hora."
 }

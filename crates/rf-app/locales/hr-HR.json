@@ -3215,5 +3215,11 @@
  "6a45af62": "Montiraj s VeraCryptom",
  "9a911b5e": "Nema slobodnog slova diska.",
  "c707df6e": "VeraCrypt nije instaliran",
- "4b3fb9e7": "VeraCrypt stvara i otvara šifrirane uređaje. Instalirajte ga s veracrypt.fr ili s: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt stvara i otvara šifrirane uređaje. Instalirajte ga s veracrypt.fr ili s: winget install IDRIX.VeraCrypt",
+ "973b965d": "Neka agenti upravljaju aplikacijom BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" omogućuje agentima kao što su Claude Code ili Hermes traženje, opisivanje i prikazivanje vaših datoteka, a \"BUNKER call\" radi isto za skripte. Djeluju samo na diskove označene u nastavku. Zahtjeve mogu slati samo programi ovog korisnika sustava Windows, a svaki se zahtjev zapisuje u dnevnik.",
+ "ba363845": "Agenti smiju djelovati na ovom disku",
+ "95dfe69d": "Agenti smiju djelovati u ovoj mapi",
+ "3c31a8ef": "Dnevnik agenata",
+ "cb8a23cb": "Svaki zahtjev agenta: alat, njegovi argumenti, ishod i vrijeme."
 }

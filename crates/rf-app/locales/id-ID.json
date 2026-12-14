@@ -3215,5 +3215,11 @@
  "6a45af62": "Kaitkan dengan VeraCrypt",
  "9a911b5e": "Tidak ada huruf kandar yang tersedia.",
  "c707df6e": "VeraCrypt tidak terpasang",
- "4b3fb9e7": "VeraCrypt membuat dan membuka volume terenkripsi. Pasang dari veracrypt.fr, atau dengan: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt membuat dan membuka volume terenkripsi. Pasang dari veracrypt.fr, atau dengan: winget install IDRIX.VeraCrypt",
+ "973b965d": "Izinkan agen mengendalikan BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" memungkinkan agen seperti Claude Code atau Hermes mencari, mendeskripsikan, dan menampilkan file Anda, dan \"BUNKER call\" melakukan hal yang sama untuk skrip. Mereka hanya bertindak pada drive yang dicentang di bawah. Hanya program pengguna Windows ini yang dapat meminta, dan setiap permintaan dicatat ke jurnal.",
+ "ba363845": "Agen dapat bertindak pada drive ini",
+ "95dfe69d": "Agen dapat bertindak di folder ini",
+ "3c31a8ef": "Jurnal agen",
+ "cb8a23cb": "Setiap permintaan agen: alat, argumennya, hasilnya, dan waktunya."
 }

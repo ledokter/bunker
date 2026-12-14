@@ -3215,5 +3215,11 @@
  "6a45af62": "Montēt ar VeraCrypt",
  "9a911b5e": "Nav brīva diska burta.",
  "c707df6e": "VeraCrypt nav uzstādīts",
- "4b3fb9e7": "VeraCrypt veido un atver šifrētos sējumus. Uzstādiet no veracrypt.fr, vai ar: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt veido un atver šifrētos sējumus. Uzstādiet no veracrypt.fr, vai ar: winget install IDRIX.VeraCrypt",
+ "973b965d": "Ļaut aģentiem vadīt BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" ļauj tādiem aģentiem kā Claude Code vai Hermes atrast, aprakstīt un rādīt jūsu failus, un \"BUNKER call\" dara to pašu ar skriptiem. Tie darbojas tikai ar zemāk atzīmētajiem diskiem. Pieprasīt var tikai šī Windows lietotāja programmas, un katrs pieprasījums tiek ierakstīts žurnālā.",
+ "ba363845": "Aģenti var darboties šajā diskā",
+ "95dfe69d": "Aģenti var darboties šajā mapē",
+ "3c31a8ef": "Aģentu žurnāls",
+ "cb8a23cb": "Katrs aģenta pieprasījums: rīks, tā argumenti, rezultāts un laiks."
 }

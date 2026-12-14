@@ -3215,5 +3215,11 @@
  "6a45af62": "Montera med VeraCrypt",
  "9a911b5e": "Ingen enhetsbokstav är ledig.",
  "c707df6e": "VeraCrypt är inte installerat",
- "4b3fb9e7": "VeraCrypt skapar och öppnar krypterade volymer. Installera det från veracrypt.fr, eller med: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt skapar och öppnar krypterade volymer. Installera det från veracrypt.fr, eller med: winget install IDRIX.VeraCrypt",
+ "973b965d": "Låt agenter styra BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" låter agenter som Claude Code eller Hermes söka, beskriva och visa dina filer, och \"BUNKER call\" gör samma sak för skript. De verkar bara på de enheter som är ikryssade nedan. Endast program för denna Windows-användare kan skicka förfrågningar, och varje förfrågan skrivs till en journal.",
+ "ba363845": "Agenter får agera på den här enheten",
+ "95dfe69d": "Agenter får agera i den här mappen",
+ "3c31a8ef": "Agentjournal",
+ "cb8a23cb": "Varje förfrågan från en agent: verktyget, dess argument, resultatet och tidpunkten."
 }

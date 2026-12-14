@@ -3215,5 +3215,11 @@
  "6a45af62": "I-mount gamit ang VeraCrypt",
  "9a911b5e": "Walang bakanteng drive letter.",
  "c707df6e": "Hindi naka-install ang VeraCrypt",
- "4b3fb9e7": "Gumagawa at nagbubukas ang VeraCrypt ng mga encrypted na volume. I-install mula sa veracrypt.fr, o gamit ang: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "Gumagawa at nagbubukas ang VeraCrypt ng mga encrypted na volume. I-install mula sa veracrypt.fr, o gamit ang: winget install IDRIX.VeraCrypt",
+ "973b965d": "Payagan ang mga agent na magpatakbo ng BUNKER",
+ "382bedf4": "Ang \"BUNKER --mcp\" ay nagpapahintulot sa mga agent tulad ng Claude Code o Hermes na hanapin, ilarawan at ipakita ang iyong mga file, at ang \"BUNKER call\" ay gumagawa ng pareho para sa mga script. Kumikilos lamang sila sa mga drive na naka-check sa ibaba. Tanging mga programa ng Windows user na ito lamang ang maaaring magtanong, at ang bawat kahilingan ay isinusulat sa isang journal.",
+ "ba363845": "Maaaring kumilos ang mga agent sa drive na ito",
+ "95dfe69d": "Maaaring kumilos ang mga agent sa folder na ito",
+ "3c31a8ef": "Journal ng mga agent",
+ "cb8a23cb": "Bawat kahilingan ng agent: ang tool, mga argumento nito, ang resulta at ang oras."
 }

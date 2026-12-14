@@ -3215,5 +3215,11 @@
  "6a45af62": "Gắn bằng VeraCrypt",
  "9a911b5e": "Không còn ký tự ổ đĩa nào trống.",
  "c707df6e": "VeraCrypt chưa được cài",
- "4b3fb9e7": "VeraCrypt tạo và mở các tập được mã hóa. Cài từ veracrypt.fr, hoặc bằng: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt tạo và mở các tập được mã hóa. Cài từ veracrypt.fr, hoặc bằng: winget install IDRIX.VeraCrypt",
+ "973b965d": "Cho phép tác nhân điều khiển BUNKER",
+ "382bedf4": "\"BUNKER --mcp\" cho phép các tác nhân như Claude Code hoặc Hermes tìm, mô tả và hiển thị tệp của bạn, và \"BUNKER call\" làm điều tương tự với tập lệnh. Chúng chỉ thao tác trên các ổ đĩa được đánh dấu bên dưới. Chỉ các chương trình của người dùng Windows này mới có thể gửi yêu cầu, và mọi yêu cầu đều được ghi vào nhật ký.",
+ "ba363845": "Tác nhân có thể thao tác trên ổ đĩa này",
+ "95dfe69d": "Tác nhân có thể thao tác trong thư mục này",
+ "3c31a8ef": "Nhật ký tác nhân",
+ "cb8a23cb": "Mọi yêu cầu của tác nhân: công cụ, đối số, kết quả và thời gian."
 }

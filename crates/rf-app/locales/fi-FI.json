@@ -3215,5 +3215,11 @@
  "6a45af62": "Liitä levyksi VeraCryptilla",
  "9a911b5e": "Yhtään asemakirjainta ei ole vapaana.",
  "c707df6e": "VeraCryptia ei ole asennettu",
- "4b3fb9e7": "VeraCrypt luo ja avaa salattuja taltioita. Asenna se osoitteesta veracrypt.fr tai komennolla: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt luo ja avaa salattuja taltioita. Asenna se osoitteesta veracrypt.fr tai komennolla: winget install IDRIX.VeraCrypt",
+ "973b965d": "Anna agenttien ohjata BUNKERia",
+ "382bedf4": "\"BUNKER --mcp\" avulla agentit, kuten Claude Code tai Hermes, voivat etsiä, kuvata ja näyttää tiedostojasi, ja \"BUNKER call\" tekee saman komentosarjoille. Ne toimivat vain alla rastitetuilla asemilla. Vain tämän Windows-käyttäjän ohjelmat voivat pyytää, ja jokainen pyyntö kirjataan lokiin.",
+ "ba363845": "Agentit saavat toimia tällä asemalla",
+ "95dfe69d": "Agentit saavat toimia tässä kansiossa",
+ "3c31a8ef": "Agenttien loki",
+ "cb8a23cb": "Jokainen agentin pyyntö: työkalu, sen argumentit, tulos ja ajankohta."
 }

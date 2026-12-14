@@ -3215,5 +3215,11 @@
  "6a45af62": "VeraCrypt ile bağla",
  "9a911b5e": "Boş sürücü harfi yok.",
  "c707df6e": "VeraCrypt yüklü değil",
- "4b3fb9e7": "VeraCrypt, şifreli birimler oluşturur ve açar. veracrypt.fr adresinden veya şununla yükleyin: winget install IDRIX.VeraCrypt"
+ "4b3fb9e7": "VeraCrypt, şifreli birimler oluşturur ve açar. veracrypt.fr adresinden veya şununla yükleyin: winget install IDRIX.VeraCrypt",
+ "973b965d": "Ajanlar BUNKER'ı yönetebilsin",
+ "382bedf4": "\"BUNKER --mcp\", Claude Code veya Hermes gibi ajanların dosyalarınızı bulmasını, açıklamasını ve göstermesini sağlar; \"BUNKER call\" betikler için de aynısını yapar. Yalnızca aşağıda işaretli sürücülerde çalışırlar. Yalnızca bu Windows kullanıcısının programları istekte bulunabilir ve her istek bir günlüğe yazılır.",
+ "ba363845": "Ajanlar bu sürücüde işlem yapabilir",
+ "95dfe69d": "Ajanlar bu klasörde işlem yapabilir",
+ "3c31a8ef": "Ajan günlüğü",
+ "cb8a23cb": "Bir ajanın her isteği: araç, parametreleri, sonuç ve saat."
 }
