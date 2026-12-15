@@ -359,6 +359,8 @@ pub const EN: &[&str] = &[
     "Add to shelf\tCtrl+Shift+S",
     "Show/hide shelf",
     "Full screen",
+    "Exit full screen",
+    "Minimize",
     "Always on top",
     "Libraries",
     "Network",

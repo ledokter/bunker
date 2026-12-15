@@ -16325,5 +16325,15 @@
   "id": "cb8a23cb",
   "key": "Every request of an agent: the tool, its arguments, the outcome and the time.",
   "en": "Every request of an agent: the tool, its arguments, the outcome and the time."
+ },
+ {
+  "id": "89a3a062",
+  "key": "Exit full screen",
+  "en": "Exit full screen"
+ },
+ {
+  "id": "f0ffec5d",
+  "key": "Minimize",
+  "en": "Minimize"
  }
 ]

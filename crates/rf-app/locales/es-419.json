@@ -3221,5 +3221,7 @@
  "ba363845": "Los agentes pueden actuar en esta unidad",
  "95dfe69d": "Los agentes pueden actuar en esta carpeta",
  "3c31a8ef": "Diario de agentes",
- "cb8a23cb": "Cada solicitud de un agente: la herramienta, sus argumentos, el resultado y la hora."
+ "cb8a23cb": "Cada solicitud de un agente: la herramienta, sus argumentos, el resultado y la hora.",
+ "89a3a062": "Salir de pantalla completa",
+ "f0ffec5d": "Minimizar"
 }

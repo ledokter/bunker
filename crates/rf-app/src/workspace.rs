@@ -3754,7 +3754,7 @@ impl Workspace {
             None => new_tab.into_any_element(),
         };
 
-        TitleBar::new()
+        let bar = TitleBar::new()
             .h(theme::titlebar_h())
             .bg(p.titlebar_bg)
             .border_color(gpui_kit::transparent_black())
@@ -3793,9 +3793,55 @@ impl Workspace {
                     .children(session_label)
                     .child(tabs)
                     .child(new_tab),
-            )
+            );
+        div().flex_shrink_0().relative().child(bar).when(window.is_fullscreen(), |d| d.child(fullscreen_window_controls(window, cx)))
     }
 
+}
+
+/// The minimize, restore and close buttons of a window in full screen (F11), drawn over the title bar's own.
+///
+/// WHY: on Windows the title bar's buttons are hit-test areas (HTMINBUTTON, HTMAXBUTTON, HTCLOSE) that the system acts on, and GPUI
+/// skips that hit test in full screen, where the window also loses WS_MINIMIZEBOX / WS_MAXIMIZEBOX / WS_THICKFRAME: the three
+/// buttons did nothing and the window seemed stuck. Here they are ordinary clicks: minimize, leave full screen, close (WM_CLOSE, so the
+/// window closes as with Alt+F4).
+fn fullscreen_window_controls(window: &Window, cx: &App) -> impl IntoElement + use<> {
+    use gpui_kit::component::{ActiveTheme as _, IconName as WinIcon, TITLE_BAR_HEIGHT};
+    let hwnd = crate::look::window::hwnd_of(window);
+    let t = cx.theme();
+    let (fg, hover, active, danger, danger_fg, danger_active) =
+        (t.foreground, t.secondary_hover, t.secondary_active, t.danger, t.danger_foreground, t.danger_active);
+    let button = move |id: &'static str, label: SharedString, icon: WinIcon, close: bool| {
+        let (bg, bg_active, hover_fg) = if close { (danger, danger_active, danger_fg) } else { (hover, active, fg) };
+        div()
+            .id(id)
+            .role(Role::Button)
+            .aria_label(label)
+            .flex()
+            .w(TITLE_BAR_HEIGHT)
+            .h_full()
+            .flex_shrink_0()
+            .items_center()
+            .justify_center()
+            .text_color(fg)
+            .hover(move |s| s.bg(bg).text_color(hover_fg))
+            .active(move |s| s.bg(bg_active).text_color(hover_fg))
+            .child(gpui_kit::component::Icon::new(icon).size(px(16.)))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+    };
+    h_flex()
+        .id("fullscreen-window-controls")
+        .absolute()
+        .top_0()
+        .right_0()
+        .h_full()
+        .occlude()
+        .child(button("fullscreen-minimize", t!("Minimize").into(), WinIcon::WindowMinimize, false).on_click(|_, window, _| window.minimize_window()))
+        .child(button("fullscreen-leave", t!("Exit full screen").into(), WinIcon::WindowRestore, false).on_click(|_, window, _| window.toggle_fullscreen()))
+        .child(button("fullscreen-close", t!("Close").into(), WinIcon::WindowClose, true).on_click(move |_, _, _| rf_win::bench::post_close(hwnd)))
+}
+
+impl Workspace {
     /// Live pane resize; the width is kept in settings (written with the next session save).
     fn set_pane_width(&mut self, sidebar: bool, w: f32, cx: &mut Context<Self>) {
         if sidebar {

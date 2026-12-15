@@ -3221,5 +3221,7 @@
  "ba363845": "Agents may act on this drive",
  "95dfe69d": "Agents may act in this folder",
  "3c31a8ef": "Agents' journal",
- "cb8a23cb": "Every agent request: the tool, its arguments, the outcome and the time."
+ "cb8a23cb": "Every agent request: the tool, its arguments, the outcome and the time.",
+ "89a3a062": "Exit full screen",
+ "f0ffec5d": "Minimise"
 }
