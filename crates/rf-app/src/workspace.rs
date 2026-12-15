@@ -4133,6 +4133,10 @@ impl Workspace {
         if path.parent().is_none() && !rf_win::localized::is_network(&path) {
             items.push(Item::action(t!("Show disk usage"), MenuIcon::Lucide(L::ChartPie), with(|ws, p, w, cx| ws.open_tab(Location::DiskUsage(p), w, cx))));
         }
+        // a mounted VeraCrypt volume's row: "Dismount (VeraCrypt)", as in the file list's Protect menu (it was looked for here first)
+        if let Some(letter) = rf_win::veracrypt::root_letter(&path).filter(|l| rf_win::veracrypt::is_mounted_volume(*l)) {
+            items.push(Item::action(t!("Dismount (VeraCrypt)"), MenuIcon::Lucide(L::HardDrive), move |_, cx| crate::status_center::veracrypt_dismount(cx, letter)));
+        }
         // Windows' own Map / Disconnect network drive, on a drive's row (discussion 1063: they were in the command palette only, and
         // were looked for here, as in File Explorer's This PC)
         if path.parent().is_none() {
