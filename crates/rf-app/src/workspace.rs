@@ -8477,7 +8477,7 @@ impl Render for Workspace {
                 .border_color(p.divider)
                 .child(self.shelf.clone())
         });
-        let pane_shown = self.preview_open && self.compact.is_none() && room_for_preview && self.active_tab().read(cx).location().path().is_some();
+        let pane_shown = self.preview_open && self.compact.is_none() && room_for_preview && (self.active_tab().read(cx).location().path().is_some() || self.active_tab().read(cx).disk_view().is_some());
         // (the toolbar is drawn before this: a change of room draws once more, so its button follows)
         if self.preview_no_room == room_for_preview {
             self.preview_no_room = !room_for_preview;
@@ -8552,7 +8552,11 @@ impl Render for Workspace {
             // name) takes the keyboard, and the rename box closed (issue 653: Tab renaming stopped with the preview pane open). It
             // follows once the rename ends.
             if self.active_tab().read(cx).renaming.is_none() {
-                let target = self.active_tab().read(cx).preview_target();
+                // (the disk usage page: the item selected on it, a file or a folder of the analysis)
+                let target = match self.active_tab().read(cx).disk_view() {
+                    Some(dv) => dv.read(cx).preview_target(),
+                    None => self.active_tab().read(cx).preview_target(),
+                };
                 self.preview.update(cx, |pv, cx| pv.set_target(target, cx));
             }
             Some(

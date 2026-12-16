@@ -16335,5 +16335,10 @@
   "id": "f0ffec5d",
   "key": "Minimize",
   "en": "Minimize"
+ },
+ {
+  "id": "8b838f34",
+  "key": "Scan again",
+  "en": "Scan again"
  }
 ]

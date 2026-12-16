@@ -6604,6 +6604,11 @@ impl FolderView {
     }
 
     /// Item shown in the preview pane.
+    /// The disk usage page this tab shows, if it shows one: the preview pane follows its selection.
+    pub(crate) fn disk_view(&self) -> Option<Entity<crate::disk_usage::DiskUsageView>> {
+        matches!(self.location(), Location::DiskUsage(_)).then(|| self.disk_usage.clone()).flatten()
+    }
+
     pub fn preview_target(&self) -> Option<(PathBuf, Entry)> {
         // Home: the recent item a click selected (issue 440)
         if matches!(self.location(), Location::Home) {
@@ -10050,7 +10055,7 @@ impl Render for FolderView {
                     Some(dv) if dv.read(cx).root() == root => dv.clone(),
                     _ => {
                         let dv = cx.new(|cx| crate::disk_usage::DiskUsageView::new(root, cx));
-                        cx.subscribe(&dv, |this, _, ev: &crate::disk_usage::DiskEvent, cx| match ev {
+                        cx.subscribe_in(&dv, window, |this, _, ev: &crate::disk_usage::DiskEvent, window, cx| match ev {
                             crate::disk_usage::DiskEvent::ShowInFolder(path) => {
                                 if let (Some(parent), Some(name)) = (path.parent(), path.file_name()) {
                                     this.set_reselect(name.to_string_lossy().into_owned());
@@ -10059,6 +10064,9 @@ impl Render for FolderView {
                             }
                             // (this tab stays on the analysis: the workspace opens the folder in a tab of its own)
                             crate::disk_usage::DiskEvent::OpenInNewTab(path) => cx.emit(FolderEvent::OpenInNewTab(Location::Path(path.clone()))),
+                            // (deleted as a folder's selection is: the same question, Recycle Bin or not, the same Status Center work)
+                            crate::disk_usage::DiskEvent::Delete(paths, permanent) => this.delete_paths(paths.clone(), *permanent, window, cx),
+                            crate::disk_usage::DiskEvent::Properties(path) => crate::properties_view::open(vec![path.clone()], this.images.clone(), cx),
                         })
                         .detach();
                         self.disk_usage = Some(dv.clone());

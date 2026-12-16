@@ -2943,6 +2943,7 @@ pub const EN: &[&str] = &[
     "New tab  (Ctrl+T) · right-click: all tabs",
     "Usage",
     "Duplicates",
+    "Scan again",
     "Smallest duplicate file",
     "Disk usage's Duplicates tab does not compare files smaller than this",
     "Any size",
