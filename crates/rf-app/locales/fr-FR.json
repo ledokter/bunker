@@ -3235,5 +3235,12 @@
  "71d7522a": "Il ne reste que {free} de libre sur le disque et l'extraction écrit encore.",
  "9e1f8984": "Bombe d'archive possible",
  "7508b9ec": "Extraire quand même ?",
- "557b41db": "Extraire quand même"
+ "557b41db": "Extraire quand même",
+ "b0ea8558": "Cette image ne contient aucune piste de données que BUNKER sait monter (un CD audio, ou un format qu'il ne connaît pas).",
+ "a9a5d61a": "Bombe d'archive possible :",
+ "7d62e025": "Plus rapide sur un Dev Drive",
+ "31716057": "L'antivirus de Windows analyse chaque fichier au moment où il est écrit : avec des milliers de petits fichiers, c'est là que passe le temps, quel que soit le programme qui les extrait.",
+ "6e3b251c": "Sur un Dev Drive, il analyse en mode performance et l'extraction est plusieurs fois plus rapide, chaque fichier restant analysé. Vous n'en avez pas encore : Windows peut en créer un dans Paramètres, Système, Stockage, Disques et volumes, Créer un Dev Drive (50 Go au moins ; ce peut être un fichier sur ce disque).",
+ "b5d15718": "Sur un Dev Drive, il analyse en mode performance et l'extraction est plusieurs fois plus rapide, chaque fichier restant analysé. Votre Dev Drive : {drives}. Extrayez-y avec Extraire vers.",
+ "5aa4afad": "Ouvrir les paramètres de Windows"
 }

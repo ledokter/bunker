@@ -698,3 +698,40 @@ mod seek_tests {
         assert_eq!(super::seek_penalty(std::path::Path::new(r"\\server\share")), None);
     }
 }
+
+/// Whether the volume holding `path` is a Dev Drive: a ReFS volume on which Defender scans in its performance mode (the files a
+/// program writes are scanned after they are closed, not while each is opened), which makes writing many small files, an
+/// archive of a project for instance, several times faster. False when it cannot be told (an older Windows, a network path).
+pub fn is_dev_drive(path: &std::path::Path) -> bool {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::Storage::FileSystem::{CreateFileW, FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING};
+    use windows::Win32::System::IO::DeviceIoControl;
+    use windows::Win32::System::Ioctl::{FILE_FS_PERSISTENT_VOLUME_INFORMATION, FSCTL_QUERY_PERSISTENT_VOLUME_STATE, PERSISTENT_VOLUME_STATE_DEV_VOLUME};
+    // the volume's root (a folder handle answers the query; no rights needed)
+    let Some(root) = path.ancestors().last().map(|r| r.to_path_buf()) else { return false };
+    let root = if root.as_os_str().len() == 2 { root.join("\\") } else { root };
+    let w = wide(root.as_os_str());
+    // SAFETY: a valid path; the handle is closed below
+    let Ok(h) = (unsafe { CreateFileW(PCWSTR(w.as_ptr()), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, None) }) else {
+        return false;
+    };
+    let ask = FILE_FS_PERSISTENT_VOLUME_INFORMATION { Version: 1, FlagMask: PERSISTENT_VOLUME_STATE_DEV_VOLUME, ..Default::default() };
+    let mut out = FILE_FS_PERSISTENT_VOLUME_INFORMATION::default();
+    let size = std::mem::size_of::<FILE_FS_PERSISTENT_VOLUME_INFORMATION>() as u32;
+    // SAFETY: input and output buffers of the documented structure
+    let ok = unsafe {
+        DeviceIoControl(h, FSCTL_QUERY_PERSISTENT_VOLUME_STATE, Some(&ask as *const _ as *const _), size, Some(&mut out as *mut _ as *mut _), size, None, None)
+    }
+    .is_ok();
+    // SAFETY: our handle
+    unsafe {
+        let _ = CloseHandle(h);
+    }
+    ok && out.VolumeFlags & PERSISTENT_VOLUME_STATE_DEV_VOLUME != 0
+}
+
+/// The letters of the Dev Drives present (see [`is_dev_drive`]).
+pub fn dev_drives() -> Vec<char> {
+    // SAFETY: no arguments
+    letters_of_mask(unsafe { GetLogicalDrives() }).into_iter().filter(|l| is_dev_drive(std::path::Path::new(&format!("{l}:\\")))).collect()
+}

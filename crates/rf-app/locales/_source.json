@@ -16395,5 +16395,40 @@
   "id": "557b41db",
   "key": "Extract anyway",
   "en": "Extract anyway"
+ },
+ {
+  "id": "b0ea8558",
+  "key": "This image holds no data track BUNKER can mount (an audio CD, or a format it does not know).",
+  "en": "This image holds no data track BUNKER can mount (an audio CD, or a format it does not know)."
+ },
+ {
+  "id": "a9a5d61a",
+  "key": "Possible archive bomb:",
+  "en": "Possible archive bomb:"
+ },
+ {
+  "id": "7d62e025",
+  "key": "Faster on a Dev Drive",
+  "en": "Faster on a Dev Drive"
+ },
+ {
+  "id": "31716057",
+  "key": "Windows' antivirus scans every file as it is written: with thousands of small files, that is where the time goes, whatever program extracts them.",
+  "en": "Windows' antivirus scans every file as it is written: with thousands of small files, that is where the time goes, whatever program extracts them."
+ },
+ {
+  "id": "6e3b251c",
+  "key": "On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. You have none yet: Windows can make one in Settings, System, Storage, Disks and volumes, Create Dev Drive (50 GB at least; it can be a file on this disk).",
+  "en": "On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. You have none yet: Windows can make one in Settings, System, Storage, Disks and volumes, Create Dev Drive (50 GB at least; it can be a file on this disk)."
+ },
+ {
+  "id": "b5d15718",
+  "key": "On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. Your Dev Drive: {drives}. Extract there with Extract to.",
+  "en": "On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. Your Dev Drive: {drives}. Extract there with Extract to."
+ },
+ {
+  "id": "5aa4afad",
+  "key": "Open Windows settings",
+  "en": "Open Windows settings"
  }
 ]

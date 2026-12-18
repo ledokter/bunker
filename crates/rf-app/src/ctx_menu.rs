@@ -629,15 +629,39 @@ impl FolderView {
                         });
                     }));
                 }
-            } else if rf_win::fileactions::is_disk_image(&p) && !in_archive && rf_win::fileactions::has_verb(&p, "mount") {
-                // a disk image: Windows' own Mount, which was only under "Show more options" (issue 310)
-                v.push(Item::action(t!("Mount"), icon(L::Disc3), move |_, _| {
+            } else if rf_win::diskimage::is_mountable(&p) && !in_archive {
+                // a disk image of any kind (iso, vhd(x), and bin/cue, mdf, nrg, img... made into an ISO first): mounted by
+                // BUNKER itself, so the item no longer depends on the shell's "mount" verb, which another program can take
+                // away (issue 310); the new drive opens in a tab. Rights the user lacks: the shell's Mount, which asks for them.
+                let me2 = me.clone();
+                v.push(Item::action(t!("Mount"), icon(L::Disc3), move |_, cx| {
                     let p = p.clone();
-                    rf_win::sta::run(move |owner| {
-                        if let Err(e) = rf_win::ctxmenu::invoke_verb(owner, &ShellTarget::One(p), "mount", cursor()) {
-                            log::warn!("mount: {e:#}");
-                        }
+                    let (tx, rx) = oneshot::channel();
+                    let src = p.clone();
+                    std::thread::spawn(move || {
+                        let _ = tx.send(rf_win::diskimage::mount(&src, &mut |_, _| {}, &|| false));
                     });
+                    let me = me2.clone();
+                    cx.spawn(async move |cx| {
+                        let Ok(res) = rx.await else { return };
+                        match res {
+                            Ok(m) => {
+                                if let Some(&l) = m.letters.first() {
+                                    let root = PathBuf::from(format!("{l}:\\"));
+                                    let _ = cx.update(|cx| me.update(cx, |_, cx| cx.emit(FolderEvent::OpenInNewTab(Location::Path(root)))));
+                                }
+                            }
+                            Err(e) if e.is::<rf_win::diskimage::NeedsShell>() && rf_win::fileactions::has_verb(&p, "mount") => {
+                                rf_win::sta::run(move |owner| {
+                                    if let Err(e) = rf_win::ctxmenu::invoke_verb(owner, &ShellTarget::One(p), "mount", cursor()) {
+                                        log::warn!("mount: {e:#}");
+                                    }
+                                });
+                            }
+                            Err(e) => log::warn!("mount: {e:#}"),
+                        }
+                    })
+                    .detach();
                 }));
             } else if rf_win::fileactions::is_runnable(&p) && !in_archive {
                 let run = move |_: &mut Window, _: &mut App| {

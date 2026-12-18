@@ -195,6 +195,8 @@ pub struct ArchiveView {
     path: PathBuf,
     tree: Option<Tree>,
     error: Option<String>,
+    /// What looks like an archive bomb (rf_archive::inspect), said before anything is extracted.
+    danger: Option<String>,
     open: HashSet<String>,
     /// The shown rows (built when the tree or the open folders change, not every frame).
     rows: Option<Rc<Vec<ShownRow>>>,
@@ -210,11 +212,16 @@ impl ArchiveView {
         let p = path.clone();
         let opts = crate::archive_view::options(&path);
         // the tree is built off the UI thread too (hundreds of thousands of entries take a while)
-        let task = cx.background_spawn(async move { rf_archive::list_with(&p, &opts).map(|list| build_tree(&list)) });
+        let task = cx.background_spawn(async move {
+            // against the archive's own drive, where "Extract here" writes
+            let danger = rf_archive::inspect(&p, p.parent().unwrap_or(&p), &opts).map(|d| d.0);
+            (rf_archive::list_with(&p, &opts).map(|list| build_tree(&list)), danger)
+        });
         let task = cx.spawn(async move |this, cx| {
-            let r = task.await;
+            let (r, danger) = task.await;
             let _ = this.update(cx, |v, cx| {
                 v.rows = None;
+                v.danger = danger;
                 match r {
                     Ok(tree) => {
                         // an archive with one root folder arrives with it open
@@ -234,12 +241,15 @@ impl ArchiveView {
                 cx.notify();
             });
         });
-        Self { path, tree: None, error: None, open: HashSet::new(), rows: None, scroll: UniformListScrollHandle::new(), _task: task }
+        Self { path, tree: None, error: None, danger: None, open: HashSet::new(), rows: None, scroll: UniformListScrollHandle::new(), _task: task }
     }
 
     fn kind_label(&self) -> String {
         let name = self.path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
-        let ext = if name.ends_with(".tar.gz") || name.ends_with(".tgz") {
+        let compound = [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tar.lz4", ".tar.lzma", ".tar.lz", ".tar.z"];
+        let ext = if let Some(c) = compound.iter().find(|c| name.ends_with(*c)) {
+            c[1..].to_ascii_uppercase()
+        } else if name.ends_with(".tgz") {
             "TAR.GZ".to_string()
         } else {
             self.path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_uppercase()
@@ -257,7 +267,8 @@ fn icon_for(n: &Node) -> L {
         "jpg" | "jpeg" | "png" | "gif" | "bmp" | "webp" | "svg" | "heic" | "avif" | "tif" | "tiff" => L::FileImage,
         "mp4" | "mkv" | "mov" | "avi" | "webm" | "mts" | "m2ts" | "mxf" => L::FileVideoCamera,
         "mp3" | "flac" | "wav" | "m4a" | "ogg" | "opus" | "aac" => L::FileMusic,
-        "zip" | "7z" | "rar" | "tar" | "gz" | "xz" | "zst" | "bz2" | "cab" | "iso" => L::FileArchive,
+        "zip" | "7z" | "rar" | "tar" | "gz" | "tgz" | "xz" | "zst" | "bz2" | "lz4" | "lzma" | "lz" | "z" | "cab" | "iso" | "cpio" | "deb" | "rpm" | "xar"
+        | "pkg" | "lzh" | "lha" | "ar" => L::FileArchive,
         "rs" | "c" | "cpp" | "h" | "py" | "js" | "ts" | "json" | "xml" | "html" | "css" | "toml" | "yaml" | "yml" => L::FileCode,
         "txt" | "md" | "log" | "pdf" | "doc" | "docx" | "rtf" => L::FileText,
         "xls" | "xlsx" | "csv" => L::FileSpreadsheet,
@@ -315,6 +326,7 @@ impl Render for ArchiveView {
         };
         let n = list.len();
         let view = cx.entity().downgrade();
+        let archive = self.path.clone();
         v_flex()
             .size_full()
             .bg(p.content_bg)
@@ -326,7 +338,19 @@ impl Render for ArchiveView {
                     .border_b_1()
                     .border_color(p.divider)
                     .child(div().text_sm().text_color(p.text).child(summary))
-                    .child(div().text_xs().text_color(p.text_secondary).child(sizes)),
+                    .child(div().text_xs().text_color(p.text_secondary).child(sizes))
+                    .when_some(self.danger.clone(), |d, why| {
+                        d.child(
+                            h_flex()
+                                .pt_1()
+                                .gap_1p5()
+                                .items_start()
+                                .text_xs()
+                                .text_color(p.danger)
+                                .child(Icon::new(L::TriangleAlert).size(px(14.)).flex_shrink_0())
+                                .child(div().flex_1().min_w_0().child(format!("{} {why}", t!("Possible archive bomb:")))),
+                        )
+                    }),
             )
             .child(
                 uniform_list("look-archive", n, move |range, _window, _cx| {
@@ -334,6 +358,7 @@ impl Render for ArchiveView {
                         .map(|i| {
                             let (depth, key, name, is_dir, size, ms, open, icon) = list[i].clone();
                             let view = view.clone();
+                            let member = archive.join(key.replace('/', "\\"));
                             h_flex()
                                 .id(i)
                                 .w_full()
@@ -362,6 +387,23 @@ impl Render for ArchiveView {
                                 } else {
                                     String::new()
                                 }))
+                                .when(!is_dir, |d| {
+                                    // a double click shows the file itself: extracted alone (with the size cap of every copy made
+                                    // for the preview, so a crafted member cannot fill the temp folder), then previewed here
+                                    d.cursor_pointer().on_click(move |e: &ClickEvent, _, cx| {
+                                        if e.click_count() < 2 {
+                                            return;
+                                        }
+                                        let member = member.clone();
+                                        let task = cx.background_spawn(async move { crate::archive_view::real_copy(&member) });
+                                        cx.spawn(async move |cx| {
+                                            if let Some(real) = task.await {
+                                                let _ = cx.update(|cx| crate::look::LookManager::switch(real, cx));
+                                            }
+                                        })
+                                        .detach();
+                                    })
+                                })
                                 .when(is_dir, |d| {
                                     d.on_click(move |_, _, cx| {
                                         let _ = view.update(cx, |v, cx| {

@@ -34,6 +34,7 @@ pub mod dc_thumb;
 pub mod embedded_thumb;
 pub mod dialog_reg;
 pub mod dialogs;
+pub mod diskimage;
 pub mod diskusage;
 pub mod duplicates;
 pub mod elf;

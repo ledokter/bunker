@@ -1518,8 +1518,12 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
     // the folder holding the result, when it is a new one: opened afterwards if the user wants
     let made = Arc::new(parking_lot::Mutex::new(None::<std::path::PathBuf>));
     let made2 = made.clone();
+    // a long extraction of many small files onto a drive that is not a Dev Drive: its card offers to explain why and what helps
+    let slow = Arc::new(AtomicBool::new(false));
+    let slow2 = slow.clone();
     let (reread, noted) = reread_after();
     let work = move |t: Arc<Tracker>| {
+        let began = Instant::now();
         let mut opts = crate::archive_view::options(&archive);
         // the Pause button: the extraction waits while it is set (it had no effect before: only the cancel was passed on)
         opts.pause = Some(t.paused.clone());
@@ -1565,7 +1569,11 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
         let cancel = t.cancel.clone();
         let mut prog = archive_progress(&t);
         match rf_archive::extract_with(&archive, &dest, &opts, &mut prog, &|| cancel.load(Ordering::Relaxed)) {
-            Ok(_) => {
+            Ok(stats) => {
+                // (Defender scans each file written: past ~2000 files and a few seconds, that is what the time went to)
+                if stats.files >= 2000 && began.elapsed() >= Duration::from_secs(8) && !rf_win::drives::is_dev_drive(&dest) {
+                    slow2.store(true, Ordering::Relaxed);
+                }
                 let result = if lift {
                     let held = rf_archive::lift_single(&dest);
                     (held != parent).then_some(held)
@@ -1587,8 +1595,13 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
             }
         }
     };
+    let id = std::rc::Rc::new(std::cell::Cell::new(0u64));
+    let id2 = id.clone();
     let done: OnDone = Box::new(move |ok, cx| {
         reread(cx);
+        if ok && slow.load(Ordering::Relaxed) {
+            set_result(cx, id2.get(), None, Some((t!("Faster on a Dev Drive").to_string(), std::rc::Rc::new(dev_drive_tip))));
+        }
         let dir = made.lock().take();
         if let (true, Some(dir), true) = (ok, dir, cx.global::<crate::settings::Settings>().open_after_extract) {
             if dir.is_dir() {
@@ -1596,7 +1609,37 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
             }
         }
     });
-    start_with(cx, title, work, Some(done));
+    id.set(start_with_id(cx, title, work, Some(done)));
+}
+
+/// Why an archive of many small files is slow to extract and what a Dev Drive changes, with Windows' page that makes one.
+/// Information only: BUNKER never turns the antivirus off, adds an exclusion or makes a drive by itself.
+fn dev_drive_tip(cx: &mut App) {
+    let drives = rf_win::drives::dev_drives();
+    let mut message = t!("Windows' antivirus scans every file as it is written: with thousands of small files, that is where the time goes, whatever program extracts them.").to_string();
+    message.push_str("\n\n");
+    if drives.is_empty() {
+        message.push_str(t!("On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. You have none yet: Windows can make one in Settings, System, Storage, Disks and volumes, Create Dev Drive (50 GB at least; it can be a file on this disk)."));
+    } else {
+        let letters = drives.iter().map(|l| format!("{l}:")).collect::<Vec<_>>().join(", ");
+        message.push_str(&t!("On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. Your Dev Drive: {drives}. Extract there with Extract to.").replace("{drives}", &letters));
+    }
+    let Some(w) = cx.active_window().or_else(|| cx.windows().first().copied()) else { return };
+    let none = drives.is_empty();
+    let _ = w.update(cx, |_, window, cx| {
+        let labels = if none {
+            vec![(t!("Open Windows settings").into(), crate::prompt::Kind::Primary), (t!("Close").into(), crate::prompt::Kind::Normal)]
+        } else {
+            vec![(t!("Close").into(), crate::prompt::Kind::Primary)]
+        };
+        let rx = crate::prompt::pick_rich(t!("Faster on a Dev Drive"), message, None, labels, window, cx);
+        cx.spawn(async move |_| {
+            if none && matches!(rx.await, Ok(0)) {
+                crate::dock::panel_parts::open_uri("ms-settings:disksandvolumes");
+            }
+        })
+        .detach();
+    });
 }
 
 /// Creates an archive with options: a password, a 7z dictionary size, parts of a given size.

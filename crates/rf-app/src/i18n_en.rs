@@ -3232,4 +3232,11 @@ pub const EN: &[&str] = &[
     "Possible archive bomb",
     "Extract anyway?",
     "Extract anyway",
+    "This image holds no data track BUNKER can mount (an audio CD, or a format it does not know).",
+    "Possible archive bomb:",
+    "Faster on a Dev Drive",
+    "Windows' antivirus scans every file as it is written: with thousands of small files, that is where the time goes, whatever program extracts them.",
+    "On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. You have none yet: Windows can make one in Settings, System, Storage, Disks and volumes, Create Dev Drive (50 GB at least; it can be a file on this disk).",
+    "On a Dev Drive it scans in its performance mode, and extracting is several times faster, every file still being scanned. Your Dev Drive: {drives}. Extract there with Extract to.",
+    "Open Windows settings",
 ];
