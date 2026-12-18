@@ -56,6 +56,20 @@ pub(crate) fn worth_it(entries: Option<&[ArchiveEntry]>) -> bool {
     files >= 200.0 && tar < ours * 0.9
 }
 
+/// [`worth_it`] for a compressed tar, from its first members (it cannot be listed without decoding all of it): `complete`
+/// when the sample reached the end, and then decided exactly (a small archive stays with our engine). Otherwise tar is
+/// taken: the start of a stream says nothing of the rest (a project with its four big files first, then 20 000 small
+/// ones: judged on its start, it went to our engine and took 38 s instead of 16), and on big members of a gzip / xz
+/// stream tar is as fast as we are, the decoding being one thread for both (600 MB: 0.64 s against 0.78 s).
+pub(crate) fn worth_it_sampled(files: u64, bytes: u64, complete: bool) -> bool {
+    if !complete {
+        return true;
+    }
+    let ours = files as f64 * 1.8e-3 + bytes as f64 / 1.0e9;
+    let tar = files as f64 * 0.75e-3 + bytes as f64 / 2.5e8;
+    files >= 200 && tar < ours * 0.9
+}
+
 /// Whether `dest` is a folder that holds nothing (or does not exist yet): where tar cannot write over anything.
 pub(crate) fn fresh(dest: &Path) -> bool {
     match std::fs::read_dir(dest) {
@@ -130,7 +144,10 @@ pub(crate) fn extract(
                 let line = String::from_utf8_lossy(&line).trim_end_matches('\r').to_string();
                 let mut s = state.lock().unwrap();
                 if let Some(name) = line.strip_prefix("x ") {
-                    s.0 += 1;
+                    // (folders are named too, with a final slash: not counted as files)
+                    if !name.ends_with('/') {
+                        s.0 += 1;
+                    }
                     s.1 = name.to_string();
                 } else if !line.trim().is_empty() {
                     s.2.push(line);

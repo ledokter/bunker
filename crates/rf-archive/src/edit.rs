@@ -322,6 +322,7 @@ fn rewrite(
         last_emit: 0,
         was_cancelled: false,
         current: String::new(),
+        prefetch: None,
     };
     // Counts the entries `mapper` actually renamed.
     let mapped = Cell::new(0u64);

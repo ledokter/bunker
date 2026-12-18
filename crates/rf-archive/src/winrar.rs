@@ -191,6 +191,7 @@ fn run_rar(
         last_emit: 0,
         was_cancelled: false,
         current: dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+        prefetch: None,
     };
     ctx.emit(true);
 

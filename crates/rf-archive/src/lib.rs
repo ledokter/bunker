@@ -54,6 +54,8 @@ mod names;
 mod more;
 pub mod bomb;
 mod systar;
+mod prefetch;
+mod pardeflate;
 mod timeconv;
 mod edit;
 mod iso;
@@ -633,6 +635,25 @@ pub fn smart_dest(archive: &Path, into: &Path, entries: &[ArchiveEntry]) -> (Pat
 
 /// Whether the archive's member list is read without decoding the whole archive (zip, 7z, rar and iso keep a directory). A
 /// tar inside gzip / xz / zstd / bzip2 is a stream: listing it decodes all of it, as long as extracting it does, and with no
+/// The regular files among the first members of a tar stream (files, declared bytes, whether that was all of them): up to
+/// 1000 files or 16 MB, stopping before the data of the member that reaches it is decoded.
+fn tar_sample(kind: Kind, path: &Path) -> Option<(u64, u64, bool)> {
+    let s = open_stream(kind, path, Rc::new(Cell::new(0))).ok()?;
+    let mut ar = tar::Archive::new(s);
+    let (mut files, mut bytes) = (0u64, 0u64);
+    for e in ar.entries().ok()? {
+        let e = e.ok()?;
+        if e.header().entry_type().is_file() {
+            files += 1;
+            bytes += e.size();
+        }
+        if files >= 1000 || bytes >= 16 << 20 {
+            return Some((files, bytes, false));
+        }
+    }
+    Some((files, bytes, true))
+}
+
 /// Cancel. A "smart" extraction of such an archive extracts into a named folder and then calls [`lift_single`] instead.
 pub fn lists_cheaply(path: &Path) -> bool {
     matches!(kind_of(path), Some(Kind::Zip | Kind::SevenZ | Kind::Rar | Kind::Iso | Kind::Xar | Kind::Cab | Kind::Ar | Kind::Cpio))
@@ -1291,7 +1312,11 @@ pub fn extract_with(
             let cheap = lists_cheaply(archive);
             let entries = if cheap { list_with(archive, opts).ok() } else { None };
             let names_ok = entries.as_ref().is_none_or(|es| es.iter().all(|e| plain_name(&e.path)));
-            if (!cheap || entries.is_some()) && names_ok && systar::worth_it(entries.as_deref()) {
+            // a compressed tar: a small one is judged on all its members, a bigger one goes to tar (systar::worth_it_sampled; past
+            // 64 MB the sample could not reach the end and would only cost time)
+            let big = fs::metadata(archive).is_ok_and(|m| m.len() > 64 << 20);
+            let sample_ok = cheap || !is_tar(kind) || big || tar_sample(kind, archive).is_none_or(|(f, b, all)| systar::worth_it_sampled(f, b, all));
+            if (!cheap || entries.is_some()) && names_ok && sample_ok && systar::worth_it(entries.as_deref()) {
                 let total = entries.as_ref().map_or(0, |es| es.iter().map(|e| e.size).sum());
                 if let systar::Outcome::Done(stats) = systar::extract(&tar, archive, dest_dir, total, opts.pause.as_deref(), progress, cancelled)? {
                     return Ok(stats);
@@ -1645,7 +1670,8 @@ fn collect(sources: &[PathBuf], skip: &[PathBuf]) -> Result<Vec<Item>> {
         children.sort_by_key(|e| e.file_name());
         for c in children {
             let p = c.path();
-            let Ok(m) = fs::symlink_metadata(&p) else { continue };
+            // (the listing's own data on Windows: does not follow links, and costs no open per file as symlink_metadata did)
+            let Ok(m) = c.metadata() else { continue };
             if is_reparse(&m) || is_skipped(&p) {
                 continue;
             }
@@ -1692,6 +1718,8 @@ struct CompressCtx<'a> {
     last_emit: u64,
     was_cancelled: bool,
     current: String,
+    /// The small sources read ahead on other threads (tar and 7z: they read one after another).
+    prefetch: Option<prefetch::Prefetch>,
 }
 
 impl CompressCtx<'_> {
@@ -1705,7 +1733,7 @@ impl CompressCtx<'_> {
 
 /// File reader that reports progress and honours cancellation.
 struct Feed<'a, 'b> {
-    file: File,
+    file: Box<dyn Read>,
     ctx: &'a mut CompressCtx<'b>,
 }
 
@@ -1722,8 +1750,10 @@ impl Read for Feed<'_, '_> {
     }
 }
 
+/// zstd's level for ours (0 to 9). 5, the default, is zstd's own default 3: it was 11, three times slower than Windows'
+/// tar for an archive hardly smaller (a 600 MB tar: 304 MB either way).
 fn zstd_level(level: u32) -> i32 {
-    [1, 3, 5, 7, 9, 11, 13, 15, 17, 19][level.min(9) as usize]
+    [1, 1, 2, 2, 3, 3, 6, 9, 15, 19][level.min(9) as usize]
 }
 
 /// Creates `dest_archive` from files / folders. `level` is 0 (store / fastest) to 9 (smallest);
@@ -1812,7 +1842,13 @@ pub fn compress_with(
     }
     let items = collect(sources, &[final_path.clone(), part.clone()])?;
     let total: u64 = items.iter().map(|i| i.size).sum();
-    let mut ctx = CompressCtx { progress, cancelled, done: 0, total, last_emit: 0, was_cancelled: false, current: String::new() };
+    // the writers that read their sources one after another get them read ahead, in their order (prefetch.rs)
+    let prefetch = match format {
+        Format::Tar | Format::TarGz | Format::TarZst => Some(prefetch::Prefetch::start(items.iter().filter(|i| !i.is_dir).map(|i| (i.path.clone(), i.size)))),
+        // (7z: started by write_7z, in the order it puts the files)
+        Format::SevenZ | Format::Zip => None,
+    };
+    let mut ctx = CompressCtx { progress, cancelled, done: 0, total, last_emit: 0, was_cancelled: false, current: String::new(), prefetch };
 
     let res = match format {
         Format::Zip => write_zip(&items, &part, level, password, &mut ctx),
@@ -1925,7 +1961,13 @@ fn split_into_volumes(part: &Path, final_path: &Path, size: u64, cancelled: &dyn
 fn feed<'a, 'b>(item: &Item, ctx: &'a mut CompressCtx<'b>) -> Result<Feed<'a, 'b>> {
     ctx.current = item.name.clone();
     ctx.emit(true);
-    let file = File::open(&item.path).with_context(|| crate::tr::tr("Could not open the file: {path}").replace("{path}", &item.path.display().to_string()))?;
+    let read_ahead = ctx.prefetch.as_ref().and_then(|p| p.take(&item.path, ctx.cancelled));
+    let file: Box<dyn Read> = match read_ahead {
+        Some(r) => Box::new(io::Cursor::new(
+            r.with_context(|| crate::tr::tr("Could not open the file: {path}").replace("{path}", &item.path.display().to_string()))?,
+        )),
+        None => Box::new(File::open(&item.path).with_context(|| crate::tr::tr("Could not open the file: {path}").replace("{path}", &item.path.display().to_string()))?),
+    };
     Ok(Feed { file, ctx })
 }
 
@@ -1982,17 +2024,18 @@ fn write_zip(items: &[Item], part: &Path, level: u32, password: Option<&str>, ct
 }
 
 fn sz_content_methods(level: u32, password: Option<&str>) -> Vec<sevenz_rust2::EncoderConfiguration> {
-    sz_content_methods_mt(level, password, false, None)
+    sz_content_methods_mt(level, password, false, None, 0)
 }
 
 /// `mt`: LZMA2 in independent chunks on several threads (for big solid blocks).
-fn sz_content_methods_mt(level: u32, password: Option<&str>, mt: bool, dict: Option<u64>) -> Vec<sevenz_rust2::EncoderConfiguration> {
+/// `total`: the bytes to compress (0: unknown), so that a small archive is still cut into enough chunks for every core.
+fn sz_content_methods_mt(level: u32, password: Option<&str>, mt: bool, dict: Option<u64>, total: u64) -> Vec<sevenz_rust2::EncoderConfiguration> {
     use sevenz_rust2::{EncoderConfiguration, EncoderMethod, encoder_options::*};
     let cfg = if level == 0 {
         EncoderConfiguration::new(EncoderMethod::COPY)
     } else {
         let dict = dict.map(|d| d.clamp(DICT_MIN, DICT_MAX));
-        let mut opts = match sz_threads(level, dict) {
+        let mut opts = match sz_threads(level, dict, total) {
             (t, chunk) if mt && t > 1 => Lzma2Options::from_level_mt(level, t, chunk),
             _ => Lzma2Options::from_level(level),
         };
@@ -2009,13 +2052,25 @@ fn sz_content_methods_mt(level: u32, password: Option<&str>, mt: bool, dict: Opt
     }
 }
 
+/// A 7z entry from what the folder listing gave. `ArchiveEntry::from_path` asked the file system three more times per entry
+/// (is_file, is_dir, metadata: each an open the antivirus looks at): 20 000 small files waited 6.8 s before the first byte
+/// was read. Only the modification time is kept, as 7-Zip does by default.
+fn sz_entry(item: &Item) -> sevenz_rust2::ArchiveEntry {
+    let name = item.name.replace('\\', "/");
+    let mut e = if item.is_dir { sevenz_rust2::ArchiveEntry::new_directory(&name) } else { sevenz_rust2::ArchiveEntry::new_file(&name) };
+    if let Some(date) = item.mtime.and_then(|t| sevenz_rust2::NtTime::try_from(t).ok()) {
+        e.last_modified_date = date;
+        e.has_last_modified_date = true;
+    }
+    e
+}
+
 fn sz_put<W: Write + Seek>(sw: &mut sevenz_rust2::ArchiveWriter<W>, item: &Item, ctx: &mut CompressCtx) -> Result<()> {
-    use sevenz_rust2::ArchiveEntry;
     if (ctx.cancelled)() {
         ctx.was_cancelled = true;
         bail!("cancelled");
     }
-    let entry = ArchiveEntry::from_path(&item.path, item.name.clone());
+    let entry = sz_entry(item);
     if item.is_dir {
         sw.push_archive_entry::<&[u8]>(entry, None).map_err(|e| anyhow::Error::new(e).context("7z'ye eklenemedi"))?;
     } else {
@@ -2031,7 +2086,7 @@ fn sz_put<W: Write + Seek>(sw: &mut sevenz_rust2::ArchiveWriter<W>, item: &Item,
 /// progress and honours cancellation from the calling thread.
 struct LazySource<'a, 'b> {
     path: PathBuf,
-    file: Option<File>,
+    file: Option<Box<dyn Read>>,
     finished: bool,
     ctx: &'a std::cell::RefCell<&'a mut CompressCtx<'b>>,
 }
@@ -2049,7 +2104,15 @@ impl Read for LazySource<'_, '_> {
             }
         }
         if self.file.is_none() {
-            let f = File::open(&self.path).map_err(|e| io::Error::new(e.kind(), crate::tr::tr("Could not open the file: {path}: {error}").replace("{path}", &self.path.display().to_string()).replace("{error}", &e.to_string())))?;
+            let opened = |e: io::Error| io::Error::new(e.kind(), crate::tr::tr("Could not open the file: {path}: {error}").replace("{path}", &self.path.display().to_string()).replace("{error}", &e.to_string()));
+            let read_ahead = {
+                let c = self.ctx.borrow();
+                c.prefetch.as_ref().and_then(|p| p.take(&self.path, c.cancelled))
+            };
+            let f: Box<dyn Read> = match read_ahead {
+                Some(r) => Box::new(io::Cursor::new(r.map_err(opened)?)),
+                None => Box::new(File::open(&self.path).map_err(opened)?),
+            };
             self.file = Some(f);
             self.ctx.borrow_mut().current = self.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         }
@@ -2068,12 +2131,16 @@ impl Read for LazySource<'_, '_> {
 /// LZMA2 threads and chunk size: 7-Zip-style, each chunk (4 × the dictionary, 32 MB at
 /// least) is compressed on its own thread. The encoder needs ~11 × the dictionary per thread,
 /// so the thread count keeps that near 1 GB.
-fn sz_threads(level: u32, dict: Option<u64>) -> (u32, u64) {
+fn sz_threads(level: u32, dict: Option<u64>, total: u64) -> (u32, u64) {
     let dict: u64 = dict.unwrap_or([1 << 18, 1 << 20, 1 << 21, 1 << 22, 1 << 22, 1 << 23, 1 << 23, 1 << 24, 1 << 25, 1 << 26][level.min(9) as usize]);
-    let chunk = (dict * 4).max(32 << 20);
-    let per_thread = dict * 11 + chunk;
     let cores = std::thread::available_parallelism().map_or(4, |n| n.get()) as u64;
-    let threads = cores.min((1u64 << 30) / per_thread).clamp(1, 32);
+    // 100 MB in 32 MB chunks kept 3 of 12 cores busy (7-Zip took half the time): smaller chunks then, down to the
+    // dictionary (a chunk smaller than it would not use it all) and 4 MB
+    let full = (dict * 4).max(32 << 20);
+    let chunk = if total > 0 { total.div_ceil(cores).clamp(dict.max(4 << 20), full) } else { full };
+    let per_thread = dict * 11 + chunk;
+    // (1.5 GB at most for the encoders: 12 threads at level 5)
+    let threads = cores.min((3u64 << 29) / per_thread).clamp(1, 32);
     (threads as u32, chunk)
 }
 
@@ -2099,19 +2166,68 @@ fn write_7z(items: &[Item], part: &Path, level: u32, password: Option<&str>, dic
     use sevenz_rust2::{ArchiveEntry, SourceReader};
     let file = create_part(part).with_context(|| crate::tr::tr("Could not create the 7z"))?;
     let mut sw = sevenz_rust2::ArchiveWriter::new(file).map_err(|e| anyhow::Error::new(e).context(crate::tr::tr("Could not create the 7z")))?;
-    sw.set_content_methods(sz_content_methods_mt(level, password, true, dict));
+    let total: u64 = items.iter().filter(|i| !i.is_dir).map(|i| i.size).sum();
+    sw.set_content_methods(sz_content_methods_mt(level, password, true, dict, total));
     // folders and empty files carry no data
     for item in items.iter().filter(|i| i.is_dir || i.size == 0) {
         if (ctx.cancelled)() {
             ctx.was_cancelled = true;
             bail!("cancelled");
         }
-        let entry = ArchiveEntry::from_path(&item.path, item.name.clone());
+        let entry = sz_entry(item);
         sw.push_archive_entry::<&[u8]>(entry, None).map_err(|e| anyhow::Error::new(e).context("7z'ye eklenemedi"))?;
     }
-    // the rest solid (like 7-Zip), in blocks; LZMA2 compresses each block on several threads
-    let files: Vec<&Item> = items.iter().filter(|i| !i.is_dir && i.size > 0).collect();
+    // the rest solid (like 7-Zip), in blocks; LZMA2 compresses each block on several threads. What is already compressed
+    // (a video, photos, archives, random data) goes last, in blocks stored as they are: LZMA gained nothing on it and spent
+    // most of the time there (600 MB of which half random: 34 s, 7-Zip 27 s)
+    let (files, stored): (Vec<&Item>, Vec<&Item>) = items.iter().filter(|i| !i.is_dir && i.size > 0).partition(|i| level == 0 || !incompressible(i));
+    ctx.prefetch = Some(prefetch::Prefetch::start(files.iter().chain(&stored).map(|i| (i.path.clone(), i.size))));
     let cell = std::cell::RefCell::new(ctx);
+    sz_blocks(&mut sw, &files, &cell)?;
+    if !stored.is_empty() {
+        sw.set_content_methods(sz_content_methods_mt(0, password, false, None, 0));
+        sz_blocks(&mut sw, &stored, &cell)?;
+    }
+    sw.finish()?.flush()?;
+    Ok(())
+}
+
+/// Whether a file is already compressed: its kind says so, or three samples of it do not shrink under fast Deflate. Small
+/// files are not looked at (what they cost is the opening, not the compressing).
+fn incompressible(item: &Item) -> bool {
+    if item.size < 1 << 20 {
+        return false;
+    }
+    const PACKED: &[&str] = &[
+        "jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "jxl", "mp4", "m4v", "mkv", "mov", "avi", "webm", "wmv", "flv", "mp3", "m4a", "aac",
+        "ogg", "opus", "flac", "wma", "zip", "7z", "rar", "gz", "tgz", "xz", "txz", "bz2", "zst", "lz4", "lz", "lzma", "cab", "msi", "docx", "xlsx",
+        "pptx", "odt", "ods", "odp", "epub", "jar", "apk", "aab", "ipa", "appx", "msix", "nupkg", "whl", "dmg", "squashfs",
+    ];
+    let ext = item.path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    if PACKED.contains(&ext.as_str()) {
+        return true;
+    }
+    let Ok(mut f) = File::open(&item.path) else { return false };
+    let mut buf = vec![0u8; 64 << 10];
+    for at in [0, item.size / 2, item.size.saturating_sub(64 << 10)] {
+        if f.seek(SeekFrom::Start(at)).is_err() || f.read_exact(&mut buf).is_err() {
+            return false;
+        }
+        let mut enc = flate2::write::DeflateEncoder::new(Vec::with_capacity(buf.len()), flate2::Compression::fast());
+        if enc.write_all(&buf).is_err() {
+            return false;
+        }
+        let Ok(out) = enc.finish() else { return false };
+        if out.len() * 100 < buf.len() * 98 {
+            return false;
+        }
+    }
+    true
+}
+
+/// Pushes `files` in solid blocks of at most [`SOLID_BLOCK`] bytes, with the writer's current methods.
+fn sz_blocks<'a, 'b, W: Write + Seek>(sw: &mut sevenz_rust2::ArchiveWriter<W>, files: &[&Item], cell: &'a std::cell::RefCell<&'a mut CompressCtx<'b>>) -> Result<()> {
+    use sevenz_rust2::{ArchiveEntry, SourceReader};
     let mut start = 0;
     while start < files.len() {
         let mut end = start;
@@ -2121,9 +2237,9 @@ fn write_7z(items: &[Item], part: &Path, level: u32, password: Option<&str>, dic
             end += 1;
         }
         let block = &files[start..end];
-        let entries: Vec<ArchiveEntry> = block.iter().map(|i| ArchiveEntry::from_path(&i.path, i.name.clone())).collect();
+        let entries: Vec<ArchiveEntry> = block.iter().map(|i| sz_entry(i)).collect();
         let readers: Vec<SourceReader<LazySource>> =
-            block.iter().map(|i| SourceReader::new(LazySource { path: i.path.clone(), file: None, finished: false, ctx: &cell })).collect();
+            block.iter().map(|i| SourceReader::new(LazySource { path: i.path.clone(), file: None, finished: false, ctx: cell })).collect();
         let r = sw.push_archive_entries(entries, readers);
         if cell.borrow().was_cancelled {
             bail!("cancelled");
@@ -2131,7 +2247,6 @@ fn write_7z(items: &[Item], part: &Path, level: u32, password: Option<&str>, dic
         r.map_err(|e| anyhow::Error::new(e).context("7z'ye eklenemedi"))?;
         start = end;
     }
-    sw.finish()?.flush()?;
     Ok(())
 }
 
@@ -2140,9 +2255,10 @@ fn tar_put<W: Write>(tb: &mut tar::Builder<W>, item: &Item, ctx: &mut CompressCt
         ctx.was_cancelled = true;
         bail!("cancelled");
     }
-    let meta = fs::metadata(&item.path).with_context(|| crate::tr::tr("Could not read: {path}").replace("{path}", &item.path.display().to_string()))?;
+    // (from the folder listing: opening each file once more for its metadata cost as much as reading a small one)
     let mut h = tar::Header::new_gnu();
-    h.set_metadata(&meta);
+    h.set_mode(if item.is_dir { 0o755 } else { 0o644 });
+    h.set_mtime(item.mtime.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs()));
     if item.is_dir {
         h.set_entry_type(tar::EntryType::Directory);
         h.set_size(0);
@@ -2181,7 +2297,8 @@ fn write_tar(items: &[Item], part: &Path, ctx: &mut CompressCtx) -> Result<()> {
 }
 
 fn write_tar_gz(items: &[Item], part: &Path, level: u32, ctx: &mut CompressCtx) -> Result<()> {
-    let enc = flate2::write::GzEncoder::new(BufWriter::with_capacity(CHUNK, create_part(part)?), flate2::Compression::new(level.min(9)));
+    // gzip on every core (pardeflate.rs), still one standard member
+    let enc = crate::pardeflate::ParGz::new(BufWriter::with_capacity(CHUNK, create_part(part)?), level)?;
     let mut tb = tar::Builder::new(enc);
     for item in items {
         tar_put(&mut tb, item, ctx)?;
@@ -3220,6 +3337,7 @@ mod tests {
             last_emit: 0,
             was_cancelled: false,
             current: String::new(),
+            prefetch: None,
         };
         let f = BufWriter::new(File::create(path).unwrap());
         macro_rules! fill {

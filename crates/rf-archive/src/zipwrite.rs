@@ -28,6 +28,8 @@ use super::{CompressCtx, Item, timeconv};
 // tests use a small threshold so the streaming path runs on small files
 const IN_MEMORY: u64 = if cfg!(test) { 64 << 10 } else { 64 << 20 };
 const BUDGET: u64 = 512 << 20;
+/// Neighbouring files one thread packs at a time.
+const RUN: usize = 32;
 const STORED: u16 = 0;
 const DEFLATE: u16 = 8;
 
@@ -108,8 +110,9 @@ impl Pool<'_> {
 
     fn worker(&self) {
         loop {
-            // take the next in-memory file, once its memory fits (or nothing else is held)
-            let i = {
+            // a run of neighbouring in-memory files, packed one after another (threads each opening the next file of the same
+            // folder got in each other's way: see prefetch.rs)
+            let run: Vec<usize> = {
                 let mut d = self.dispatch.lock().unwrap();
                 loop {
                     if self.stop.load(Ordering::Relaxed) {
@@ -123,16 +126,37 @@ impl Pool<'_> {
                     }
                     let need = self.items[d.next].size.max(1) * 2;
                     if d.reserved == 0 || d.reserved + need <= BUDGET {
-                        d.reserved += need;
-                        d.next += 1;
-                        break d.next - 1;
+                        let mut run = Vec::new();
+                        while d.next < self.items.len() && run.len() < RUN {
+                            if !self.in_memory(d.next) {
+                                // (a folder: nothing to pack; a big file: the writer streams it)
+                                if self.items[d.next].is_dir {
+                                    d.next += 1;
+                                    continue;
+                                }
+                                break;
+                            }
+                            let need = self.items[d.next].size.max(1) * 2;
+                            if !run.is_empty() && d.reserved + need > BUDGET {
+                                break;
+                            }
+                            d.reserved += need;
+                            run.push(d.next);
+                            d.next += 1;
+                        }
+                        break run;
                     }
                     d = self.room.wait(d).unwrap();
                 }
             };
-            let r = pack(&self.items[i].path, self.level);
-            self.done.lock().unwrap().insert(i, r);
-            self.ready.notify_all();
+            for i in run {
+                if self.stop.load(Ordering::Relaxed) {
+                    return;
+                }
+                let r = pack(&self.items[i].path, self.level);
+                self.done.lock().unwrap().insert(i, r);
+                self.ready.notify_all();
+            }
         }
     }
 
@@ -404,7 +428,8 @@ fn stream_big<W: Write + Seek>(out: &mut Out<W>, w: &mut Written, item: &Item, l
     if level == 0 {
         feed(&mut out.w)?;
     } else {
-        let mut enc = DeflateEncoder::new(&mut out.w, Compression::new(level.min(9)));
+        // on every core (pardeflate.rs): one thread made a big file the slowest part of the archive
+        let mut enc = crate::pardeflate::ParDeflate::new(&mut out.w, level);
         feed(&mut enc)?;
         enc.finish()?;
     }
@@ -446,7 +471,7 @@ mod tests {
     }
 
     fn ctx<'a>(p: &'a mut dyn FnMut(super::super::Progress), c: &'a dyn Fn() -> bool) -> CompressCtx<'a> {
-        CompressCtx { progress: p, cancelled: c, done: 0, total: 0, last_emit: 0, was_cancelled: false, current: String::new() }
+        CompressCtx { progress: p, cancelled: c, done: 0, total: 0, last_emit: 0, was_cancelled: false, current: String::new(), prefetch: None }
     }
 
     /// Reads the archive back with the zip crate (an independent reader) and compares.
