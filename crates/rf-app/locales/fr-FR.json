@@ -3223,5 +3223,17 @@
  "3c31a8ef": "Journal des agents",
  "cb8a23cb": "Chaque demande d'un agent : l'outil, ses arguments, le résultat et l'heure.",
  "89a3a062": "Quitter le plein écran",
- "f0ffec5d": "Réduire"
+ "f0ffec5d": "Réduire",
+ "16f55293": "To",
+ "5cd0efec": "Go",
+ "44dfd4ae": "Mo",
+ "24eeacd8": "Ko",
+ "85a18b62": "Plusieurs entrées de cette archive pointent vers les mêmes données : elle est construite comme une bombe d'archive, qui se décompresse en bien plus qu'elle ne contient et peut remplir le disque.",
+ "07de0b8b": "Une fois extraite, cette archive occupe {size}, mais le disque n'a que {free} de libre.",
+ "f3a5cb7b": "Cette archive de {packed} se décompresse en {size}, {ratio} fois sa taille : seule une bombe d'archive (un fichier rempli de zéros, par exemple) se compresse autant.",
+ "cfa2b746": "L'extraction a déjà écrit {size} à partir d'une archive de {packed} ({ratio} fois sa taille) : il peut s'agir d'une bombe d'archive qui remplirait le disque.",
+ "71d7522a": "Il ne reste que {free} de libre sur le disque et l'extraction écrit encore.",
+ "9e1f8984": "Bombe d'archive possible",
+ "7508b9ec": "Extraire quand même ?",
+ "557b41db": "Extraire quand même"
 }

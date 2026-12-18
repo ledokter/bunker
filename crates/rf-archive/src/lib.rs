@@ -14,6 +14,11 @@
 //! | gz, xz, zst, bz2 (single file) | yes | no | no | no |
 //! | rar 1.5 - 5 (incl. `.partN.rar`, `.r00` sets) | yes | no | no | read (RAR 3 - 5) |
 //! | iso (ISO 9660 + Rock Ridge + Joliet, UDF 1.02 - 2.01) | yes | no | no | no |
+//! | tar.lz4, tar.lzma / tlz, tar.lz, tar.Z / taz; lz4, lzma, lz, Z (single file) | yes | no | no | no |
+//! | cpio (newc, odc, binary), ar / deb, rpm, xar / pkg / xip, cab, lzh / lha (more.rs) | yes | no | no | no |
+//!
+//! Archives of many small files may be extracted by Windows' own `tar.exe` instead (systar.rs: the real-time protection scans
+//! its files more lightly); archive bombs are looked for before and while extracting (bomb.rs).
 //!
 //! Split volumes (`name.7z.001`, `name.zip.001`, `name.tar.zst.001`, `name.001`, `name.iso.001`)
 //! are read through one chained reader; give the first part (`.001`). The inner format comes from
@@ -46,6 +51,9 @@
 //! * File modification times are restored; directory times are not.
 
 mod names;
+mod more;
+pub mod bomb;
+mod systar;
 mod timeconv;
 mod edit;
 mod iso;
@@ -59,6 +67,7 @@ mod zipwrite;
 
 pub use edit::{EditStats, add, create_dir, delete, is_editable, rename};
 pub use volume::volume_set;
+pub use bomb::{Confirm, Danger, Stopped, free_space, human, inspect};
 pub use winrar::{compress_rar, rar_exe};
 use volume::{open_source, source_len};
 
@@ -121,11 +130,64 @@ pub struct Options {
     /// extraction with an error, whatever the header claimed (a private security report: a small crafted archive selected for the
     /// preview could fill the temp folder). `None`: no limit (an extraction the user asked for, with its progress and its Cancel).
     pub max_bytes: Option<u64>,
+    /// The work waits while this is set (the Status Center's Pause): checked where the work checks for a cancel, by every
+    /// decoding thread too. A cancel still ends a paused extraction.
+    pub pause: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
+    /// Extraction only: asked about an archive that looks like a bomb ([`bomb`]), before writing and while writing; `true` goes
+    /// on. Without it such an extraction stops with [`Stopped`].
+    pub confirm: Option<Confirm>,
 }
 
 thread_local! {
     /// [`Options::max_bytes`] of the extraction running on this thread (the writers read it where the options do not reach).
     static MAX_BYTES: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
+    /// [`Options::pause`] of the extraction running on this thread (the parallel decoders read it where the options do not reach).
+    static PAUSE: std::cell::RefCell<Option<std::sync::Arc<std::sync::atomic::AtomicBool>>> = const { std::cell::RefCell::new(None) };
+    /// The [`bomb::Guard`] of the extraction running on this thread.
+    static GUARD: std::cell::RefCell<Option<std::sync::Arc<bomb::Guard>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The running extraction's guard (see [`bomb`]).
+pub(crate) fn guard() -> Option<std::sync::Arc<bomb::Guard>> {
+    GUARD.with(|g| g.borrow().clone())
+}
+
+/// Waits while `pause` is set, until it is cleared or `cancelled` says so.
+pub(crate) fn wait_paused(pause: Option<&std::sync::atomic::AtomicBool>, cancelled: &dyn Fn() -> bool) {
+    let Some(p) = pause else { return };
+    while p.load(std::sync::atomic::Ordering::Relaxed) && !cancelled() {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+/// Creates `wanted` as a new file, or a free variant of its name (`name (2).ext`): never overwrites. The parent folder is made
+/// once per extraction (`made` remembers it: asking the file system again for every member costs calls through the antivirus
+/// filter), and the plain name is tried first, a free one looked for only on a clash (a stat per member less). Gives the file
+/// and where it went.
+pub(crate) fn create_new_file(wanted: &Path, made: &std::sync::Mutex<HashSet<PathBuf>>) -> Result<(File, PathBuf)> {
+    if let Some(parent) = wanted.parent() {
+        let known = made.lock().unwrap_or_else(|p| p.into_inner()).contains(parent);
+        if !known {
+            fs::create_dir_all(parent).with_context(|| crate::tr::tr("Could not create the folder: {path}").replace("{path}", &parent.display().to_string()))?;
+            made.lock().unwrap_or_else(|p| p.into_inner()).insert(parent.to_path_buf());
+        }
+    }
+    let mut target = wanted.to_path_buf();
+    loop {
+        match fs::OpenOptions::new().write(true).create_new(true).open(&target) {
+            Ok(f) => return Ok((f, target)),
+            // (a folder of that name answers "access denied" on some systems rather than "exists")
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists || (e.kind() == io::ErrorKind::PermissionDenied && fs::symlink_metadata(&target).is_ok()) => {
+                let next = unique_path(wanted, true);
+                // (every free name taken, or someone else's race: the same one again would loop for ever, a private security report)
+                if next == target {
+                    return Err(e).with_context(|| crate::tr::tr("Could not create the file: {path}").replace("{path}", &target.display().to_string()));
+                }
+                target = next;
+            }
+            Err(e) => return Err(e).with_context(|| crate::tr::tr("Could not create the file: {path}").replace("{path}", &target.display().to_string())),
+        }
+    }
 }
 
 /// The error an extraction stops with when it writes more than [`Options::max_bytes`].
@@ -276,10 +338,29 @@ enum Kind {
     Bz2,
     Rar,
     Iso,
+    // (more.rs and the streams below: read only)
+    TarLz4,
+    TarLzma,
+    TarZ,
+    Lz4,
+    Lzma,
+    Z,
+    Cpio,
+    Ar,
+    Rpm,
+    Xar,
+    Cab,
+    Lzh,
 }
 
 /// (suffix, kind) — longest suffixes first.
 const SUFFIXES: &[(&str, Kind)] = &[
+    (".tar.lz4", Kind::TarLz4),
+    (".tar.lzma", Kind::TarLzma),
+    (".tar.lz", Kind::TarLzma),
+    (".tar.z", Kind::TarZ),
+    (".tlz", Kind::TarLzma),
+    (".taz", Kind::TarZ),
     (".tar.gz", Kind::TarGz),
     (".tar.zst", Kind::TarZst),
     (".tar.xz", Kind::TarXz),
@@ -303,11 +384,29 @@ const SUFFIXES: &[(&str, Kind)] = &[
     (".cbr", Kind::Rar),
     (".cb7", Kind::SevenZ),
     (".cbt", Kind::Tar),
+    (".lz4", Kind::Lz4),
+    (".lzma", Kind::Lzma),
+    (".lz", Kind::Lzma),
+    (".z", Kind::Z),
+    (".cpio", Kind::Cpio),
+    (".deb", Kind::Ar),
+    (".udeb", Kind::Ar),
+    (".ar", Kind::Ar),
+    (".rpm", Kind::Rpm),
+    (".xar", Kind::Xar),
+    (".pkg", Kind::Xar),
+    (".mpkg", Kind::Xar),
+    (".xip", Kind::Xar),
+    (".cab", Kind::Cab),
+    (".lzh", Kind::Lzh),
+    (".lha", Kind::Lzh),
 ];
 
 /// Extensions (without dot) that [`list`] / [`extract`] can read.
 pub fn formats() -> &'static [&'static str] {
-    &["zip", "7z", "rar", "iso", "tar", "tar.gz", "tgz", "tar.zst", "tzst", "tar.xz", "txz", "tar.bz2", "tbz2", "tbz", "gz", "xz", "zst", "bz2", "001", "cbz", "cbr", "cb7", "cbt"]
+    &["zip", "7z", "rar", "iso", "tar", "tar.gz", "tgz", "tar.zst", "tzst", "tar.xz", "txz", "tar.bz2", "tbz2", "tbz", "gz", "xz", "zst", "bz2", "001", "cbz", "cbr", "cb7", "cbt",
+      "tar.lz4", "tar.lzma", "tar.lz", "tar.z", "tlz", "taz", "lz4", "lzma", "lz", "z", "cpio", "deb", "udeb", "ar", "rpm", "xar", "pkg", "mpkg", "xip",
+      "cab", "lzh", "lha"]
 }
 
 /// Whether `path` has an extension we can read.
@@ -462,7 +561,13 @@ pub(crate) fn unlinked(dest: &Path, rel: &Path, last: bool, relinked: &mut std::
             continue;
         }
         let full = dest.join(&out);
-        if fs::symlink_metadata(&full).is_ok_and(|m| m.file_type().is_symlink()) {
+        let link = fs::symlink_metadata(&full).is_ok_and(|m| m.file_type().is_symlink());
+        if !link {
+            // looked at once per extraction: the next members under it reuse the answer (a stat per folder level per member
+            // was most of the time spent on archives of many small files)
+            relinked.insert(out.clone(), out.clone());
+        }
+        if link {
             let free = unique_path(&full, false);
             let moved = free.strip_prefix(dest).map(Path::to_path_buf).unwrap_or_default();
             if free == full || moved.as_os_str().is_empty() {
@@ -526,6 +631,49 @@ pub fn smart_dest(archive: &Path, into: &Path, entries: &[ArchiveEntry]) -> (Pat
     (d.clone(), d)
 }
 
+/// Whether the archive's member list is read without decoding the whole archive (zip, 7z, rar and iso keep a directory). A
+/// tar inside gzip / xz / zstd / bzip2 is a stream: listing it decodes all of it, as long as extracting it does, and with no
+/// Cancel. A "smart" extraction of such an archive extracts into a named folder and then calls [`lift_single`] instead.
+pub fn lists_cheaply(path: &Path) -> bool {
+    matches!(kind_of(path), Some(Kind::Zip | Kind::SevenZ | Kind::Rar | Kind::Iso | Kind::Xar | Kind::Cab | Kind::Ar | Kind::Cpio))
+}
+
+/// After extracting into the new folder `dir`: when all it holds is one folder, or one file, that thing is moved up beside
+/// `dir` (when the name is free there) and `dir` removed, as [`smart_dest`] would have extracted it. Gives the folder that holds
+/// the result: the folder moved up, `dir`'s parent for a file moved up, or `dir` as it was.
+pub fn lift_single(dir: &Path) -> PathBuf {
+    let Some(parent) = dir.parent() else { return dir.to_path_buf() };
+    let Ok(rd) = fs::read_dir(dir) else { return dir.to_path_buf() };
+    let mut items = rd.flatten();
+    let (Some(only), None) = (items.next(), items.next()) else { return dir.to_path_buf() };
+    let Ok(ft) = only.file_type() else { return dir.to_path_buf() };
+    if ft.is_symlink() {
+        return dir.to_path_buf();
+    }
+    let name = only.file_name();
+    // the folder's own name taken by the one thing in it ("photos/photos"): through a free name, then back
+    let up = parent.join(&name);
+    let from = only.path();
+    let moved = if up == dir {
+        let tmp = unique_path(&parent.join(format!("{}.lift", name.to_string_lossy())), false);
+        if fs::rename(&from, &tmp).is_err() {
+            return dir.to_path_buf();
+        }
+        if fs::remove_dir(dir).is_err() || fs::rename(&tmp, &up).is_err() {
+            // half done: put it back where it was, or say where it is
+            return if fs::rename(&tmp, &from).is_ok() { dir.to_path_buf() } else if ft.is_dir() { tmp } else { parent.to_path_buf() };
+        }
+        true
+    } else {
+        fs::symlink_metadata(&up).is_err() && fs::rename(&from, &up).is_ok() && fs::remove_dir(dir).is_ok()
+    };
+    match (moved, ft.is_dir()) {
+        (true, true) => up,
+        (true, false) => parent.to_path_buf(),
+        (false, _) => dir.to_path_buf(),
+    }
+}
+
 /// A new folder in `into` named after the archive (`photos.tar.gz` -> `photos`, `photos (2)`).
 pub fn named_dir(archive: &Path, into: &Path) -> PathBuf {
     let name = archive.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -550,6 +698,12 @@ fn windows_safe(comp: &str) -> String {
         Some(i) => format!("{}_{}", &comp[..i], &comp[i..]),
         None => format!("{comp}_"),
     }
+}
+
+/// Whether a member name is written as it is by our rules: safe, and no part renamed (a device name such as `CON`). The names
+/// [`sanitize`] would change are left to our engine, which knows how.
+fn plain_name(name: &str) -> bool {
+    sanitize(name).is_ok() && name.replace('\\', "/").split('/').filter(|c| !c.is_empty() && *c != ".").all(|c| windows_safe(c) == c)
 }
 
 /// Validates an archive member name and turns it into a relative path. `Ok(None)` for names
@@ -601,12 +755,41 @@ fn open_stream(kind: Kind, path: &Path, counter: Rc<Cell<u64>>) -> Result<Box<dy
         Kind::TarZst | Kind::Zst => Box::new(BufReader::with_capacity(CHUNK, zstd::Decoder::with_buffer(raw)?)),
         Kind::TarXz | Kind::Xz => Box::new(BufReader::with_capacity(CHUNK, lzma_rust2::XzReader::new(raw, true))),
         Kind::TarBz2 | Kind::Bz2 => Box::new(BufReader::with_capacity(CHUNK, bzip2::read::MultiBzDecoder::new(raw))),
-        Kind::Zip | Kind::SevenZ | Kind::Rar | Kind::Iso => unreachable!("not a stream format"),
+        // (lzma and lzip share names in the wild, .tlz being either: told apart by their first bytes)
+        Kind::TarLz4 | Kind::Lz4 | Kind::TarLzma | Kind::Lzma | Kind::TarZ | Kind::Z => decoder_for(raw)?,
+        k => unreachable!("not a stream format: {k:?}"),
     })
 }
 
 fn is_tar(kind: Kind) -> bool {
-    matches!(kind, Kind::Tar | Kind::TarGz | Kind::TarZst | Kind::TarXz | Kind::TarBz2)
+    matches!(kind, Kind::Tar | Kind::TarGz | Kind::TarZst | Kind::TarXz | Kind::TarBz2 | Kind::TarLz4 | Kind::TarLzma | Kind::TarZ)
+}
+
+/// The decoder a compressed stream needs, told by its first bytes: gzip, zstd, xz, bzip2, lz4, lzip, lzma (the old `.lzma`
+/// format, whose header has no magic: tried last, from its properties byte) or Unix compress (`.Z`).
+pub(crate) fn decoder_for<R: io::BufRead + 'static>(mut r: R) -> Result<Box<dyn Read>> {
+    let head = r.fill_buf()?.to_vec();
+    let starts = |m: &[u8]| head.len() >= m.len() && &head[..m.len()] == m;
+    let bad = |what: &str| anyhow::anyhow!(crate::tr::tr("Could not read the compressed file")).context(what.to_string());
+    Ok(if starts(&[0x1f, 0x8b]) {
+        Box::new(BufReader::with_capacity(CHUNK, flate2::read::MultiGzDecoder::new(r)))
+    } else if starts(&[0x28, 0xb5, 0x2f, 0xfd]) {
+        Box::new(BufReader::with_capacity(CHUNK, zstd::Decoder::with_buffer(r)?))
+    } else if starts(&[0xfd, b'7', b'z', b'X', b'Z', 0]) {
+        Box::new(BufReader::with_capacity(CHUNK, lzma_rust2::XzReader::new(r, true)))
+    } else if starts(b"BZh") {
+        Box::new(BufReader::with_capacity(CHUNK, bzip2::read::MultiBzDecoder::new(r)))
+    } else if starts(&[0x04, 0x22, 0x4d, 0x18]) {
+        Box::new(BufReader::with_capacity(CHUNK, lz4_flex::frame::FrameDecoder::new(r)))
+    } else if starts(b"LZIP") {
+        Box::new(BufReader::with_capacity(CHUNK, lzma_rust2::LzipReader::new(r)))
+    } else if starts(&[0x1f, 0x9d]) {
+        Box::new(BufReader::with_capacity(CHUNK, more::ZReader::new(r)?))
+    } else if head.first().is_some_and(|&p| p < 225) && head.len() >= 13 {
+        Box::new(BufReader::with_capacity(CHUNK, lzma_rust2::LzmaReader::new_mem_limit(r, 1 << 20, None).map_err(|_| bad("lzma"))?))
+    } else {
+        return Err(bad("unknown compression"));
+    })
 }
 
 fn mtime_ms(t: SystemTime) -> i64 {
@@ -723,6 +906,24 @@ pub fn list_with(path: &Path, opts: &Options) -> Result<Vec<ArchiveEntry>> {
         }
         Kind::Rar => rar::list(path, opts),
         Kind::Iso => iso::list(path, opts),
+        k if more::is_container(k) => {
+            let mut out = Vec::new();
+            more::walk(k, path, Rc::new(Cell::new(0)), false, &mut |m, _| {
+                anyhow::ensure!(out.len() < LIST_TAR_MAX, crate::tr::tr("The tar archive has too many entries"));
+                if !m.name.is_empty() && m.name != "." {
+                    out.push(ArchiveEntry {
+                        path: m.name.clone(),
+                        size: m.size,
+                        packed: m.packed,
+                        is_dir: m.is_dir,
+                        modified_ms: m.mtime.map_or(0, mtime_ms),
+                        encrypted: false,
+                    });
+                }
+                Ok(())
+            })?;
+            Ok(out)
+        }
         k if is_tar(k) => {
             let mut out = Vec::new();
             let counter = Rc::new(Cell::new(0));
@@ -883,6 +1084,9 @@ struct Extractor<'a> {
     /// A folder of the archive whose name was taken in the destination by a link, and the free name it is made under instead (both
     /// relative to `dest`): see [`Extractor::unlinked`].
     relinked: std::collections::HashMap<PathBuf, PathBuf>,
+    /// Folders already made in the destination (see [`create_new_file`]).
+    made: std::sync::Mutex<HashSet<PathBuf>>,
+    guard: Option<std::sync::Arc<bomb::Guard>>,
 }
 
 impl<'a> Extractor<'a> {
@@ -908,6 +1112,8 @@ impl<'a> Extractor<'a> {
             max: MAX_BYTES.with(|m| m.get()),
             written_all: 0,
             relinked: std::collections::HashMap::new(),
+            made: std::sync::Mutex::new(HashSet::new()),
+            guard: guard(),
         }
     }
 
@@ -940,6 +1146,7 @@ impl<'a> Extractor<'a> {
         }
         let target = self.dest.join(self.unlinked(rel, true)?);
         fs::create_dir_all(&target).with_context(|| crate::tr::tr("Could not create the folder: {path}").replace("{path}", &target.display().to_string()))?;
+        self.made.lock().unwrap_or_else(|p| p.into_inner()).insert(target);
         self.stats.dirs += 1;
         self.emit(display, false);
         Ok(())
@@ -948,30 +1155,20 @@ impl<'a> Extractor<'a> {
     fn file(&mut self, rel: &Path, display: &str, r: &mut dyn Read, mtime: Option<SystemTime>) -> Result<()> {
         self.check_cancel()?;
         if !self.only.wants(rel) {
-            // read past it: some readers (solid 7z) expect each member to be consumed
-            io::copy(r, &mut io::sink()).with_context(|| crate::tr::tr("Could not read an archive entry: {display}").replace("{display}", &display.to_string()))?;
+            // read past it: some readers (solid 7z) expect each member to be consumed; a cancel is heard between chunks (a big
+            // member read past in one go did not hear it)
+            loop {
+                self.check_cancel()?;
+                match r.read(&mut self.buf) {
+                    Ok(0) => break,
+                    Ok(_) => {}
+                    Err(e) => return Err(anyhow::Error::new(e).context(crate::tr::tr("Could not read an archive entry: {display}").replace("{display}", &display.to_string()))),
+                }
+            }
             return Ok(());
         }
         let wanted = self.dest.join(self.unlinked(rel, false)?);
-        if let Some(parent) = wanted.parent() {
-            fs::create_dir_all(parent).with_context(|| crate::tr::tr("Could not create the folder: {path}").replace("{path}", &parent.display().to_string()))?;
-        }
-        // Never overwrite: pick a free name; create_new closes the race window.
-        let mut target = unique_path(&wanted, true);
-        let mut file = loop {
-            match fs::OpenOptions::new().write(true).create_new(true).open(&target) {
-                Ok(f) => break f,
-                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-                    // (every free name taken: the same one again would loop for ever, a private security report)
-                    let next = unique_path(&wanted, true);
-                    if next == target {
-                        return Err(e).with_context(|| crate::tr::tr("Could not create the file: {path}").replace("{path}", &target.display().to_string()));
-                    }
-                    target = next;
-                }
-                Err(e) => return Err(e).with_context(|| crate::tr::tr("Could not create the file: {path}").replace("{path}", &target.display().to_string())),
-            }
-        };
+        let (mut file, target) = create_new_file(&wanted, &self.made)?;
         if target != wanted {
             self.stats.renamed += 1;
         }
@@ -996,6 +1193,9 @@ impl<'a> Extractor<'a> {
                 self.done += k as u64;
                 if self.written_all.saturating_add(n) > self.max {
                     return Err(too_big());
+                }
+                if let Some(g) = &self.guard {
+                    g.check(self.written_all.saturating_add(n))?;
                 }
                 self.emit(display, false);
             }
@@ -1055,11 +1255,56 @@ pub fn extract_with(
         }
     }
     let _limit = Limit(MAX_BYTES.with(|m| m.replace(opts.max_bytes.unwrap_or(u64::MAX))));
+    struct Paused(Option<std::sync::Arc<std::sync::atomic::AtomicBool>>);
+    impl Drop for Paused {
+        fn drop(&mut self) {
+            PAUSE.with(|p| *p.borrow_mut() = self.0.take());
+        }
+    }
+    let _paused = Paused(PAUSE.with(|p| p.replace(opts.pause.clone())));
+    // archive bombs: looked for before anything is written, then watched while writing (not for the preview's copies, which
+    // have their byte limit)
+    struct Guarded(Option<std::sync::Arc<bomb::Guard>>);
+    impl Drop for Guarded {
+        fn drop(&mut self) {
+            GUARD.with(|g| *g.borrow_mut() = self.0.take());
+        }
+    }
+    let watched = opts.max_bytes.is_none().then(|| std::sync::Arc::new(bomb::Guard::new(archive, dest_dir, opts.confirm.clone())));
+    let _guarded = Guarded(GUARD.with(|g| g.replace(watched)));
+    if opts.max_bytes.is_none() {
+        if let Some(d) = bomb::inspect(archive, dest_dir, opts) {
+            bomb::ask(opts.confirm.as_ref(), d)?;
+        }
+    }
+    // the work polls this between chunks: it waits there while paused
+    let pause = opts.pause.clone();
+    let gated = move || {
+        wait_paused(pause.as_deref(), cancelled);
+        cancelled()
+    };
+    let cancelled: &dyn Fn() -> bool = &gated;
+    // Windows' own tar for archives of many small files, where it is faster (see systar.rs): only for a whole extraction into
+    // an empty folder, with no password and no byte limit, and names our rules would keep as they are
+    if opts.pw().is_none() && opts.only.is_empty() && opts.max_bytes.is_none() && systar::handles(kind) && systar::fresh(dest_dir) {
+        if let Some(tar) = systar::tar_exe() {
+            let cheap = lists_cheaply(archive);
+            let entries = if cheap { list_with(archive, opts).ok() } else { None };
+            let names_ok = entries.as_ref().is_none_or(|es| es.iter().all(|e| plain_name(&e.path)));
+            if (!cheap || entries.is_some()) && names_ok && systar::worth_it(entries.as_deref()) {
+                let total = entries.as_ref().map_or(0, |es| es.iter().map(|e| e.size).sum());
+                if let systar::Outcome::Done(stats) = systar::extract(&tar, archive, dest_dir, total, opts.pause.as_deref(), progress, cancelled)? {
+                    return Ok(stats);
+                }
+            }
+        }
+    }
     match kind {
         Kind::Zip => extract_zip(archive, dest_dir, opts, progress, cancelled),
         Kind::SevenZ => extract_7z(archive, dest_dir, opts, progress, cancelled),
         Kind::Rar => rar::extract(archive, dest_dir, opts, progress, cancelled),
         Kind::Iso => iso::extract(archive, dest_dir, opts, progress, cancelled),
+        k if more::is_container(k) => extract_more(k, archive, dest_dir, opts, progress, cancelled),
         k if is_tar(k) => extract_tar(k, archive, dest_dir, opts, progress, cancelled),
         k => extract_single(k, archive, dest_dir, progress, cancelled),
     }
@@ -1277,6 +1522,9 @@ fn extract_tar(
                         return Err(too_big());
                     }
                     pooled += data.len() as u64;
+                    if let Some(g) = &ex.guard {
+                        g.check(ex.written_all.saturating_add(pooled))?;
+                    }
                     ex.emit(&name, false);
                     pw.submit(dest.join(ex.unlinked(&rel, false)?), data, mt)?;
                 } else {
@@ -1299,6 +1547,37 @@ fn extract_tar(
     ex.stats.files += files;
     ex.stats.bytes += bytes;
     ex.stats.renamed += renamed;
+    ex.emit("", true);
+    Ok(ex.stats)
+}
+
+/// Extracts a container read by `more.rs` (cpio, ar / deb, rpm, xar / pkg, cab, lzh) through the common [`Extractor`].
+fn extract_more(
+    kind: Kind,
+    archive: &Path,
+    dest: &Path,
+    opts: &Options,
+    progress: &mut dyn FnMut(Progress),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<ExtractStats> {
+    let total = source_len(archive)?;
+    let counter = Rc::new(Cell::new(0u64));
+    let mut ex = Extractor::new(dest, total, Some(counter.clone()), progress, cancelled).only(Only::new(&opts.only));
+    more::walk(kind, archive, counter, true, &mut |m, data| {
+        ex.check_cancel()?;
+        let Some(rel) = sanitize(&m.name)? else { return Ok(()) };
+        if m.is_special {
+            ex.stats.skipped += 1;
+            Ok(())
+        } else if m.is_dir {
+            ex.dir(&rel, &m.name)
+        } else {
+            match data {
+                Some(r) => ex.file(&rel, &m.name, r, m.mtime),
+                None => ex.file(&rel, &m.name, &mut io::empty(), m.mtime),
+            }
+        }
+    })?;
     ex.emit("", true);
     Ok(ex.stats)
 }

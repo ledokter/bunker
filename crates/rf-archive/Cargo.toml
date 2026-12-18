@@ -17,6 +17,11 @@ sevenz-rust2.workspace = true
 lzma-rust2.workspace = true
 # our archive engine (crates.io/crates/rarchive, github.com/gelenmedya/rarchive)
 rarchive = "0.1"
+# more formats, pure Rust (more.rs): LZ4 frames, Windows cabinets, LHA / LZH; XML of the xar table of contents
+lz4_flex = { version = "0.11", default-features = false, features = ["frame", "std"] }
+cab = "0.6"
+delharc = "0.6"
+roxmltree = "0.21"
 hadris-iso.workspace = true
 hadris-fs.workspace = true
 hadris-io.workspace = true
@@ -25,7 +30,7 @@ hadris-storage.workspace = true
 chrono.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-windows = { workspace = true, features = ["Win32_System_Time", "Win32_Globalization", "Win32_System_Registry", "Win32_Foundation"] }
+windows = { workspace = true, features = ["Win32_System_Time", "Win32_Globalization", "Win32_System_Registry", "Win32_Foundation", "Win32_Storage_FileSystem"] }
 
 [target.'cfg(not(windows))'.dependencies]
 # OEM code pages (CP437, CP857, ...) for ZIP names without the UTF-8 flag

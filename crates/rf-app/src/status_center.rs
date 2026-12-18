@@ -193,6 +193,8 @@ enum Ev {
     InUse(Vec<std::path::PathBuf>, rf_win::fileops::Held, std::sync::mpsc::Sender<bool>),
     /// The work is other than the card says (see `Tracker::retitle`).
     Title(String),
+    /// The work thread asks a yes / no question (see `Tracker::confirm`): title, message, the "go on" button's label.
+    Confirm(String, String, String, std::sync::mpsc::Sender<bool>),
     Done(Result<bool, String>),
 }
 
@@ -692,6 +694,22 @@ pub fn start_with_id(
     tracker.retitle = Some(Box::new(move |title| {
         let _ = ttx.unbounded_send(Ev::Title(title));
     }));
+    let ctx_tx = tx.clone();
+    let confirm_cancel = tracker.cancel.clone();
+    tracker.confirm = Some(Box::new(move |title, message, go| {
+        let (rtx, rrx) = std::sync::mpsc::channel();
+        if ctx_tx.unbounded_send(Ev::Confirm(title, message, go, rtx)).is_err() {
+            return false;
+        }
+        // no reply (the window went away) or the operation cancelled meanwhile = stop
+        loop {
+            match rrx.recv_timeout(Duration::from_millis(200)) {
+                Ok(yes) => return yes,
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) if !confirm_cancel.load(Ordering::Relaxed) => {}
+                Err(_) => return false,
+            }
+        }
+    }));
     let tracker = Arc::new(tracker);
     std::thread::Builder::new()
         .name("rf-op".into())
@@ -714,6 +732,7 @@ pub fn start_with_id(
             let mut finished = false;
             let mut asks = Vec::new();
             let mut helds = Vec::new();
+            let mut confirms = Vec::new();
             let _ = entity.update(cx, |ops, cx| {
                 if let Some(op) = ops.ops.iter_mut().find(|o| o.id == id) {
                     for e in evs {
@@ -726,6 +745,10 @@ pub fn start_with_id(
                                 asks.push((list, reply));
                             }
                             Ev::Title(title) => op.title = title,
+                            Ev::Confirm(title, message, go, reply) => {
+                                op.current = Some(title.clone());
+                                confirms.push((title, message, go, reply));
+                            }
                             Ev::InUse(items, held, reply) => {
                                 op.current = Some(t!("In use").to_string());
                                 helds.push((items, held, reply));
@@ -775,6 +798,28 @@ pub fn start_with_id(
                 }
                 cx.notify();
             });
+            for (title, message, go, reply) in confirms {
+                let asked = cx.update(|cx| {
+                    let w = origin.or_else(|| cx.active_window()).or_else(|| cx.windows().first().copied())?;
+                    w.update(cx, |_, window, cx| {
+                        let labels = vec![(go.into(), crate::prompt::Kind::Danger), (t!("Stop").into(), crate::prompt::Kind::Primary)];
+                        crate::prompt::pick_rich(title, message, None, labels, window, cx)
+                    })
+                    .ok()
+                });
+                match asked {
+                    Some(rx) => {
+                        cx.spawn(async move |_| {
+                            let _ = reply.send(matches!(rx.await, Ok(0)));
+                        })
+                        .detach();
+                    }
+                    // (no window to ask in: stop)
+                    None => {
+                        let _ = reply.send(false);
+                    }
+                }
+            }
             for (items, held, reply) in helds {
                 let Some(w) = cx.update(|cx| origin.or_else(|| cx.active_window()).or_else(|| cx.windows().first().copied())) else {
                     let _ = reply.send(false);
@@ -1350,13 +1395,33 @@ pub fn archive_progress_pub(t: &Tracker) -> impl FnMut(rf_archive::Progress) + '
 }
 
 /// Archive progress (bytes) → tracker units (permille, fits u32).
+///
+/// At most ~20 updates a second reach the interface. WHY (the window lagged while an archive was extracted): the engines report
+/// every 128 KB and at every member, always with a name, and a name went past the tracker's own limit: thousands of updates a
+/// second for the interface to draw.
 fn archive_progress(t: &Tracker) -> impl FnMut(rf_archive::Progress) + '_ {
+    let mut last: Option<Instant> = None;
     move |p: rf_archive::Progress| {
+        // the bytes always (cheap, read by the interface when it draws), for a speed in MB/s
+        t.bytes.set(p.done_bytes, p.total_bytes);
+        let end = p.done_bytes >= p.total_bytes && p.current.is_empty();
+        if !end && last.is_some_and(|l| l.elapsed() < Duration::from_millis(50)) {
+            return;
+        }
+        last = Some(Instant::now());
         let total = p.total_bytes.max(1);
         let done = (p.done_bytes.min(total) * 1000 / total) as u32;
-        // the bytes too, for a speed in MB/s
-        t.bytes.set(p.done_bytes, p.total_bytes);
-        (t.on_progress)(1000, done, Some(p.current))
+        (t.on_progress)(1000, done, (!p.current.is_empty()).then_some(p.current))
+    }
+}
+
+/// The cancel poll an archive engine is given, waiting there while the operation is paused (the Pause button).
+fn gate(t: &Tracker) -> impl Fn() -> bool + '_ {
+    move || {
+        while t.paused.load(Ordering::Relaxed) && !t.cancel.load(Ordering::Relaxed) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        t.cancel.load(Ordering::Relaxed)
     }
 }
 
@@ -1455,9 +1520,22 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
     let made2 = made.clone();
     let (reread, noted) = reread_after();
     let work = move |t: Arc<Tracker>| {
-        let opts = crate::archive_view::options(&archive);
+        let mut opts = crate::archive_view::options(&archive);
+        // the Pause button: the extraction waits while it is set (it had no effect before: only the cancel was passed on)
+        opts.pause = Some(t.paused.clone());
+        // an archive that looks like a bomb (4 TB of zeros, entries sharing their data): the user decides
+        let asker = t.clone();
+        opts.confirm = Some(rf_archive::Confirm(Arc::new(move |d: &rf_archive::Danger| {
+            asker.confirm.as_ref().is_some_and(|c| c(t!("Possible archive bomb").to_string(), format!("{} {}", d.0, t!("Extract anyway?")), t!("Extract anyway").to_string()))
+        })));
         let parent = archive.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-        let smart = |into: &std::path::Path| match rf_archive::list_with(&archive, &opts) {
+        // a tar in gzip / xz / zstd / bzip2 is listed only by decoding all of it (as long as the extraction, twice the time, and
+        // with no Cancel): extracted into a named folder instead, and what is alone in it moved up afterwards
+        let lift = matches!(to, ExtractTo::Smart | ExtractTo::SmartInto(_)) && !rf_archive::lists_cheaply(&archive);
+        let smart = |into: &std::path::Path| if lift {
+            let d = rf_archive::named_dir(&archive, into);
+            (d.clone(), Some(d))
+        } else { match rf_archive::list_with(&archive, &opts) {
             Ok(entries) => {
                 let (d, r) = rf_archive::smart_dest(&archive, into, &entries);
                 let r = (r != parent).then_some(r);
@@ -1468,7 +1546,7 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
                 let d = rf_archive::named_dir(&archive, into);
                 (d.clone(), Some(d))
             }
-        };
+        } };
         let (dest, result) = match &to {
             ExtractTo::Here => (parent.clone(), None),
             ExtractTo::Named => {
@@ -1488,10 +1566,18 @@ fn extract_now(cx: &mut App, archive: std::path::PathBuf, to: ExtractTo) {
         let mut prog = archive_progress(&t);
         match rf_archive::extract_with(&archive, &dest, &opts, &mut prog, &|| cancel.load(Ordering::Relaxed)) {
             Ok(_) => {
+                let result = if lift {
+                    let held = rf_archive::lift_single(&dest);
+                    (held != parent).then_some(held)
+                } else {
+                    result
+                };
                 *made2.lock() = result;
                 Ok(true)
             }
             Err(e) if e.downcast_ref::<rf_archive::Cancelled>().is_some() => Ok(false),
+            // stopped by the user at the archive-bomb question: as a cancel
+            Err(e) if e.downcast_ref::<rf_archive::Stopped>().is_some() => Ok(false),
             Err(e) => {
                 if crate::archive_view::password_problem(&e) == Some(true) {
                     // forget it: the next attempt asks again
@@ -1519,9 +1605,8 @@ pub fn compress_opts(cx: &mut App, sources: Vec<std::path::PathBuf>, dest: std::
     let (reread, noted) = reread_after();
     start_with(cx, title, move |t| {
         noted.note_made(&dest.parent().map(|p| vec![p.to_path_buf()]).unwrap_or_default());
-        let cancel = t.cancel.clone();
         let mut prog = archive_progress(&t);
-        match rf_archive::compress_with(&sources, &dest, format, level, &opts, &mut prog, &|| cancel.load(Ordering::Relaxed)) {
+        match rf_archive::compress_with(&sources, &dest, format, level, &opts, &mut prog, &gate(&t)) {
             Ok(_) => Ok(true),
             Err(e) if e.downcast_ref::<rf_archive::Cancelled>().is_some() => Ok(false),
             Err(e) => Err(e),
@@ -1535,9 +1620,8 @@ pub fn compress_rar(cx: &mut App, sources: Vec<std::path::PathBuf>, dest: std::p
     let (reread, noted) = reread_after();
     start_with(cx, title, move |t| {
         noted.note_made(&dest.parent().map(|p| vec![p.to_path_buf()]).unwrap_or_default());
-        let cancel = t.cancel.clone();
         let mut prog = archive_progress(&t);
-        match rf_archive::compress_rar(&sources, &dest, level, password.as_deref(), &mut prog, &|| cancel.load(Ordering::Relaxed)) {
+        match rf_archive::compress_rar(&sources, &dest, level, password.as_deref(), &mut prog, &gate(&t)) {
             Ok(_) => Ok(true),
             Err(e) if e.downcast_ref::<rf_archive::Cancelled>().is_some() => Ok(false),
             Err(e) => Err(e),
@@ -1555,9 +1639,8 @@ pub fn compress_level(cx: &mut App, sources: Vec<std::path::PathBuf>, dest: std:
     let (reread, noted) = reread_after();
     start_with(cx, title, move |t| {
         noted.note_made(&dest.parent().map(|p| vec![p.to_path_buf()]).unwrap_or_default());
-        let cancel = t.cancel.clone();
         let mut prog = archive_progress(&t);
-        match rf_archive::compress(&sources, &dest, format, level, &mut prog, &|| cancel.load(Ordering::Relaxed)) {
+        match rf_archive::compress(&sources, &dest, format, level, &mut prog, &gate(&t)) {
             Ok(_) => Ok(true),
             Err(e) if e.downcast_ref::<rf_archive::Cancelled>().is_some() => Ok(false),
             Err(e) => Err(e),
@@ -1611,7 +1694,7 @@ pub fn convert_archives(cx: &mut App, sources: Vec<std::path::PathBuf>, format: 
                 let done = ((i * 1000 + p.done_bytes.min(total) * 1000 / total) / n.max(1)) as u32;
                 (t.on_progress)(1000, done, Some(p.current));
             };
-            match rf_archive::convert(source, format, 5, &mut prog, &|| cancel.load(Ordering::Relaxed)) {
+            match rf_archive::convert(source, format, 5, &mut prog, &gate(&t)) {
                 Ok(_) => {}
                 Err(e) if e.downcast_ref::<rf_archive::Cancelled>().is_some() => return Ok(false),
                 Err(e) => {

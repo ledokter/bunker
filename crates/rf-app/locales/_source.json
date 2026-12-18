@@ -16335,5 +16335,65 @@
   "id": "f0ffec5d",
   "key": "Minimize",
   "en": "Minimize"
+ },
+ {
+  "id": "16f55293",
+  "key": "TB",
+  "en": "TB"
+ },
+ {
+  "id": "5cd0efec",
+  "key": "GB",
+  "en": "GB"
+ },
+ {
+  "id": "44dfd4ae",
+  "key": "MB",
+  "en": "MB"
+ },
+ {
+  "id": "24eeacd8",
+  "key": "KB",
+  "en": "KB"
+ },
+ {
+  "id": "85a18b62",
+  "key": "Several entries of this archive point to the same data: it is built as an archive bomb, which unpacks to far more than it holds and can fill the drive.",
+  "en": "Several entries of this archive point to the same data: it is built as an archive bomb, which unpacks to far more than it holds and can fill the drive."
+ },
+ {
+  "id": "07de0b8b",
+  "key": "Once extracted, this archive takes {size}, but the drive has only {free} free.",
+  "en": "Once extracted, this archive takes {size}, but the drive has only {free} free."
+ },
+ {
+  "id": "f3a5cb7b",
+  "key": "This archive of {packed} unpacks to {size}, {ratio} times its size: only an archive bomb (a file of zeros, for instance) is compressed that much.",
+  "en": "This archive of {packed} unpacks to {size}, {ratio} times its size: only an archive bomb (a file of zeros, for instance) is compressed that much."
+ },
+ {
+  "id": "cfa2b746",
+  "key": "The extraction has already written {size} from an archive of {packed} ({ratio} times its size): it may be an archive bomb that would fill the drive.",
+  "en": "The extraction has already written {size} from an archive of {packed} ({ratio} times its size): it may be an archive bomb that would fill the drive."
+ },
+ {
+  "id": "71d7522a",
+  "key": "The drive has only {free} free left and the extraction is still writing.",
+  "en": "The drive has only {free} free left and the extraction is still writing."
+ },
+ {
+  "id": "9e1f8984",
+  "key": "Possible archive bomb",
+  "en": "Possible archive bomb"
+ },
+ {
+  "id": "7508b9ec",
+  "key": "Extract anyway?",
+  "en": "Extract anyway?"
+ },
+ {
+  "id": "557b41db",
+  "key": "Extract anyway",
+  "en": "Extract anyway"
  }
 ]

@@ -90,6 +90,12 @@ struct Shared<'a> {
     /// Folders whose name a link held in `dest`, and the free name each is made under (see `crate::unlinked`); one lock for all the
     /// writers, so two of them never pick different names for one folder.
     relinked: Mutex<std::collections::HashMap<std::path::PathBuf, std::path::PathBuf>>,
+    /// Folders already made in `dest` (see `crate::create_new_file`).
+    made: Mutex<std::collections::HashSet<PathBuf>>,
+    /// `Options::pause`: every writer waits while it is set.
+    pause: Option<std::sync::Arc<AtomicBool>>,
+    /// The archive-bomb watch (`crate::bomb`).
+    guard: Option<std::sync::Arc<crate::bomb::Guard>>,
 }
 
 /// One extraction thread's output: writes its members straight to their final files.
@@ -113,6 +119,8 @@ impl DiskSink<'_> {
     }
 
     fn check_cancel(&self) -> io::Result<()> {
+        // paused: this decoder waits here, a cancel still ends the wait
+        crate::wait_paused(self.sh.pause.as_deref(), &|| self.sh.cancel.load(Ordering::Relaxed));
         if self.sh.cancel.load(Ordering::Relaxed) { Err(self.fail(Cancelled.into())) } else { Ok(()) }
     }
 }
@@ -210,28 +218,13 @@ impl rarchive::Sink for DiskSink<'_> {
         if e.is_dir {
             std::fs::create_dir_all(&wanted)
                 .map_err(|x| self.fail(anyhow::Error::new(x).context(crate::tr::tr("Could not create the folder: {path}").replace("{path}", &wanted.display().to_string()))))?;
+            self.sh.made.lock().unwrap_or_else(|p| p.into_inner()).insert(wanted);
             self.sh.stats.lock().unwrap().dirs += 1;
             return Ok(false);
         }
-        if let Some(parent) = wanted.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|x| self.fail(anyhow::Error::new(x).context(crate::tr::tr("Could not create the folder: {path}").replace("{path}", &parent.display().to_string()))))?;
-        }
-        // Never overwrite: pick a free name; create_new closes the race window (other
-        // threads may be creating files in the same folder).
-        let mut target = super::unique_path(&wanted, true);
-        let file = loop {
-            match std::fs::OpenOptions::new().write(true).create_new(true).open(&target) {
-                Ok(f) => break f,
-                // (every free name taken: the same one again would loop for ever, a private security report)
-                Err(x) if x.kind() == io::ErrorKind::AlreadyExists && super::unique_path(&wanted, true) != target => {
-                    target = super::unique_path(&wanted, true)
-                }
-                Err(x) => {
-                    return Err(self.fail(anyhow::Error::new(x).context(crate::tr::tr("Could not create the file: {path}").replace("{path}", &target.display().to_string()))));
-                }
-            }
-        };
+        // never overwrite; the parent folder made once (other threads may be creating files in the same folder: create_new
+        // closes the race window)
+        let (file, target) = crate::create_new_file(&wanted, &self.sh.made).map_err(|x| self.fail(x))?;
         if target != wanted {
             self.sh.stats.lock().unwrap().renamed += 1;
         }
@@ -251,6 +244,9 @@ impl rarchive::Sink for DiskSink<'_> {
         let done = self.sh.done.fetch_add(b.len() as u64, Ordering::Relaxed) + b.len() as u64;
         if done > self.sh.max {
             return Err(self.fail(crate::too_big()));
+        }
+        if let Some(g) = &self.sh.guard {
+            g.check(done).map_err(|e| self.fail(e))?;
         }
         Ok(())
     }
@@ -317,6 +313,9 @@ pub(crate) fn extract(
         current: Mutex::new(String::new()),
         error: Mutex::new(None),
         relinked: Mutex::new(std::collections::HashMap::new()),
+        made: Mutex::new(std::collections::HashSet::new()),
+        pause: crate::PAUSE.with(|p| p.borrow().clone()),
+        guard: crate::guard(),
     };
     let report = |progress: &mut dyn FnMut(Progress), sh: &Shared| {
         let current = sh.current.lock().unwrap().clone();
@@ -326,7 +325,11 @@ pub(crate) fn extract(
         let (tx, rx) = std::sync::mpsc::channel();
         let (a, sh) = (&a, &sh);
         s.spawn(move || {
-            let r = a.extract_parallel(rarchive::threads(), || DiskSink { sh, open: None });
+            let r = a.extract_parallel(decoders(), || {
+                // (called on each decoding thread as it starts)
+                decoder_priority();
+                DiskSink { sh, open: None }
+            });
             let _ = tx.send(r);
         });
         loop {
@@ -353,3 +356,23 @@ pub(crate) fn extract(
     Ok(sh.stats.into_inner().unwrap())
 }
 
+
+/// Decoding threads: every hardware thread but one, which stays for the interface and the antivirus scanning what is written.
+fn decoders() -> usize {
+    rarchive::threads().saturating_sub(1).max(1)
+}
+
+/// The decoding thread's priority: just below normal, with Windows' wake-up boost. rarchive starts its threads at the lowest
+/// priority without the boost, so that a game or a render keeps the processor; but then any other busy program (a browser, an
+/// IDE indexing) starved them: a ZIP of 20 000 small files took minutes on a machine doing something else. Below normal still
+/// leaves the interface (normal) first.
+fn decoder_priority() {
+    #[cfg(windows)]
+    // SAFETY: plain Win32 calls on the current thread's pseudo-handle
+    unsafe {
+        const THREAD_PRIORITY_BELOW_NORMAL: i32 = -1;
+        let t = GetCurrentThread();
+        SetThreadPriority(t, THREAD_PRIORITY_BELOW_NORMAL);
+        SetThreadPriorityBoost(t, 0);
+    }
+}

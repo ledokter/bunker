@@ -428,6 +428,10 @@ pub struct Tracker {
     /// Gives the operation's card a new title (from any thread), when the work turns out to be other than it said: a recycle
     /// that Windows does as a permanent delete (issue 1442).
     pub retitle: Option<Box<dyn Fn(String) + Send + Sync>>,
+    /// Asks the user a yes / no question about the operation (on the worker thread, blocking): a title, the message, the label
+    /// of the "go on" button. `false` when there is no one to ask, or the operation was cancelled meanwhile.
+    #[allow(clippy::type_complexity)]
+    pub confirm: Option<Box<dyn Fn(String, String, String) -> bool + Send + Sync>>,
 }
 
 /// A delete or a move whose items another program held were skipped in the app's "in use" window: everything else was done.
@@ -480,6 +484,7 @@ impl Tracker {
             failures: Default::default(),
             in_use: None,
             retitle: None,
+            confirm: None,
         }
     }
 }
