@@ -150,7 +150,7 @@ fn ring_img(color: Hsla, start: usize, sweep: usize) -> Img {
 pub(crate) fn ring_layer(st: &RingState, accent: Hsla, track: Hsla, animate: bool) -> Option<AnyElement> {
     let layer = || div().absolute().inset_0();
     let track_layer = || layer().opacity(0.2).child(ring_img(track, 0, xfer::RING_STEPS));
-    match xfer::ring(st.running, st.fraction, st.since_end_ms, animate, 0) {
+    match xfer::ring(st.running, st.fraction.map(xfer::perceived), st.since_end_ms, animate, 0) {
         Ring::None => None,
         Ring::Track => Some(track_layer().into_any_element()),
         Ring::Arc { steps, .. } => match st.since_end_ms {
@@ -217,9 +217,26 @@ pub(crate) fn pulse_layer(st: &RingState, color: Hsla, animate: bool) -> Option<
 // Small parts
 // ---------------------------------------------------------------------------------------------
 
-fn bar(p: &Palette, frac: Option<f32>, color: Hsla, w: Option<f32>) -> Div {
+/// A progress bar. The filled part is drawn along `xfer::perceived` (slower at first, faster at the end: felt as quicker; the
+/// percentage beside it stays the real one), and while the work runs (`ribs`: an id for the animation) light ribs run
+/// backwards across it, each pass slowing down: backwards-moving, decelerating ribs made the same wait feel about 11 %
+/// shorter (Harrison, Yeo, Hudson, "Faster progress bars", CHI 2010).
+fn bar(p: &Palette, frac: Option<f32>, color: Hsla, w: Option<f32>, ribs: Option<ElementId>) -> Div {
     // an unknown total (git, network): a short segment, as the Status Center draws it
-    let f = frac.map_or(0.15, |f| f.max(0.02));
+    let f = frac.map_or(0.15, |f| xfer::perceived(f).max(0.02));
+    const GAP: f32 = 10.;
+    let fill = div().relative().overflow_hidden().h_full().rounded_full().bg(color).w(relative(f)).when_some(ribs.filter(|_| frac.is_some()), |d, id| {
+        d.child(
+            div()
+                .absolute()
+                .top_0()
+                .bottom_0()
+                .left_0()
+                .w(px(2000.))
+                .children((0..200).map(|i| div().absolute().top_0().bottom_0().left(px(i as f32 * GAP)).w(px(4.)).bg(gpui_kit::white().opacity(0.28))))
+                .with_animation(id, Animation::new(Duration::from_millis(900)).repeat().with_easing(ease_out_quint()), |el, t| el.left(px(-GAP * t))),
+        )
+    });
     div()
         .h(px(4.))
         .when_some(w, |d, w| d.w(px(w)))
@@ -227,7 +244,7 @@ fn bar(p: &Palette, frac: Option<f32>, color: Hsla, w: Option<f32>) -> Div {
         .flex_shrink_0()
         .rounded_full()
         .bg(p.pressed)
-        .child(div().h_full().rounded_full().bg(color).w(relative(f)))
+        .child(fill)
 }
 
 fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: &'static str, on_click: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
@@ -485,7 +502,7 @@ pub(crate) fn strip(ops: &Entity<Ops>, p: &Palette, avail: f32, cx: &App) -> Opt
             .child(
                 main()
                     .when(fit.text, |d| d.child(words(text, p.text)))
-                    .child(bar(p, v.frac, accent, Some(96.)))
+                    .child(bar(p, v.frac, accent, Some(96.), (!v.paused).then(|| ElementId::from(("strip-ribs", id as usize)))))
                     .child(div().w(px(36.)).flex_shrink_0().text_right().text_color(p.text).child(pct))
                     // (fixed widths: the speed and the time change every moment, and the strip must not shake)
                     .children(speed.map(|s| div().w(px(xfer::SPEED_W)).flex_shrink_0().text_right().whitespace_nowrap().child(s)))
@@ -659,7 +676,7 @@ fn running_card(ops: &Entity<Ops>, p: &Palette, v: &OpView, shell: Stateful<Div>
                     .items_center()
                     .child(Icon::new(L::LoaderCircle).size(px(14.)).text_color(accent))
                     .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().text_xs().text_color(p.text_secondary).child(pace))
-                    .child(bar(p, v.frac, accent, Some(56.)))
+                    .child(bar(p, v.frac, accent, Some(56.), (!v.paused).then(|| ElementId::from(("card-ribs-s", id as usize)))))
                     .child(fold)
                     .child(cancel),
             );
@@ -683,7 +700,7 @@ fn running_card(ops: &Entity<Ops>, p: &Palette, v: &OpView, shell: Stateful<Div>
                 .child(fold),
         )
         .children(current.map(|c| div().text_xs().text_color(p.text_secondary).overflow_hidden().whitespace_nowrap().child(c)))
-        .child(h_flex().gap_2().items_center().child(div().flex_1().child(bar(p, v.frac, accent, None))).child(div().w(px(36.)).text_xs().text_right().child(pct)))
+        .child(h_flex().gap_2().items_center().child(div().flex_1().child(bar(p, v.frac, accent, None, (!v.paused).then(|| ElementId::from(("card-ribs", id as usize)))))).child(div().w(px(36.)).text_xs().text_right().child(pct)))
         .child(
             h_flex()
                 .gap_2()

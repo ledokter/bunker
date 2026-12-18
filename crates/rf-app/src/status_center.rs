@@ -2559,7 +2559,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                             .rounded_full()
                             .bg(p.pressed)
                             // unknown total (git, network): a short accent segment
-                            .child(div().h_full().rounded_full().bg(p.accent).w(relative(if op.total == 0 { 0.15 } else { frac.max(0.02) }))),
+                            .child(div().h_full().rounded_full().bg(p.accent).w(relative(if op.total == 0 { 0.15 } else { rf_core::transfer::perceived(frac).max(0.02) }))),
                     )
                 })
                 .child(

@@ -548,6 +548,22 @@ pub enum Ring {
     Spin { start: usize },
 }
 
+/// Where the bar is drawn for a real progress `f` (0 to 1): slower than the truth at first, faster at the end, never ahead of
+/// a finished state and never back.
+///
+/// WHY: a bar that speeds up towards its end is felt as faster than a linear one for the same duration (Harrison, Amento,
+/// Kuznetsov, Bell, "Rethinking the progress bar", UIST 2007: the accelerating curves were preferred, the decelerating ones
+/// felt slowest), and the end is what the user remembers. Only the drawing bends: the percentage written beside it and the
+/// time left stay the real ones, and 100 % is drawn only when the work is done.
+pub fn perceived(f: f32) -> f32 {
+    let f = f.clamp(0.0, 1.0);
+    // a power curve, with a small undulation (in phase with the real progress, so it never runs backwards: its slope stays
+    // positive) that makes the bar move in bursts rather than as a steady crawl
+    let base = f.powf(1.6);
+    let wave = 0.012 * (f * std::f32::consts::TAU * 4.0).sin() * f * (1.0 - f);
+    (base + wave).clamp(0.0, if f < 1.0 { 0.995 } else { 1.0 })
+}
+
 /// The ring for a moment. `fraction`: the overall progress of what runs (`None` before any
 /// operation has reported a total). `running`: something runs. `since_end_ms`: how long ago
 /// the last operation ended, when none runs. `ms`: any steadily growing clock (the spin's phase).
@@ -650,6 +666,23 @@ pub fn ring_coverage(size: usize, margin: f32, thickness: f32, start: usize, swe
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_drawn_progress_speeds_up_never_goes_back_and_ends_at_the_end() {
+        let mut last = 0.0f32;
+        for i in 0..=1000 {
+            let f = i as f32 / 1000.0;
+            let d = super::perceived(f);
+            assert!(d >= last, "never back ({f}: {d} < {last})");
+            last = d;
+        }
+        assert!(super::perceived(0.5) < 0.5, "slower than the truth at first");
+        assert!(super::perceived(0.99) < 1.0, "not full before the end");
+        assert_eq!(super::perceived(1.0), 1.0);
+        assert_eq!(super::perceived(0.0), 0.0);
+        // the last tenth covers more of the bar than the first tenth
+        assert!(super::perceived(1.0) - super::perceived(0.9) > super::perceived(0.1) * 3.0);
+    }
+
     use super::*;
 
     // ---- the average ----
