@@ -125,15 +125,41 @@ impl Filter {
         // emptied the list until Enter)
         // ("ext:pdf" words ask for the extension, the words beside them for the name: see `namefilter`)
         if !self.query.is_empty() {
-            let by_ext = crate::namefilter::has_ext_word(&self.query).then(|| crate::namefilter::parse(&self.query));
+            // ("re:" asks the name to match an expression; "content:" and "hex:" are only the subfolder search's, which reads the
+            // files: here they leave every name, until Enter sends the text there)
+            let special = crate::namefilter::has_special_word(&self.query);
+            let by_ext = (special || crate::namefilter::has_ext_word(&self.query)).then(|| crate::namefilter::parse(&self.query));
             let text = by_ext.as_ref().map_or(self.query.as_str(), |f| f.name.as_str());
-            let found = |name: &str| text.is_empty() || if text.contains(['*', '?']) { matches_patterns(text, name) } else { contains_ignore_case(name, text) };
+            let re = by_ext.as_ref().and_then(|f| f.regex.as_deref()).and_then(cached_name_regex);
+            let found = |name: &str| {
+                re.as_ref().is_none_or(|r| r.is_match(name))
+                    && (text.is_empty() || if text.contains(['*', '?']) { matches_patterns(text, name) } else { contains_ignore_case(name, text) })
+            };
             if by_ext.as_ref().is_some_and(|f| !f.ext_ok(&e.name)) || (!found(&e.name) && !e.label.as_deref().is_some_and(found)) {
                 return false;
             }
         }
         true
     }
+}
+
+/// The compiled expression of a `re:` word, kept from one name to the next (the filter asks for every name of the folder);
+/// `None` while it does not compile (being typed): then every name stays.
+fn cached_name_regex(pattern: &str) -> Option<regex::Regex> {
+    thread_local! {
+        static LAST: std::cell::RefCell<Option<(String, Option<regex::Regex>)>> = const { std::cell::RefCell::new(None) };
+    }
+    LAST.with(|l| {
+        let mut l = l.borrow_mut();
+        if let Some((p, r)) = l.as_ref()
+            && p == pattern
+        {
+            return r.clone();
+        }
+        let r = crate::namefilter::name_regex(pattern).ok();
+        *l = Some((pattern.to_string(), r.clone()));
+        r
+    })
 }
 
 /// Does `name` match one of the patterns of `spec` ("*.txt;*.md", "*.*", "rapor-??.pdf")?

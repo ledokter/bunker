@@ -16430,5 +16430,135 @@
   "id": "5aa4afad",
   "key": "Open Windows settings",
   "en": "Open Windows settings"
+ },
+ {
+  "id": "9047559d",
+  "key": "IMG_20240512_1430.jpg",
+  "en": "IMG_20240512_1430.jpg"
+ },
+ {
+  "id": "3f9a29fb",
+  "key": "Regular expression",
+  "en": "Regular expression"
+ },
+ {
+  "id": "fb03841e",
+  "key": "Type a name to try, then Enter",
+  "en": "Type a name to try, then Enter"
+ },
+ {
+  "id": "d0d39192",
+  "key": "Choose the folder to search",
+  "en": "Choose the folder to search"
+ },
+ {
+  "id": "f6a842a2",
+  "key": "Regex pattern",
+  "en": "Regex pattern"
+ },
+ {
+  "id": "a75cf28a",
+  "key": "A regular expression made from a name, to find the files named the same way",
+  "en": "A regular expression made from a name, to find the files named the same way"
+ },
+ {
+  "id": "98c6b21d",
+  "key": "Name to start from",
+  "en": "Name to start from"
+ },
+ {
+  "id": "188bee64",
+  "key": "Regular expression (case ignored)",
+  "en": "Regular expression (case ignored)"
+ },
+ {
+  "id": "feb37ff0",
+  "key": "^ start · $ end · \\d digit · \\d{4} four digits · \\p{L} letter · . any character · .* anything · (a|b) one or the other · \\. a dot",
+  "en": "^ start · $ end · \\d digit · \\d{4} four digits · \\p{L} letter · . any character · .* anything · (a|b) one or the other · \\. a dot"
+ },
+ {
+  "id": "87ae0e5e",
+  "key": "names match",
+  "en": "names match"
+ },
+ {
+  "id": "6f8737b6",
+  "key": "Examples",
+  "en": "Examples"
+ },
+ {
+  "id": "eae0a38b",
+  "key": "typed",
+  "en": "typed"
+ },
+ {
+  "id": "7a7132f0",
+  "key": "Tried on the first 500 names of the folder; the search looks at them all",
+  "en": "Tried on the first 500 names of the folder; the search looks at them all"
+ },
+ {
+  "id": "4fb56829",
+  "key": "Expression copied",
+  "en": "Expression copied"
+ },
+ {
+  "id": "f1ef7941",
+  "key": "Copy as a search",
+  "en": "Copy as a search"
+ },
+ {
+  "id": "eceeb793",
+  "key": "Search copied",
+  "en": "Search copied"
+ },
+ {
+  "id": "918ba4b8",
+  "key": "Search in",
+  "en": "Search in"
+ },
+ {
+  "id": "83000d73",
+  "key": "Parent folder",
+  "en": "Parent folder"
+ },
+ {
+  "id": "6231ea28",
+  "key": "No subfolder",
+  "en": "No subfolder"
+ },
+ {
+  "id": "94eacb00",
+  "key": "Regex pattern from the name…",
+  "en": "Regex pattern from the name…"
+ },
+ {
+  "id": "e7e0e61d",
+  "key": "Open a folder to search with re:, content: or hex:",
+  "en": "Open a folder to search with re:, content: or hex:"
+ },
+ {
+  "id": "fa9de2a7",
+  "key": "Exact name",
+  "en": "Exact name"
+ },
+ {
+  "id": "c25099b2",
+  "key": "Same shape, other numbers",
+  "en": "Same shape, other numbers"
+ },
+ {
+  "id": "ec8890d3",
+  "key": "Same start",
+  "en": "Same start"
+ },
+ {
+  "id": "e34e89db",
+  "key": "Same pattern, any length",
+  "en": "Same pattern, any length"
+ },
+ {
+  "id": "750ecd4e",
+  "key": "Same extension",
+  "en": "Same extension"
  }
 ]

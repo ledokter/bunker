@@ -17,6 +17,7 @@ pub mod panecompare;
 pub mod previewpane;
 pub mod recycle_bin;
 pub mod propcols;
+pub mod regex_suggest;
 pub mod rename;
 pub mod shelf;
 pub mod sort;

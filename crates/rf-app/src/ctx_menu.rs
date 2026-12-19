@@ -771,6 +771,12 @@ impl FolderView {
             let shelf_items = items.to_vec();
             v.push(Item::action(t!("Add to shelf"), icon(L::Inbox), act(me, move |_, _, cx| cx.emit(FolderEvent::AddToShelf(shelf_items.clone())))).hint(crate::keymap_editor::menu_keys("Ctrl+Shift+S", cx)));
         }
+        // a regular expression made from this name, to find the files named the same way (its card has a folder explorer of its own)
+        if items.len() == 1 && !in_archive {
+            let sample = items[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let dir = items[0].parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+            v.push(Item::action(t!("Regex pattern from the name…"), icon(L::Regex), act(me, move |_, _, cx| cx.emit(FolderEvent::RegexPattern(sample.clone(), dir.clone())))));
+        }
         if !self.is_search() && !in_archive && crate::bulk_rename::can_bulk_rename(items) {
             let b = items.to_vec();
             v.push(Item::action(t!("Bulk rename…"), icon(L::PencilLine), act(me, move |_, _, cx| cx.emit(FolderEvent::BulkRename(b.clone())))).hint("F2"));

@@ -123,6 +123,7 @@ fn commands() -> Vec<Cmd> {
         // the same row as the menu's (a tx text, like the menu's own); no keys of its own
         Cmd { label: crate::t!("Shred permanently…"), keys: "", icon: L::Flame, action: || Box::new(ShredPermanently) },
         cmd!("Rename", "F2", L::Pencil, RenameItem),
+        cmd!("Regex pattern from the name…", "", L::Regex, RegexPattern),
         cmd!("Duplicate", "Ctrl+Alt+D", L::CopyPlus, DuplicateItems),
         cmd!("Copy to other pane", "Shift+F5", L::CopyPlus, CopyToOtherPane),
         cmd!("Move to other pane", "Shift+F6", L::MoveRight, MoveToOtherPane),

@@ -236,6 +236,8 @@ pub struct Workspace {
     session_name: Option<String>,
     palette: Option<Entity<crate::command_palette::CommandPalette>>,
     bulk: Option<Entity<crate::bulk_rename::BulkRename>>,
+    /// The "Regex pattern" card (a regular expression made from a name, tried, copied, searched for).
+    regex_card: Option<Entity<crate::regex_card::RegexCard>>,
     /// Last window title / session snapshot we pushed (avoid redundant work every frame).
     last_title: String,
     /// Tab strip scrolling (many tabs): keeps the active tab in view.
@@ -282,6 +284,7 @@ pub struct Workspace {
     single_pane_once: bool,
     last_session: Vec<String>,
     _bulk_sub: Option<Subscription>,
+    _regex_sub: Option<Subscription>,
     _palette_sub: Option<Subscription>,
     _subs: Vec<Subscription>,
 }
@@ -1401,6 +1404,7 @@ impl Workspace {
             session_name: None,
             palette: None,
             bulk: None,
+            regex_card: None,
             last_title: String::new(),
             tab_scroll: ScrollHandle::new(),
             sidebar_scroll_hovered: false,
@@ -1426,6 +1430,7 @@ impl Workspace {
             single_pane_once: false,
             last_session: Vec::new(),
             _bulk_sub: None,
+            _regex_sub: None,
             _palette_sub: None,
             _subs: { let mut s = subs; s.push(shelf_sub); s },
         };
@@ -1821,6 +1826,7 @@ impl Workspace {
             }
             FolderEvent::SftpQuestion(q) => crate::sftp_ask::ask(q.clone(), emitter.downgrade(), window, cx),
             FolderEvent::BulkRename(paths) => this.open_bulk_rename(paths.clone(), window, cx),
+            FolderEvent::RegexPattern(sample, dir) => this.open_regex_card(sample.clone(), dir.clone(), window, cx),
             FolderEvent::AddToShelf(paths) => {
                 let paths = paths.clone();
                 this.shelf.update(cx, |s, cx| {
@@ -2623,6 +2629,37 @@ impl Workspace {
         }));
         self.bulk = Some(br);
         cx.notify();
+    }
+
+    /// The "Regex pattern" card, made from `sample` (a file name, or empty), its explorer on `dir` (the open folder).
+    pub(crate) fn open_regex_card(&mut self, sample: String, dir: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::regex_card::{RegexCard, RegexCardEvent};
+        let card = cx.new(|cx| RegexCard::new(sample, dir, window, cx));
+        self._regex_sub = Some(cx.subscribe_in(&card, window, |this, _, ev: &RegexCardEvent, window, cx| {
+            this.regex_card = None;
+            this._regex_sub = None;
+            if let RegexCardEvent::Search(root, q) = ev {
+                // as a search typed in the box: the box shows it, the history keeps it
+                this.search_mode = true;
+                this.search_everywhere = false;
+                this.search.update(cx, |s, cx| s.set_value(q.clone(), window, cx));
+                crate::settings::update(cx, |s| remember_search(&mut s.search_history, q));
+                let location = Location::Search { root: root.clone(), query: q.clone() };
+                this.active_tab().clone().update(cx, |v, cx| v.navigate(location, cx));
+            }
+            this.focus_active(window, cx);
+            cx.notify();
+        }));
+        self.regex_card = Some(card);
+        cx.notify();
+    }
+
+    /// The folder of the active tab (a search's root), for the tools that start from it; empty on a page that is no folder.
+    pub(crate) fn active_dir(&self, cx: &App) -> PathBuf {
+        match self.active_tab().read(cx).location() {
+            Location::Search { root, .. } => root.clone(),
+            l => l.path().map(Path::to_path_buf).unwrap_or_default(),
+        }
     }
 
     /// The command palette (Ctrl+Shift+P), with past folders among the commands unless the setting turned that off.
@@ -8485,7 +8522,7 @@ impl Render for Workspace {
         }
         // the hosted preview handler is a separate window: hide it whenever something of ours
         // could be under it (pane closed, a dialog or the Status Center open, palette, bulk rename)
-        let overlay_open = crate::prompt::current(window, cx).is_some() || crate::conflict_dialog::current(window, cx).is_some() || self.ops.read(cx).open || self.palette.is_some() || self.bulk.is_some() || crate::organizer::is_open(window, cx) || crate::prop_chooser::is_open(window, cx);
+        let overlay_open = crate::prompt::current(window, cx).is_some() || crate::conflict_dialog::current(window, cx).is_some() || self.ops.read(cx).open || self.palette.is_some() || self.bulk.is_some() || self.regex_card.is_some() || crate::organizer::is_open(window, cx) || crate::prop_chooser::is_open(window, cx);
         let covered = !pane_shown || overlay_open || self.quick_look.is_some();
         self.preview.update(cx, |pv, _| pv.set_occluded(covered));
         // the window the shell engine's questions belong to (issue 187: they opened behind it)
@@ -8748,6 +8785,12 @@ impl Render for Workspace {
                 this.update_suggestions("@".into(), cx);
             }))
             .on_action(cx.listener(|this, _: &ToggleCommandPalette, window, cx| this.toggle_command_palette(window, cx)))
+            .on_action(cx.listener(|this, _: &RegexPattern, window, cx| {
+                let first = this.active_tab().read(cx).selection_paths().into_iter().next();
+                let sample = first.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                let dir = this.active_dir(cx);
+                this.open_regex_card(sample, dir, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &SearchFolderHistory, window, cx| {
                 this.toggle_palette(crate::command_palette::PaletteMode::Folders, window, cx)
             }))
@@ -8984,6 +9027,19 @@ impl Render for Workspace {
             .children(crate::prop_chooser::overlay(window, cx))
             .children(crate::conflict_dialog::current(window, cx))
             .children(crate::organizer::overlay(window, cx))
+            .children(self.regex_card.clone().map(|card| {
+                div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .size_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(hsla(0., 0., 0., 0.3))
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .child(card)
+            }))
             .children(self.bulk.clone().map(|br| {
                 div()
                     .absolute()

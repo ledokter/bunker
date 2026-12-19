@@ -80,10 +80,29 @@ pub(crate) enum Matcher {
     Glob(Vec<char>),
     /// `ext:pdf` words in the text: the extension is one of those, and the name matches what the other words ask.
     Ext(Box<Matcher>, rf_core::namefilter::NameFilter),
+    /// A `re:` word: the name matches the expression (case ignored), and what the other words ask.
+    Regex(Box<Matcher>, regex::Regex),
 }
 
 impl Matcher {
     pub(crate) fn new(pattern: &str) -> Self {
+        // (`content:` / `hex:` are the walk's to test on the file itself, see `Shared::content`; an expression that does not
+        // compile was refused by `search` before)
+        if rf_core::namefilter::has_special_word(pattern) {
+            let f = rf_core::namefilter::parse(pattern);
+            let mut rest = f.name.clone();
+            for e in &f.exts {
+                rest.push_str(&format!(" ext:{e}"));
+            }
+            for e in &f.not_exts {
+                rest.push_str(&format!(" -ext:{e}"));
+            }
+            let inner = Matcher::new(&rest);
+            return match f.regex.as_deref().map(rf_core::namefilter::name_regex) {
+                Some(Ok(r)) => Matcher::Regex(Box::new(inner), r),
+                _ => inner,
+            };
+        }
         if rf_core::namefilter::has_ext_word(pattern) {
             let f = rf_core::namefilter::parse(pattern);
             return Matcher::Ext(Box::new(Matcher::new(&f.name)), f);
@@ -107,6 +126,7 @@ impl Matcher {
             }
             Matcher::Glob(p) => glob_match(p, &fold(name)),
             Matcher::Ext(m, f) => f.ext_ok(name) && m.is_match(name),
+            Matcher::Regex(m, r) => r.is_match(name) && m.is_match(name),
         }
     }
 }
@@ -174,8 +194,39 @@ pub(crate) fn for_each_raw(dir: &Path, mut f: impl FnMut(&WIN32_FIND_DATAW)) -> 
     res
 }
 
+/// Does the file at `path` hold what `re` finds? Read in pieces of 1 MiB (a piece keeps the end of the one before, so that what
+/// straddles two is found too), whatever its size; `stop` is looked at between pieces. A file that cannot be read holds nothing.
+pub fn file_holds(path: &Path, re: &regex::bytes::Regex, stop: &AtomicBool) -> bool {
+    use std::io::Read;
+    const PIECE: usize = 1 << 20;
+    const KEEP: usize = 64 << 10;
+    let Ok(mut f) = std::fs::File::open(path) else { return false };
+    let mut buf = vec![0u8; KEEP + PIECE];
+    let mut kept = 0usize;
+    loop {
+        if stop.load(Ordering::Relaxed) {
+            return false;
+        }
+        let n = match f.read(&mut buf[kept..]) {
+            Ok(0) => return false,
+            Ok(n) => n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => return false,
+        };
+        let end = kept + n;
+        if re.is_match(&buf[..end]) {
+            return true;
+        }
+        let keep = end.min(KEEP);
+        buf.copy_within(end - keep..end, 0);
+        kept = keep;
+    }
+}
+
 struct Shared<'a> {
     matcher: &'a Matcher,
+    /// `content:` / `hex:`: what a file must hold; folders then never match.
+    content: Option<&'a regex::bytes::Regex>,
     include_hidden: bool,
     max: usize,
     stop: &'a AtomicBool,
@@ -206,7 +257,9 @@ fn walk<'s>(sc: &rayon::Scope<'s>, sh: &'s Shared<'s>, dir: PathBuf) {
         if entry.is_dir() && a & attrs::REPARSE_POINT == 0 {
             subdirs.push(dir.join(&*entry.name));
         }
-        if sh.matcher.is_match(&entry.name) {
+        if sh.matcher.is_match(&entry.name)
+            && sh.content.is_none_or(|re| !entry.is_dir() && a & attrs::REPARSE_POINT == 0 && file_holds(&dir.join(&*entry.name), re, sh.stop))
+        {
             if sh.reserved.fetch_add(1, Ordering::Relaxed) >= sh.max {
                 sh.stop.store(true, Ordering::Relaxed);
                 return;
@@ -243,7 +296,11 @@ pub fn search(
     on_batch: &mut dyn FnMut(Vec<SearchHit>),
 ) -> anyhow::Result<SearchStats> {
     anyhow::ensure!(q.root.is_dir(), crate::tr::tr("Folder not found: {path}").replace("{path}", &q.root.display().to_string()));
+    if let Some(why) = rf_core::namefilter::problem(&q.pattern) {
+        anyhow::bail!(why);
+    }
     let matcher = Matcher::new(&q.pattern);
+    let content = rf_core::namefilter::parse(&q.pattern).content.and_then(|c| rf_core::namefilter::content_regex(&c).ok());
     let max = q.max_results;
     let stop = AtomicBool::new(false);
     let reserved = AtomicUsize::new(0);
@@ -265,6 +322,7 @@ pub fn search(
 
     let shared = Shared {
         matcher: &matcher,
+        content: content.as_ref(),
         include_hidden: q.include_hidden,
         max,
         stop: &stop,
@@ -404,6 +462,36 @@ mod tests {
         assert_eq!(sizes.iter().sum::<usize>(), 450);
         assert!(sizes.iter().all(|&s| s <= BATCH) && sizes.len() >= 3);
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn regex_names_and_contents() {
+        let root = tree("re");
+        std::fs::write(root.join("a/facture.txt"), "Facture 12, montant TVA 20 %").unwrap();
+        let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain("une Facture UTF-16".encode_utf16().flat_map(|u| u.to_le_bytes())).collect();
+        std::fs::write(root.join("d/u16.txt"), utf16).unwrap();
+        std::fs::write(root.join("d/prog.exe"), b"MZ\x90\x00rest").unwrap();
+        assert_eq!(run(&root, r"re:^report\d\.txt$", 100).0, vec!["report2.txt"]);
+        assert_eq!(run(&root, r"re:report ext:md", 100).0, vec!["deep_report.md"]);
+        assert_eq!(run(&root, "content:facture", 100).0, vec!["facture.txt", "u16.txt"]);
+        assert_eq!(run(&root, r"content:re:TVA\s+\d+", 100).0, vec!["facture.txt"]);
+        assert_eq!(run(&root, r#"hex:"4D 5A 90""#, 100).0, vec!["prog.exe"]);
+        assert_eq!(run(&root, "facture content:facture", 100).0, vec!["facture.txt"]);
+        let q = SearchQuery { root: root.clone(), pattern: "re:(".into(), include_hidden: false, max_results: 10 };
+        assert!(search(&q, &|| false, &mut |_| {}).is_err(), "an expression that does not compile is said, not searched");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn file_holds_finds_what_straddles_two_pieces() {
+        let p = std::env::temp_dir().join(format!("rf-holds-{}", std::process::id()));
+        let mut data = vec![b'.'; (1 << 20) - 3];
+        data.extend_from_slice(b"NEEDLE");
+        std::fs::write(&p, &data).unwrap();
+        let re = regex::bytes::Regex::new("NEEDLE").unwrap();
+        assert!(file_holds(&p, &re, &AtomicBool::new(false)));
+        assert!(!file_holds(&p, &regex::bytes::Regex::new("ABSENT").unwrap(), &AtomicBool::new(false)));
+        std::fs::remove_file(&p).unwrap();
     }
 
     #[test]

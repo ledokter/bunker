@@ -59,6 +59,8 @@ gpui_kit::actions!(
         DeletePermanently,
         /// The selection overwritten with random data and then removed, beyond recovery (rf_win::shred).
         ShredPermanently,
+        /// The "Regex pattern" card, made from the selected name.
+        RegexPattern,
         DuplicateItems,
         CopyToOtherPane,
         MoveToOtherPane,

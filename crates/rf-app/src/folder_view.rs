@@ -468,6 +468,8 @@ pub enum FolderEvent {
     /// Open the workspace's sidebar context menu for a Home drive card.
     SidebarMenu(PathBuf),
     BulkRename(Vec<PathBuf>),
+    /// The "Regex pattern" card, made from this name, its explorer on this folder.
+    RegexPattern(String, PathBuf),
     AddToShelf(Vec<PathBuf>),
     /// Dual pane: copy/move the items into the other pane's folder.
     ToOtherPane(rf_win::fileops::Transfer, Vec<PathBuf>),
@@ -2831,6 +2833,13 @@ impl FolderView {
                     let _ = tx.unbounded_send(Msg::Stage(SearchStage::Index));
                     // No folder (a search started on Home, issue 377): every drive our name index covers, and only that (there is no
                     // folder to ask Windows' search about or to walk).
+                    // "re:", "content:", "hex:" (an expression on the names, the inside of the files): neither name index knows
+                    // them, the disk is walked; with no folder there is nothing to walk
+                    let special = rf_core::namefilter::has_special_word(&own);
+                    if special && root.as_os_str().is_empty() {
+                        let _ = tx.unbounded_send(Msg::Done(Err("Open a folder to search with re:, content: or hex:".into())));
+                        return;
+                    }
                     if root.as_os_str().is_empty() {
                         let mut paths = Vec::new();
                         for (drive, state, _, _) in rf_win::indexer::status() {
@@ -2847,7 +2856,7 @@ impl FolderView {
                     }
                     // (Windows Search gave up on: the walk keeps saying so)
                     let mut windows_silent = false;
-                    if let Some(paths) = rf_win::indexer::search(&own, &root, include_hidden, 50_000) {
+                    if let Some(paths) = (!special).then(|| rf_win::indexer::search(&own, &root, include_hidden, 50_000)).flatten() {
                         let looked_up = t_index.elapsed();
                         found = send_index_hits(&paths, &tx, &cancel);
                         log::info!("search: the index answered \"{query}\" in {} with {} hits ({looked_up:?} to find, {:?} with details)", root.display(), found, t_index.elapsed());
@@ -2857,7 +2866,7 @@ impl FolderView {
                     //    our index, only what it adds (matches inside files)
                     // (both asked of Windows' search service, which can hang where it is broken or switched off: issue 67, "it just
                     // says loading": each answer is waited for only so long, then the disk is walked as where nothing is indexed)
-                    let indexed = use_index && !glob && {
+                    let indexed = use_index && !glob && !special && {
                         let r = root.clone();
                         within(Duration::from_secs(3), move || rf_win::wsearch::is_indexed(&r)).unwrap_or_else(|| {
                             log::warn!("search: Windows Search did not say in 3 s whether {} is indexed; walking instead", root.display());

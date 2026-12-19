@@ -38,6 +38,7 @@ const MENU_OTHER_MOVE: u32 = 20;
 const MENU_EXTRACT_SMART: u32 = 21;
 const MENU_EXTRACT_PICK: u32 = 22;
 const MENU_TERMINAL_ADMIN: u32 = 23;
+const MENU_REGEX: u32 = 24;
 
 /// Whether one of our own rows in the classic menu ([`FolderView::show_native_menu`]) is shown under Settings › Context menu, by
 /// the same switches as in our right-click menu (`ctx_menu`): issue 620, with "Always the classic Windows menu" on the rows switched
@@ -1316,6 +1317,10 @@ impl FolderView {
                 v.push(item(MENU_TERMINAL_ADMIN, t!("Open in Terminal as administrator")));
             }
             v.push(item(MENU_COPY_PATH, t!("Copy path\tCtrl+Shift+C")));
+            // (as in our own menu: a regular expression made from this one name)
+            if items.len() == 1 && !items[0].parent().is_some_and(crate::archive_view::is_browsable_path_by_name) {
+                v.push(item(MENU_REGEX, t!("Regex pattern from the name…")));
+            }
             if !self.is_search() && crate::bulk_rename::can_bulk_rename(&items) {
                 v.push(item(MENU_BULK_RENAME, t!("Bulk rename…\tF2")));
             }
@@ -1459,6 +1464,13 @@ impl FolderView {
                     cx.emit(crate::folder_view::FolderEvent::ToOtherPane(kind, tag_items.clone()))
                 }
                 MenuOutcome::Custom(MENU_BULK_RENAME) => cx.emit(crate::folder_view::FolderEvent::BulkRename(tag_items.clone())),
+                MenuOutcome::Custom(MENU_REGEX) => {
+                    if let Some(p) = tag_items.first() {
+                        let sample = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                        let dir = p.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+                        cx.emit(crate::folder_view::FolderEvent::RegexPattern(sample, dir));
+                    }
+                }
                 MenuOutcome::Custom(MENU_OPEN_LOCATION) => {
                     if let Some(p) = tag_items.first() {
                         if let (Some(parent), Some(name)) = (p.parent(), p.file_name()) {
