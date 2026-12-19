@@ -7,7 +7,8 @@
   <a href="README.ru.md">Русский</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
-  <b>繁體中文</b>
+  <b>繁體中文</b> ·
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -88,6 +89,16 @@ BUNKER 是 [rustyfiles](https://github.com/gelenmedya/rustyfiles) 的一個 fork
 
 **所有日期一處理。** 拍攝、數位化與修改日期（EXIF）、GPS 時間、XMP 與 Photoshop 日期，以及檔案自身的建立 / 修改 / 存取時間：把它們全部按小時與分鐘平移，或把拍攝日期複製到其餘每個日期。只有您變更的日期才會寫入。
 
+**比 7-Zip 與 Windows 內建 tar 更快的壓縮檔處理。** 在測試的每種格式（ZIP、7z、tar.gz、tar.zst）上，壓縮速度都是兩者的 1.8 到 6 倍，產生的 7z 也不比 7-Zip 的大；大檔案的 ZIP 解壓縮快四倍。遇到成千上萬個小檔案時，Windows 的防毒會檢查每個寫入的檔案，所有程式都受它限速：這時 BUNKER 會把工作交給 Windows 內建的 tar（防毒檢查較輕），並建議改用更快的 Dev Drive。BUNKER 從不新增防毒排除項目。暫停與取消立即生效。
+
+**約二十種格式**可以像資料夾一樣開啟或解壓縮：除了 ZIP、7z、RAR、tar 和 ISO，還有 gz、bz2、xz、zst、lz4、lzma、lzip 和 .Z（單獨或包著 tar），cpio、ar 與 .deb、.rpm、xar 與 macOS 的 .pkg、.cab、.lzh。
+
+**提醒壓縮炸彈。** 解壓縮後遠大於本身大小的壓縮檔（例如幾 KB 變成幾 TB 的零），會在預覽中和解壓縮前標示出來。BUNKER 會詢問是否繼續，從不默默拒絕。
+
+**掛接任何磁碟映像。** 在 ISO、IMG、VHD、VHDX 以及 Windows 無法開啟的 CD 映像（BIN/CUE、MDF/MDS、NRG、CDI、CCD）上按右鍵 › *掛接*：BUNKER 會將其轉換為 ISO 並掛接，新磁碟機會在分頁中開啟。
+
+**代理程式可以操控 BUNKER。** `bunker --mcp` 是給 AI 代理程式與任何 MCP 用戶端的 MCP 伺服器；`bunker call <工具>` 在指令碼中執行單一工具。這些工具只會讀取：磁碟機與資料夾、檔案詳細資料、雜湊、搜尋，以及在 BUNKER 中顯示檔案。預設關閉：設定 › 進階設定 › *讓代理程式操控 BUNKER*，每個磁碟機各有開關；每個要求都會記錄。
+
 **JDownloader** 的安裝、更新與更新清單，在 設定 › 增益集。
 
 **去掉了用不上的東西。** Ferry、HyperDownload 與 rustyfiles 的 macOS 版不是 BUNKER 的一部分；BUNKER 只從本儲存庫的版本發佈更新。
@@ -137,9 +148,9 @@ cd bunker
 | 部分 | 作用 |
 |---|---|
 | `crates/rf-app` | 介面，由 GPU 透過 [GPUI](https://gpui.rs) 繪製；兩個程式：`bunker` 與 `directlook`（預覽，獨立處理程序） |
-| `crates/rf-win` | 與 Windows 打交道的一切：複製、資源回收筒、縮圖、索引、OCR、FTP / SFTP、粉碎（`shred.rs`）、亂數產生器（`rng.rs`）、中繼資料（`metadata.rs`） |
+| `crates/rf-win` | 與 Windows 打交道的一切：複製、資源回收筒、縮圖、索引、OCR、FTP / SFTP、粉碎（`shred.rs`）、亂數產生器（`rng.rs`）、中繼資料（`metadata.rs`）、磁碟映像（`diskimage.rs`） |
 | `crates/rf-core` | 不依賴 Windows 的部分：格式、排序、標籤、重新命名規則、歷程記錄 |
-| `crates/rf-archive` | 壓縮檔，由 [rarchive](https://github.com/gelenmedya/rarchive) 讀取 |
+| `crates/rf-archive` | 壓縮檔，由 [rarchive](https://github.com/gelenmedya/rarchive) 讀取；BUNKER 的平行引擎寫入 ZIP、7z 和 tar，並讀取新增格式 |
 | `crates/rf-shellguard` | Dock 停止時把 Windows 工作列恢復回來 |
 | `crates/rf-dialog` | 其他程式的開啟 / 儲存對話方塊 |
 

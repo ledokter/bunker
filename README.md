@@ -7,7 +7,8 @@
   <a href="README.ru.md">Русский</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a>
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -111,6 +112,30 @@ or right-click › *Erase metadata…* on a selection.
 Photoshop dates, and the file's own created / modified / accessed times: shift them all by hours and
 minutes, or copy the shooting date to every other one. Only the dates you change are written.
 
+**Archives, faster than 7-Zip and Windows' tar.** Compression runs 1.8 to 6 times faster than both
+on every format measured (ZIP, 7z, tar.gz, tar.zst), and its 7z files are no larger than 7-Zip's; a
+ZIP of large files extracts four times faster. With thousands of small files, Windows' antivirus
+checks every file written and sets the pace for every program: BUNKER then hands the work to
+Windows' own tar, which the antivirus checks more lightly, and suggests a Dev Drive, where it goes
+faster still. BUNKER never adds an antivirus exclusion. Pause and Cancel take effect at once.
+
+**About twenty formats** open like folders or extract: besides ZIP, 7z, RAR, tar and ISO, also gz,
+bz2, xz, zst, lz4, lzma, lzip and .Z, alone or around a tar; cpio, ar and .deb, .rpm, xar and macOS
+.pkg, .cab, .lzh.
+
+**Archive bombs are flagged.** An archive that would unpack into far more than it weighs, such as a
+few kilobytes that turn into terabytes of zeros, is flagged in the preview and before extraction.
+BUNKER asks whether to go on; it never refuses silently.
+
+**Mount any disk image.** Right-click › *Mount* on ISO, IMG, VHD and VHDX, and also on the CD images
+Windows cannot open (BIN/CUE, MDF/MDS, NRG, CDI, CCD): BUNKER turns them into an ISO and mounts it,
+and the new drive opens in a tab.
+
+**Agents can drive BUNKER.** `bunker --mcp` is an MCP server for AI agents and any MCP client;
+`bunker call <tool>` runs one tool from a script. The tools only read: drives and folders, file
+details, hashes, search, and showing a file in BUNKER. Off by default: Settings › Advanced › *Let
+agents drive BUNKER*, with a switch per drive; every request is logged.
+
 **JDownloader** installed, updated and its updates listed from Settings › Add-ons.
 
 **Fewer things it does not need.** Ferry, HyperDownload and the macOS build of rustyfiles are not
@@ -173,9 +198,9 @@ cd bunker
 | Part | What it does |
 |---|---|
 | `crates/rf-app` | the interface, drawn on the GPU with [GPUI](https://gpui.rs); two programs: `bunker` and `directlook` (the preview, a process of its own) |
-| `crates/rf-win` | everything that talks to Windows: copying, the Recycle Bin, thumbnails, the index, OCR, FTP / SFTP, shredding (`shred.rs`), the random generator (`rng.rs`), metadata (`metadata.rs`) |
+| `crates/rf-win` | everything that talks to Windows: copying, the Recycle Bin, thumbnails, the index, OCR, FTP / SFTP, shredding (`shred.rs`), the random generator (`rng.rs`), metadata (`metadata.rs`), disk images (`diskimage.rs`) |
 | `crates/rf-core` | what does not depend on Windows: formats, sorting, tags, rename rules, history |
-| `crates/rf-archive` | archives, read by [rarchive](https://github.com/gelenmedya/rarchive) |
+| `crates/rf-archive` | archives: [rarchive](https://github.com/gelenmedya/rarchive) reads them; BUNKER's parallel engine writes ZIP, 7z and tar and reads the extra formats |
 | `crates/rf-shellguard` | puts Windows' taskbar back if the Dock stops |
 | `crates/rf-dialog` | other apps' Open / Save dialogs |
 

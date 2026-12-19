@@ -7,7 +7,8 @@
   <a href="README.ru.md">Русский</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a>
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -122,6 +123,32 @@ datas XMP e Photoshop, e as horas próprias de criação / modificação / acess
 todas em horas e minutos, ou copie a data de captura para todas as outras. Só as datas que você
 muda são gravadas.
 
+**Arquivos compactados mais rápidos que o 7-Zip e o tar do Windows.** A compactação é de 1,8 a 6 vezes
+mais rápida que os dois em cada formato medido (ZIP, 7z, tar.gz, tar.zst), e os 7z não ficam maiores
+que os do 7-Zip; um ZIP de arquivos grandes é extraído quatro vezes mais rápido. Com milhares de
+arquivos pequenos, o antivírus do Windows verifica cada arquivo gravado e dita o ritmo de todos os
+programas: o BUNKER passa então o trabalho ao tar do Windows, que o antivírus verifica de forma mais
+leve, e sugere um Dev Drive, onde fica mais rápido ainda. O BUNKER nunca adiciona exclusões ao
+antivírus. Pausar e Cancelar agem na hora.
+
+**Cerca de vinte formatos** abrem como pastas ou podem ser extraídos: além de ZIP, 7z, RAR, tar e ISO,
+também gz, bz2, xz, zst, lz4, lzma, lzip e .Z, sozinhos ou em volta de um tar; cpio, ar e .deb, .rpm,
+xar e .pkg do macOS, .cab, .lzh.
+
+**Bombas de arquivo são sinalizadas.** Um arquivo compactado que se expandiria para muito mais do que
+pesa, como alguns kilobytes que viram terabytes de zeros, é sinalizado na pré-visualização e antes da
+extração. O BUNKER pergunta se deve continuar; nunca recusa em silêncio.
+
+**Montar qualquer imagem de disco.** Clique direito › *Montar* em ISO, IMG, VHD e VHDX, e também nas
+imagens de CD que o Windows não abre (BIN/CUE, MDF/MDS, NRG, CDI, CCD): o BUNKER as converte em ISO e
+a monta, e a nova unidade abre em uma aba.
+
+**Agentes podem controlar o BUNKER.** `bunker --mcp` é um servidor MCP para agentes de IA e qualquer
+cliente MCP; `bunker call <ferramenta>` executa uma ferramenta a partir de um script. As ferramentas só
+leem: unidades e pastas, detalhes de arquivos, hashes, busca e mostrar um arquivo no BUNKER. Desativado
+por padrão: Configurações › Avançado › *Deixe os agentes controlarem o BUNKER*, com uma chave por
+unidade; cada pedido fica registrado.
+
 **JDownloader** instalado, atualizado e com as atualizações listadas em Configurações › Complementos.
 
 **Menos coisas desnecessárias.** Ferry, HyperDownload e a versão macOS do rustyfiles não fazem parte
@@ -187,9 +214,9 @@ cd bunker
 | Parte | O que faz |
 |---|---|
 | `crates/rf-app` | a interface, desenhada na GPU com [GPUI](https://gpui.rs); dois programas: `bunker` e `directlook` (a pré-visualização, um processo próprio) |
-| `crates/rf-win` | tudo o que conversa com o Windows: a cópia, a Lixeira, miniaturas, o índice, OCR, FTP / SFTP, a destruição (`shred.rs`), o gerador aleatório (`rng.rs`), os metadados (`metadata.rs`) |
+| `crates/rf-win` | tudo o que conversa com o Windows: a cópia, a Lixeira, miniaturas, o índice, OCR, FTP / SFTP, a destruição (`shred.rs`), o gerador aleatório (`rng.rs`), os metadados (`metadata.rs`), imagens de disco (`diskimage.rs`) |
 | `crates/rf-core` | o que não depende do Windows: formatos, ordenação, etiquetas, regras de renomeação, histórico |
-| `crates/rf-archive` | os arquivos compactados, lidos por [rarchive](https://github.com/gelenmedya/rarchive) |
+| `crates/rf-archive` | os arquivos compactados: [rarchive](https://github.com/gelenmedya/rarchive) os lê; o motor paralelo do BUNKER grava ZIP, 7z e tar e lê os formatos extras |
 | `crates/rf-shellguard` | recoloca a barra de tarefas do Windows se o Dock parar |
 | `crates/rf-dialog` | as caixas Abrir / Salvar de outros aplicativos |
 

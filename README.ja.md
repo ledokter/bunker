@@ -7,7 +7,8 @@
   <a href="README.ru.md">Русский</a> ·
   <b>日本語</b> ·
   <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a>
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -89,6 +90,16 @@ BUNKER は、Özer Güzel さん（[gelenmedya](https://github.com/gelenmedya)�
 
 **日付を一か所に。** 撮影・スキャン・更新の日付（EXIF）、GPS の時刻、XMP と Photoshop の日付、そしてファイル自身の作成 / 更新 / アクセス時刻:すべてを時間と分でずらすか、撮影日をほかのすべてにコピーします。書き込まれるのは、あなたが変えた日付だけです。
 
+**7-Zip や Windows の tar より速いアーカイブ。** 測定したすべての形式（ZIP、7z、tar.gz、tar.zst）で、圧縮は両者より 1.8〜6 倍速く、7z ファイルのサイズも 7-Zip 以下です。大きなファイルの ZIP は 4 倍速く展開できます。小さなファイルが何千もある場合は、Windows のウイルス対策が書き込まれるファイルを一つずつ検査し、どのプログラムでもそれが速度の上限になります。そのとき BUNKER は、検査が軽い Windows 標準の tar に処理を任せ、さらに速い Dev Drive の利用を提案します。ウイルス対策に除外を追加することは決してありません。一時停止とキャンセルはすぐに効きます。
+
+**約 20 の形式**をフォルダーのように開いたり展開したりできます。ZIP、7z、RAR、tar、ISO に加えて、gz、bz2、xz、zst、lz4、lzma、lzip、.Z（単体でも tar と組み合わせても）、cpio、ar と .deb、.rpm、xar と macOS の .pkg、.cab、.lzh。
+
+**アーカイブ爆弾を警告。** 数キロバイトが何テラバイトものゼロに膨らむような、サイズに比べて極端に大きく展開されるアーカイブは、プレビューと展開前に警告されます。続けるかどうかは BUNKER が尋ねます。黙って拒否することはありません。
+
+**あらゆるディスクイメージをマウント。** ISO、IMG、VHD、VHDX、さらに Windows が開けない CD イメージ（BIN/CUE、MDF/MDS、NRG、CDI、CCD）を右クリック › *マウント*。BUNKER が ISO に変換してマウントし、新しいドライブがタブで開きます。
+
+**エージェントが BUNKER を操作できます。** `bunker --mcp` は AI エージェントやあらゆる MCP クライアント向けの MCP サーバーで、`bunker call <ツール>` はスクリプトからツールを 1 つ実行します。ツールは読み取りのみです：ドライブとフォルダー、ファイルの詳細、ハッシュ、検索、BUNKER でのファイル表示。既定ではオフ：設定 › 高度な設定 › *エージェントに BUNKER を操作させる*。ドライブごとにスイッチがあり、すべての要求が記録されます。
+
 **JDownloader** のインストール、更新、そして更新の一覧は、設定 › アドオンから。
 
 **余分なものは減らしています。** Ferry、HyperDownload、rustyfiles の macOS ビルドは BUNKER には含まれません。また、BUNKER の更新はこのリポジトリのリリースからのみ受け取ります。
@@ -138,9 +149,9 @@ cd bunker
 | 部品 | 役割 |
 |---|---|
 | `crates/rf-app` | インターフェイス。GPU の上で [GPUI](https://gpui.rs) が描画します。2 つのプログラム:`bunker` と `directlook`（プレビュー、独立したプロセス） |
-| `crates/rf-win` | Windows と話すすべてのこと:コピー、ごみ箱、サムネイル、インデックス、OCR、FTP / SFTP、シュレッド（`shred.rs`）、乱数生成器（`rng.rs`）、メタデータ（`metadata.rs`） |
+| `crates/rf-win` | Windows と話すすべてのこと:コピー、ごみ箱、サムネイル、インデックス、OCR、FTP / SFTP、シュレッド（`shred.rs`）、乱数生成器（`rng.rs`）、メタデータ（`metadata.rs`）、ディスクイメージ（`diskimage.rs`） |
 | `crates/rf-core` | Windows に依存しない部分:形式、並べ替え、タグ、リネームの規則、履歴 |
-| `crates/rf-archive` | アーカイブ。[rarchive](https://github.com/gelenmedya/rarchive) が読み込みます |
+| `crates/rf-archive` | アーカイブ。[rarchive](https://github.com/gelenmedya/rarchive) が読み込み、BUNKER の並列エンジンが ZIP、7z、tar を書き込み、追加形式を読み込みます |
 | `crates/rf-shellguard` | Dock が止まったら、Windows のタスクバーを元に戻します |
 | `crates/rf-dialog` | 他のアプリの「開く / 保存」ダイアログ |
 

@@ -7,7 +7,8 @@
   <a href="README.ru.md">Русский</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a>
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -122,6 +123,32 @@ GPS-Zeit, XMP- und Photoshop-Daten sowie die eigenen Erstellt / Geändert / Zuge
 Datei: alle um Stunden und Minuten verschieben oder das Aufnahmedatum auf alle anderen kopieren.
 Geschrieben werden nur die Daten, die Sie ändern.
 
+**Archive, schneller als 7-Zip und das tar von Windows.** Die Kompression ist bei jedem gemessenen
+Format (ZIP, 7z, tar.gz, tar.zst) 1,8- bis 6-mal schneller als beide, und die 7z-Dateien sind nicht
+größer als die von 7-Zip; ein ZIP mit großen Dateien entpackt sich viermal schneller. Bei Tausenden
+kleiner Dateien prüft der Virenschutz von Windows jede geschriebene Datei und gibt allen Programmen
+das Tempo vor: BUNKER übergibt die Arbeit dann an das tar von Windows, das der Virenschutz leichter
+prüft, und schlägt ein Dev Drive vor, auf dem es noch schneller geht. BUNKER fügt nie eine Ausnahme im
+Virenschutz hinzu. Pause und Abbrechen greifen sofort.
+
+**Rund zwanzig Formate** öffnen sich wie Ordner oder lassen sich entpacken: neben ZIP, 7z, RAR, tar und
+ISO auch gz, bz2, xz, zst, lz4, lzma, lzip und .Z, allein oder um ein tar; cpio, ar und .deb, .rpm, xar
+und .pkg von macOS, .cab, .lzh.
+
+**Archivbomben werden gemeldet.** Ein Archiv, das sich zu weit mehr als seiner Größe entpacken würde,
+etwa ein paar Kilobyte, die zu Terabytes an Nullen werden, wird in der Vorschau und vor dem Entpacken
+gemeldet. BUNKER fragt, ob es weitergehen soll; es verweigert nie stillschweigend.
+
+**Jedes Disk-Image einbinden.** Rechtsklick › *Einbinden* bei ISO, IMG, VHD und VHDX, und auch bei
+CD-Images, die Windows nicht öffnet (BIN/CUE, MDF/MDS, NRG, CDI, CCD): BUNKER wandelt sie in ein ISO um
+und bindet es ein, und das neue Laufwerk öffnet sich in einem Tab.
+
+**Agenten können BUNKER steuern.** `bunker --mcp` ist ein MCP-Server für KI-Agenten und jeden
+MCP-Client; `bunker call <Werkzeug>` führt ein Werkzeug aus einem Skript aus. Die Werkzeuge lesen nur:
+Laufwerke und Ordner, Dateidetails, Hashes, Suche und das Anzeigen einer Datei in BUNKER.
+Standardmäßig aus: Einstellungen › Erweitert › *Agents BUNKER steuern lassen*, mit einem Schalter pro
+Laufwerk; jede Anfrage wird protokolliert.
+
 **JDownloader** installiert, aktualisiert und mit gelisteten Updates – alles von Einstellungen ›
 Add-ons aus.
 
@@ -188,9 +215,9 @@ cd bunker
 | Teil | Was es tut |
 |---|---|
 | `crates/rf-app` | die Oberfläche, von der GPU gezeichnet mit [GPUI](https://gpui.rs); zwei Programme: `bunker` und `directlook` (die Vorschau, ein eigener Prozess) |
-| `crates/rf-win` | alles, was mit Windows spricht: Kopieren, der Papierkorb, Miniaturbilder, der Index, OCR, FTP / SFTP, das Schreddern (`shred.rs`), der Zufallsgenerator (`rng.rs`), die Metadaten (`metadata.rs`) |
+| `crates/rf-win` | alles, was mit Windows spricht: Kopieren, der Papierkorb, Miniaturbilder, der Index, OCR, FTP / SFTP, das Schreddern (`shred.rs`), der Zufallsgenerator (`rng.rs`), die Metadaten (`metadata.rs`), Disk-Images (`diskimage.rs`) |
 | `crates/rf-core` | was nicht von Windows abhängt: Formate, Sortierung, Etiketten, Umbenennungsregeln, Verlauf |
-| `crates/rf-archive` | Archive, gelesen von [rarchive](https://github.com/gelenmedya/rarchive) |
+| `crates/rf-archive` | Archive: [rarchive](https://github.com/gelenmedya/rarchive) liest sie; die parallele Engine von BUNKER schreibt ZIP, 7z und tar und liest die zusätzlichen Formate |
 | `crates/rf-shellguard` | setzt die Taskleiste von Windows zurück, falls das Dock stoppt |
 | `crates/rf-dialog` | die Öffnen- / Speichern-Dialoge anderer Anwendungen |
 
