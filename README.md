@@ -131,6 +131,14 @@ BUNKER asks whether to go on; it never refuses silently.
 Windows cannot open (BIN/CUE, MDF/MDS, NRG, CDI, CCD): BUNKER turns them into an ISO and mounts it,
 and the new drive opens in a tab.
 
+**Search names with a regex, and inside files.** In the search box, `re:^IMG_\d{8}` matches names
+with a regular expression, `content:invoice` finds the files that hold a text (UTF-8 or UTF-16, case
+ignored), `content:re:VAT\s+\d+` applies an expression to their contents, and `hex:"4D 5A 90"` looks
+for bytes, even in programs. They combine with `ext:pdf`; files of any size are read in pieces, and
+the search stops at once. Right-click › *Regex pattern from the name…* makes expressions from a file
+name, from the exact name to its general shape, tries them on the names of a folder chosen in a small
+explorer, and copies them or searches with them.
+
 **Agents can drive BUNKER.** `bunker --mcp` is an MCP server for AI agents and any MCP client;
 `bunker call <tool>` runs one tool from a script. The tools only read: drives and folders, file
 details, hashes, search, and showing a file in BUNKER. Off by default: Settings › Advanced › *Let

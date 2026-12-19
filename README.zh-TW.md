@@ -97,6 +97,8 @@ BUNKER 是 [rustyfiles](https://github.com/gelenmedya/rustyfiles) 的一個 fork
 
 **掛接任何磁碟映像。** 在 ISO、IMG、VHD、VHDX 以及 Windows 無法開啟的 CD 映像（BIN/CUE、MDF/MDS、NRG、CDI、CCD）上按右鍵 › *掛接*：BUNKER 會將其轉換為 ISO 並掛接，新磁碟機會在分頁中開啟。
 
+**用正規表示式搜尋檔名，也搜尋檔案內容。** 在搜尋框中，`re:^IMG_\d{8}` 以正規表示式比對檔名，`content:發票` 尋找含有某段文字的檔案（UTF-8 或 UTF-16，不分大小寫），`content:re:稅額\s*\d+` 對內容套用正規表示式，`hex:"4D 5A 90"` 尋找位元組，程式檔也可以。它們可與 `ext:pdf` 組合；任何大小的檔案都分段讀取，搜尋可隨時停止。右鍵 › *Regex pattern from the name…* 從檔名產生正規表示式，從精確名稱到一般形式，在小型檔案總管中選定的資料夾的檔名上試用，然後複製或直接搜尋。
+
 **代理程式可以操控 BUNKER。** `bunker --mcp` 是給 AI 代理程式與任何 MCP 用戶端的 MCP 伺服器；`bunker call <工具>` 在指令碼中執行單一工具。這些工具只會讀取：磁碟機與資料夾、檔案詳細資料、雜湊、搜尋，以及在 BUNKER 中顯示檔案。預設關閉：設定 › 進階設定 › *讓代理程式操控 BUNKER*，每個磁碟機各有開關；每個要求都會記錄。
 
 **JDownloader** 的安裝、更新與更新清單，在 設定 › 增益集。

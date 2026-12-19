@@ -95,6 +95,13 @@ etmeyeceğinizi sorar; asla sessizce reddetmez.
 görüntülerinde (BIN/CUE, MDF/MDS, NRG, CDI, CCD) sağ tık › *Bağla*: BUNKER bunları ISO'ya çevirip
 bağlar ve yeni sürücü bir sekmede açılır.
 
+**Adları regex ile, dosyaların içinde arama.** Arama kutusunda `re:^IMG_\d{8}` adları düzenli ifadeyle
+bulur, `content:fatura` bir metni içeren dosyaları (UTF-8 veya UTF-16, büyük/küçük harf fark etmez),
+`content:re:KDV\s+\d+` içeriğe bir ifade uygular, `hex:"4D 5A 90"` ise baytları, programlarda bile,
+arar. Hepsi `ext:pdf` ile birleşir; her boyuttaki dosya parça parça okunur ve arama anında durur. Sağ
+tık › *Regex pattern from the name…* bir dosya adından, tam addan genel biçimine kadar ifadeler
+üretir, bunları küçük bir gezginde seçilen bir klasörün adlarında dener, kopyalar ya da onlarla arar.
+
 **Ajanlar BUNKER'ı yönetebilir.** `bunker --mcp`, yapay zekâ ajanları ve her MCP istemcisi için bir
 MCP sunucusudur; `bunker call <araç>` bir betikten tek bir araç çalıştırır. Araçlar yalnızca okur:
 sürücüler ve klasörler, dosya ayrıntıları, özetler (hash), arama ve bir dosyayı BUNKER'da gösterme.

@@ -143,6 +143,14 @@ extração. O BUNKER pergunta se deve continuar; nunca recusa em silêncio.
 imagens de CD que o Windows não abre (BIN/CUE, MDF/MDS, NRG, CDI, CCD): o BUNKER as converte em ISO e
 a monta, e a nova unidade abre em uma aba.
 
+**Buscar nomes com regex, e dentro dos arquivos.** Na busca, `re:^IMG_\d{8}` encontra nomes com uma
+expressão regular, `content:fatura` os arquivos que contêm um texto (UTF-8 ou UTF-16, sem diferenciar
+maiúsculas), `content:re:ICMS\s+\d+` aplica uma expressão ao conteúdo, e `hex:"4D 5A 90"` procura
+bytes, até em programas. Combinam com `ext:pdf`; arquivos de qualquer tamanho são lidos em partes, e a
+busca para na hora. Clique direito › *Regex pattern from the name…* cria expressões a partir de um nome
+de arquivo, do nome exato à sua forma geral, testa-as nos nomes de uma pasta escolhida num pequeno
+explorador, e as copia ou busca com elas.
+
 **Agentes podem controlar o BUNKER.** `bunker --mcp` é um servidor MCP para agentes de IA e qualquer
 cliente MCP; `bunker call <ferramenta>` executa uma ferramenta a partir de um script. As ferramentas só
 leem: unidades e pastas, detalhes de arquivos, hashes, busca e mostrar um arquivo no BUNKER. Desativado

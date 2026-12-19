@@ -94,6 +94,8 @@ BUNKER 是 [rustyfiles](https://github.com/gelenmedya/rustyfiles) 的一个 fork
 
 **装载任意磁盘映像。** 在 ISO、IMG、VHD、VHDX 以及 Windows 打不开的 CD 映像（BIN/CUE、MDF/MDS、NRG、CDI、CCD）上右键 › *装载*：BUNKER 将其转换为 ISO 并装载，新驱动器在标签页中打开。
 
+**用正则表达式搜索文件名，也搜索文件内容。** 在搜索框中，`re:^IMG_\d{8}` 用正则表达式匹配文件名，`content:发票` 查找包含某段文字的文件（UTF-8 或 UTF-16，不区分大小写），`content:re:税额\s*\d+` 对内容应用正则表达式，`hex:"4D 5A 90"` 查找字节，程序文件也行。它们可与 `ext:pdf` 组合；任何大小的文件都分块读取，搜索可随时停止。右键 › *Regex pattern from the name…* 从文件名生成正则表达式，从精确名称到一般形式，在小型浏览器中选定的文件夹的文件名上试用，然后复制或直接搜索。
+
 **智能体可以操控 BUNKER。** `bunker --mcp` 是面向 AI 智能体和任何 MCP 客户端的 MCP 服务器；`bunker call <工具>` 在脚本中运行单个工具。这些工具只读：驱动器和文件夹、文件详情、哈希、搜索，以及在 BUNKER 中显示文件。默认关闭：设置 › 高级选项 › *让智能体操控 BUNKER*，每个驱动器单独开关；每个请求都会记录。
 
 **JDownloader** 的安装、更新和更新列表，在 设置 › 加载项。
